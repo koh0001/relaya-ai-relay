@@ -11,38 +11,62 @@ interface RelayClientConfig {
   workspaceRoot: string;
   allowlist: Record<string, AllowlistEntry>;
   reconnectInterval?: number;
+  maxReconnectAttempts?: number;
+  heartbeatInterval?: number;
 }
 
 export class RelayClient {
   private ws: WebSocket | null = null;
   private runner: CommandRunner;
   private reconnectTimeout: NodeJS.Timeout | null = null;
+  private heartbeatInterval: NodeJS.Timeout | null = null;
+  private connected = false;
+  private reconnectAttempts = 0;
+  private readonly maxReconnectAttempts: number;
+  private readonly heartbeatMs: number;
 
   constructor(private config: RelayClientConfig) {
     this.runner = new CommandRunner(config.allowlist, config.workspaceRoot);
+    this.maxReconnectAttempts = config.maxReconnectAttempts ?? 10;
+    this.heartbeatMs = config.heartbeatInterval ?? 30000;
+  }
+
+  get isConnected(): boolean {
+    return this.connected;
   }
 
   connect(): void {
-    console.log(`Connecting to relay at ${this.config.relayUrl}...`);
+    console.log(`[${this.getTimestamp()}] Connecting to relay at ${this.config.relayUrl}...`);
 
-    this.ws = new WebSocket(this.config.relayUrl);
+    try {
+      this.ws = new WebSocket(this.config.relayUrl);
+    } catch (err) {
+      console.error(`[${this.getTimestamp()}] Failed to create WebSocket:`, err);
+      this.scheduleReconnect();
+      return;
+    }
 
     this.ws.on("open", () => {
-      console.log("Connected to relay");
+      this.connected = true;
+      this.reconnectAttempts = 0; // Reset on successful connection
+      console.log(`[${this.getTimestamp()}] ✓ Connected to relay`);
       this.sendHello();
+      this.startHeartbeat();
     });
 
     this.ws.on("message", (data: Buffer) => {
       this.handleMessage(data.toString());
     });
 
-    this.ws.on("close", () => {
-      console.log("Disconnected from relay");
+    this.ws.on("close", (code, reason) => {
+      this.connected = false;
+      this.stopHeartbeat();
+      console.log(`[${this.getTimestamp()}] ✗ Disconnected from relay (code: ${code})`);
       this.scheduleReconnect();
     });
 
     this.ws.on("error", (err) => {
-      console.error("WebSocket error:", err.message);
+      console.error(`[${this.getTimestamp()}] WebSocket error:`, err.message);
     });
   }
 
@@ -61,12 +85,17 @@ export class RelayClient {
 
       // Handle auth response
       if (json.type === "auth_ok") {
-        console.log(`Authenticated as ${json.agentId}`);
+        console.log(`[${this.getTimestamp()}] ✓ Authenticated as ${json.agentId}`);
         return;
       }
 
       if (json.type === "error") {
-        console.error(`Relay error: ${json.message}`);
+        console.error(`[${this.getTimestamp()}] Relay error: ${json.message}`);
+        return;
+      }
+
+      if (json.type === "pong") {
+        // Heartbeat response received
         return;
       }
 
@@ -76,12 +105,12 @@ export class RelayClient {
         return;
       }
     } catch (err) {
-      console.error("Failed to parse message:", err);
+      console.error(`[${this.getTimestamp()}] Failed to parse message:`, err);
     }
   }
 
   private async executeJob(request: JobRequestMessage): Promise<void> {
-    console.log(`Executing job ${request.jobId}: ${request.commandId}`);
+    console.log(`[${this.getTimestamp()}] Executing job ${request.jobId}: ${request.commandId}`);
 
     // Send running status
     this.send({
@@ -114,7 +143,7 @@ export class RelayClient {
       error: result.error,
     });
 
-    console.log(`Job ${request.jobId} completed with exit code ${result.exitCode}`);
+    console.log(`[${this.getTimestamp()}] Job ${request.jobId} completed with exit code ${result.exitCode}`);
   }
 
   private send(msg: object): void {
@@ -123,19 +152,60 @@ export class RelayClient {
     }
   }
 
+  private startHeartbeat(): void {
+    this.stopHeartbeat();
+    this.heartbeatInterval = setInterval(() => {
+      if (this.connected) {
+        this.send({
+          type: "heartbeat",
+          agentId: this.config.agentId,
+          timestamp: new Date().toISOString(),
+        });
+      }
+    }, this.heartbeatMs);
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = null;
+    }
+  }
+
   private scheduleReconnect(): void {
-    const interval = this.config.reconnectInterval || 5000;
-    console.log(`Reconnecting in ${interval}ms...`);
+    if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+      console.error(`[${this.getTimestamp()}] ✗ Max reconnection attempts (${this.maxReconnectAttempts}) reached. Giving up.`);
+      console.error(`[${this.getTimestamp()}] Please check if the relay server is running and restart the agent.`);
+      return;
+    }
+
+    // Exponential backoff: 1s, 2s, 4s, 8s... max 30s
+    const baseInterval = this.config.reconnectInterval || 1000;
+    const delay = Math.min(baseInterval * Math.pow(2, this.reconnectAttempts), 30000);
+
+    this.reconnectAttempts++;
+    console.log(`[${this.getTimestamp()}] Reconnecting in ${delay / 1000}s (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})...`);
 
     this.reconnectTimeout = setTimeout(() => {
       this.connect();
-    }, interval);
+    }, delay);
+  }
+
+  private getTimestamp(): string {
+    return new Date().toLocaleTimeString('ko-KR', { hour12: false });
   }
 
   disconnect(): void {
+    this.stopHeartbeat();
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout);
+      this.reconnectTimeout = null;
     }
-    this.ws?.close();
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
+    this.connected = false;
+    console.log(`[${this.getTimestamp()}] Agent disconnected`);
   }
 }

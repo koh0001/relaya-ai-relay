@@ -71,6 +71,19 @@
   --space-xl: 32px;
   --space-2xl: 48px;
 
+  /* Container Widths - Unified Layout System */
+  --container-xs: 360px;    /* Small cards, modals */
+  --container-sm: 480px;    /* Chat interface, mobile-first pages */
+  --container-md: 640px;    /* Medium pages, settings */
+  --container-lg: 800px;    /* Wide content sections */
+  --container-xl: 1200px;   /* Full admin layouts */
+
+  /* Responsive Breakpoints (for reference) */
+  /* --bp-sm: 480px - Small mobile */
+  /* --bp-md: 768px - Tablet / Large mobile */
+  /* --bp-lg: 1024px - Desktop */
+  /* --bp-xl: 1440px - Large desktop */
+
   /* Radius - Extra Rounded */
   --radius-sm: 12px;
   --radius-md: 16px;
@@ -84,6 +97,135 @@
   --duration-fast: 150ms;
   --duration-normal: 300ms;
   --duration-slow: 500ms;
+
+  /* Theme transition */
+  color-scheme: light;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Dark Mode - Dreamy Night Theme
+   Soft, cozy dark theme with gentle glows
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-theme="dark"] {
+  /* Core Palette - Dreamy Night */
+  --bg-cream: #1a1625;
+  --bg-soft: #211d2e;
+  --bg-card: #2a2438;
+  --bg-input: #252033;
+  --bg-main: #1a1625;
+
+  /* Primary - Soft Rose Glow */
+  --primary: #ff9a8b;
+  --primary-soft: #ffb5a8;
+  --primary-pale: rgba(255, 154, 139, 0.15);
+  --primary-gradient: linear-gradient(135deg, #ff9a8b 0%, #ffc3a0 100%);
+
+  /* Secondary - Lavender Dream */
+  --secondary: #c9b8ff;
+  --secondary-soft: #ddd0ff;
+  --secondary-pale: rgba(201, 184, 255, 0.15);
+
+  /* Accent - Mint Glow */
+  --mint: #7fdfda;
+  --mint-soft: #a8ebe8;
+  --mint-pale: rgba(127, 223, 218, 0.12);
+
+  /* Accent - Lemon */
+  --lemon: #ffe082;
+  --lemon-soft: #ffecb3;
+
+  /* AI Bubble Colors */
+  --ai-bubble: linear-gradient(135deg, rgba(201, 184, 255, 0.12) 0%, rgba(127, 223, 218, 0.08) 100%);
+  --ai-bubble-border: rgba(201, 184, 255, 0.25);
+
+  /* User Bubble */
+  --user-bubble: linear-gradient(135deg, #ff9a8b 0%, #ffc3a0 100%);
+  --user-text: #1a1625;
+
+  /* Text */
+  --text-dark: #f0ebe3;
+  --text-medium: #b8b0c8;
+  --text-light: #8a8298;
+  --text-muted: #605873;
+
+  /* Status */
+  --success: #7dd3b0;
+  --warning: #ffc97a;
+  --error: #ff8a80;
+  --info: #7cc4f6;
+  --running: #d4a5ff;
+
+  /* Borders & Shadows */
+  --border-soft: rgba(255, 255, 255, 0.08);
+  --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 24px rgba(255, 154, 139, 0.25);
+
+  color-scheme: dark;
+}
+
+/* System preference auto-detection */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* Core Palette - Dreamy Night */
+    --bg-cream: #1a1625;
+    --bg-soft: #211d2e;
+    --bg-card: #2a2438;
+    --bg-input: #252033;
+    --bg-main: #1a1625;
+
+    /* Primary - Soft Rose Glow */
+    --primary: #ff9a8b;
+    --primary-soft: #ffb5a8;
+    --primary-pale: rgba(255, 154, 139, 0.15);
+    --primary-gradient: linear-gradient(135deg, #ff9a8b 0%, #ffc3a0 100%);
+
+    /* Secondary - Lavender Dream */
+    --secondary: #c9b8ff;
+    --secondary-soft: #ddd0ff;
+    --secondary-pale: rgba(201, 184, 255, 0.15);
+
+    /* Accent - Mint Glow */
+    --mint: #7fdfda;
+    --mint-soft: #a8ebe8;
+    --mint-pale: rgba(127, 223, 218, 0.12);
+
+    /* Accent - Lemon */
+    --lemon: #ffe082;
+    --lemon-soft: #ffecb3;
+
+    /* AI Bubble Colors */
+    --ai-bubble: linear-gradient(135deg, rgba(201, 184, 255, 0.12) 0%, rgba(127, 223, 218, 0.08) 100%);
+    --ai-bubble-border: rgba(201, 184, 255, 0.25);
+
+    /* User Bubble */
+    --user-bubble: linear-gradient(135deg, #ff9a8b 0%, #ffc3a0 100%);
+    --user-text: #1a1625;
+
+    /* Text */
+    --text-dark: #f0ebe3;
+    --text-medium: #b8b0c8;
+    --text-light: #8a8298;
+    --text-muted: #605873;
+
+    /* Status */
+    --success: #7dd3b0;
+    --warning: #ffc97a;
+    --error: #ff8a80;
+    --info: #7cc4f6;
+    --running: #d4a5ff;
+
+    /* Borders & Shadows */
+    --border-soft: rgba(255, 255, 255, 0.08);
+    --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --shadow-glow: 0 0 24px rgba(255, 154, 139, 0.25);
+
+    color-scheme: dark;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -120,6 +262,19 @@ body::before {
   background-image: radial-gradient(circle at 20% 80%, var(--primary-pale) 0%, transparent 50%),
                     radial-gradient(circle at 80% 20%, var(--secondary-pale) 0%, transparent 50%),
                     radial-gradient(circle at 50% 50%, var(--mint-pale) 0%, transparent 60%);
+  transition: opacity var(--duration-normal) ease;
+}
+
+/* Dark mode: more subtle, dreamy glow */
+[data-theme="dark"] body::before,
+:root:not([data-theme="light"]) body::before {
+  opacity: 0.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body::before {
+    opacity: 0.6;
+  }
 }
 
 #root {

@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    App Layout - Kawaii Chat
+   Unified responsive container system
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .app {
@@ -11,10 +12,28 @@
   position: relative;
 }
 
+/* Loading state */
+.app-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  color: var(--text-medium);
+  font-size: 0.95rem;
+}
+
+/* Tablet and up - constrained width for chat pages */
 @media (min-width: 768px) {
   .app {
-    max-width: 480px;
+    max-width: var(--container-sm);
     min-height: 100dvh;
     box-shadow: var(--shadow-lifted);
+  }
+}
+
+/* Large desktop - slightly wider */
+@media (min-width: 1024px) {
+  .app {
+    max-width: var(--container-md);
   }
 }

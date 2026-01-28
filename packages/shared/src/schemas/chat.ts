@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+export const ChoiceSchema = z.object({
+  label: z.string(),
+  command: z.string(),
+});
+
 export const ChatMessageSchema = z.object({
   id: z.string().min(1),
   userId: z.string().min(1),
@@ -9,7 +14,10 @@ export const ChatMessageSchema = z.object({
   timestamp: z.string().datetime(),
   status: z.enum(["pending", "running", "success", "error"]).optional(),
   jobId: z.string().optional(),
+  choices: z.array(ChoiceSchema).optional(),
 });
+
+export type Choice = z.infer<typeof ChoiceSchema>;
 
 export const ChatSessionSchema = z.object({
   id: z.string().min(1),

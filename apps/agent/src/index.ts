@@ -1,28 +1,66 @@
+#!/usr/bin/env node
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import { RelayClient } from "./client/index.js";
 import type { AllowlistEntry } from "./runner/index.js";
+import { runConfigWizard, configExists, type AgentConfig } from "./setup/index.js";
+import { t } from "./i18n/messages.js";
 
-interface AgentConfig {
-  agentId: string;
-  relayUrl: string;
-  token: string;
-  workspaceRoot: string;
-  capabilities: string[];
-  allowlist: Record<string, AllowlistEntry>;
-  denylist: string[];
+function loadConfigFromFile(configPath: string): AgentConfig {
+  const configFile = fs.readFileSync(configPath, "utf-8");
+  const config = JSON.parse(configFile) as AgentConfig;
+
+  // Environment variables override config file
+  if (process.env.RELAY_URL) {
+    config.relayUrl = process.env.RELAY_URL;
+  }
+  if (process.env.AGENT_ID) {
+    config.agentId = process.env.AGENT_ID;
+  }
+  if (process.env.AGENT_TOKEN) {
+    config.token = process.env.AGENT_TOKEN;
+  }
+  if (process.env.WORKSPACE_ROOT) {
+    config.workspaceRoot = process.env.WORKSPACE_ROOT;
+  }
+
+  return config;
 }
 
-function loadConfig(): AgentConfig {
+async function loadConfig(): Promise<AgentConfig> {
   const configPath = process.env.CONFIG_PATH || "./agent.config.json";
-  const configFile = fs.readFileSync(configPath, "utf-8");
-  return JSON.parse(configFile) as AgentConfig;
+
+  // Check if config file exists
+  if (!configExists(configPath)) {
+    // Run interactive setup wizard
+    return await runConfigWizard(configPath);
+  }
+
+  return loadConfigFromFile(configPath);
+}
+
+function printBanner(config: AgentConfig, workspaceRoot: string): void {
+  const boxWidth = 50;
+  const pad = (str: string, len: number) => str.slice(0, len).padEnd(len);
+  const title = `🤖 ${t("startingAgent")}`;
+
+  console.log("");
+  console.log("╔" + "═".repeat(boxWidth) + "╗");
+  console.log("║" + " ".repeat(Math.floor((boxWidth - title.length + 2) / 2)) + title + " ".repeat(Math.ceil((boxWidth - title.length) / 2)) + "║");
+  console.log("╠" + "═".repeat(boxWidth) + "╣");
+  console.log("║  Agent ID:  " + pad(config.agentId, boxWidth - 14) + "║");
+  console.log("║  Relay:     " + pad(config.relayUrl, boxWidth - 14) + "║");
+  console.log("║  Workspace: " + pad(workspaceRoot, boxWidth - 14) + "║");
+  console.log("╠" + "═".repeat(boxWidth) + "╣");
+  console.log("║  Commands:  " + pad(Object.keys(config.allowlist).slice(0, 5).join(", ") + (Object.keys(config.allowlist).length > 5 ? "..." : ""), boxWidth - 14) + "║");
+  console.log("╚" + "═".repeat(boxWidth) + "╝");
+  console.log("");
 }
 
 async function main() {
   try {
-    const config = loadConfig();
+    const config = await loadConfig();
     const workspaceRoot = path.resolve(config.workspaceRoot);
 
     // Ensure workspace exists
@@ -30,10 +68,8 @@ async function main() {
       fs.mkdirSync(workspaceRoot, { recursive: true });
     }
 
-    console.log(`Agent ${config.agentId} starting...`);
-    console.log(`Relay URL: ${config.relayUrl}`);
-    console.log(`Workspace: ${workspaceRoot}`);
-    console.log(`Allowed commands: ${Object.keys(config.allowlist).join(", ")}`);
+    // Print startup banner
+    printBanner(config, workspaceRoot);
 
     const client = new RelayClient({
       agentId: config.agentId,
@@ -48,12 +84,29 @@ async function main() {
 
     // Graceful shutdown
     process.on("SIGINT", () => {
-      console.log("\nShutting down...");
+      console.log(`\n[Agent] ${t("shutdownGraceful")}`);
+      client.disconnect();
+      process.exit(0);
+    });
+
+    process.on("SIGTERM", () => {
+      console.log(`\n[Agent] ${t("receivedSigterm")}`);
       client.disconnect();
       process.exit(0);
     });
   } catch (err) {
-    console.error("Failed to start agent:", err);
+    console.error("");
+    console.error("╔════════════════════════════════════════════════╗");
+    console.error(`║              ❌ ${t("startupFailed").padEnd(30)}║`);
+    console.error("╚════════════════════════════════════════════════╝");
+    console.error("");
+    console.error("Error:", err instanceof Error ? err.message : err);
+    console.error("");
+    console.error(t("ensureConfig"));
+    console.error(`  1. ${t("configExists")}`);
+    console.error(`  2. ${t("validJson")}`);
+    console.error(`  3. ${t("requiredFields")}`);
+    console.error("");
     process.exit(1);
   }
 }

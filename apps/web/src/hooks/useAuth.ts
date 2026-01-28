@@ -1,19 +1,28 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 const TOKEN_KEY = 'relaya:user-token'
 
-// Browser-compatible token generation
-function generateUserToken(): string {
-  const userId = crypto.randomUUID()
-  const payload = JSON.stringify({ userId, createdAt: new Date().toISOString() })
-  return btoa(payload)
+export interface AuthPayload {
+  userId: string
+  nickname: string
+  role: 'user' | 'admin' | 'master'
+  createdAt: string
 }
 
 // Browser-compatible token decoding
-function decodeUserToken(token: string): string | null {
+function decodeToken(token: string): AuthPayload | null {
   try {
     const decoded = JSON.parse(atob(token))
-    return decoded.userId ?? null
+    // Support both old and new token formats
+    if (decoded.userId) {
+      return {
+        userId: decoded.userId,
+        nickname: decoded.nickname || 'Anonymous',
+        role: decoded.role || 'user',
+        createdAt: decoded.createdAt || new Date().toISOString(),
+      }
+    }
+    return null
   } catch {
     return null
   }
@@ -21,17 +30,42 @@ function decodeUserToken(token: string): string | null {
 
 export function useAuth() {
   const [token, setToken] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    let stored = localStorage.getItem(TOKEN_KEY)
-    if (!stored) {
-      stored = generateUserToken()
-      localStorage.setItem(TOKEN_KEY, stored)
+    const stored = localStorage.getItem(TOKEN_KEY)
+    if (stored) {
+      setToken(stored)
     }
-    setToken(stored)
+    setIsLoading(false)
   }, [])
 
-  const userId = token ? decodeUserToken(token) : null
+  const payload = token ? decodeToken(token) : null
 
-  return { token, userId }
+  const login = useCallback((newToken: string) => {
+    localStorage.setItem(TOKEN_KEY, newToken)
+    setToken(newToken)
+  }, [])
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY)
+    setToken(null)
+  }, [])
+
+  const isAuthenticated = !!payload
+  const isAdmin = payload?.role === 'admin' || payload?.role === 'master'
+  const isMaster = payload?.role === 'master'
+
+  return {
+    token,
+    userId: payload?.userId ?? null,
+    nickname: payload?.nickname ?? null,
+    role: payload?.role ?? null,
+    isAuthenticated,
+    isAdmin,
+    isMaster,
+    isLoading,
+    login,
+    logout,
+  }
 }

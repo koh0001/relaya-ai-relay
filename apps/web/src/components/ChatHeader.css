@@ -72,6 +72,12 @@
   animation: none;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .header-settings-btn {
   width: 44px;
   height: 44px;
@@ -84,6 +90,7 @@
   align-items: center;
   justify-content: center;
   transition: all var(--duration-fast) ease;
+  flex-shrink: 0;
 }
 
 .header-settings-btn:hover {

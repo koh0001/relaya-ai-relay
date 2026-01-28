@@ -1,0 +1,213 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Master Login - Authentication Page
+   Unified with global design system
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.master-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-cream);
+  padding: var(--space-md);
+}
+
+.master-login-loading {
+  color: var(--text-medium);
+}
+
+.master-login-card {
+  width: 100%;
+  max-width: var(--container-xs);
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl);
+  box-shadow: var(--shadow-lifted);
+}
+
+.master-login-header {
+  text-align: center;
+  margin-bottom: var(--space-lg);
+}
+
+.master-login-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-display);
+}
+
+.master-login-header p {
+  font-size: 0.9rem;
+  color: var(--text-medium);
+  margin: 0;
+}
+
+.master-login-error {
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(229, 115, 115, 0.1);
+  border: 1px solid rgba(229, 115, 115, 0.3);
+  border-radius: var(--radius-sm);
+  color: var(--error);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-md);
+  animation: shake 0.4s ease;
+}
+
+.master-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.master-login-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.master-login-form .form-group label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-medium);
+}
+
+.master-login-form .form-group input {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  transition: border-color var(--duration-fast) ease;
+}
+
+.master-login-form .form-group input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-pale);
+}
+
+.master-login-form .form-group input::placeholder {
+  color: var(--text-muted);
+}
+
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--text-light);
+}
+
+.login-btn {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.login-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
+}
+
+.login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.master-login-footer {
+  margin-top: var(--space-lg);
+  text-align: center;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-soft);
+}
+
+.switch-mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  font-size: 0.875rem;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color var(--duration-fast) ease;
+}
+
+.switch-mode-btn:hover {
+  color: var(--secondary);
+}
+
+/* Waiting state */
+.master-login-waiting {
+  text-align: center;
+  padding: var(--space-lg) 0;
+}
+
+.master-login-waiting .waiting-icon {
+  font-size: 3rem;
+  margin-bottom: var(--space-md);
+}
+
+.master-login-waiting p {
+  margin: var(--space-sm) 0;
+  color: var(--text-dark);
+}
+
+.master-login-waiting .waiting-hint {
+  font-size: 0.875rem;
+  color: var(--text-medium);
+  margin-top: var(--space-sm);
+}
+
+.refresh-btn {
+  margin-top: var(--space-lg);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.refresh-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
+}
+
+.register-notice {
+  text-align: center;
+  color: var(--text-medium);
+  font-size: 0.9rem;
+  margin-bottom: var(--space-sm);
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+  .master-login {
+    padding: var(--space-sm);
+    align-items: flex-start;
+    padding-top: var(--space-2xl);
+  }
+
+  .master-login-card {
+    padding: var(--space-lg);
+  }
+}
+
+/* Animation */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}

@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
+  "bin": {
+    "relaya-agent": "./dist/index.js"
+  },
   "scripts": {
     "build": "tsc",
     "dev": "tsx watch src/index.ts",
@@ -12,15 +15,16 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.2.22",
     "@relaya/shared": "workspace:*",
-    "ws": "^8.16.0",
-    "dotenv": "^16.3.0"
+    "dotenv": "^16.3.0",
+    "ws": "^8.16.0"
   },
   "devDependencies": {
-    "typescript": "^5.3.0",
-    "tsx": "^4.7.0",
-    "vitest": "^1.0.0",
     "@types/node": "^20.10.0",
-    "@types/ws": "^8.5.0"
+    "@types/ws": "^8.5.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
   }
 }

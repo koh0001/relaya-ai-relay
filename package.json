@@ -8,12 +8,23 @@
     "dev": "pnpm -r --parallel dev",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
-    "clean": "pnpm -r clean"
+    "clean": "pnpm -r clean",
+    "agent:start": "pnpm --filter @relaya/agent start",
+    "agent:dev": "pnpm --filter @relaya/agent dev",
+    "agent:build": "pnpm --filter @relaya/agent build",
+    "relay:start": "pnpm --filter @relaya/relay start",
+    "relay:dev": "pnpm --filter @relaya/relay dev",
+    "relay:build": "pnpm --filter @relaya/relay build",
+    "web:dev": "pnpm --filter @relaya/web dev",
+    "web:build": "pnpm --filter @relaya/web build"
   },
   "devDependencies": {
     "typescript": "^5.3.0"
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["bcrypt"]
   }
 }

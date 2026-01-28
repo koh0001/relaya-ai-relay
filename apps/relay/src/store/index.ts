@@ -1,3 +1,10 @@
 export { JobStore } from "./job-store.js";
+export { DevJobStore } from "./dev-job-store.js";
+export { ProjectStore } from "./project-store.js";
 export { AgentRegistry } from "./agent-registry.js";
 export { MessageStore } from "./message-store.js";
+export { AuthStore } from "./auth-store.js";
+export { ConfigStore } from "./config-store.js";
+export { TeamStore } from "./team-store.js";
+export { TokenStore } from "./token-store.js";
+export type { AiSource } from "./config-store.js";

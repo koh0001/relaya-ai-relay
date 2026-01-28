@@ -1,12 +1,18 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { useBot, transformMessage } from '../context/BotContext'
 import { ChatHeader } from '../components/ChatHeader'
 import { MessageBubble } from '../components/MessageBubble'
 import { ChatInput } from '../components/ChatInput'
 import { TypingIndicator } from '../components/TypingIndicator'
-import { relayApi, type Agent } from '../api'
+import { relayApi, type Agent, type UserAgent } from '../api'
 import { useMessageSync } from '../hooks/useMessageSync'
+import { useAuth } from '../hooks/useAuth'
 import './ChatScreen.css'
+
+interface Choice {
+  label: string
+  command: string
+}
 
 interface Message {
   id: string
@@ -15,6 +21,7 @@ interface Message {
   timestamp: Date
   status?: 'pending' | 'running' | 'success' | 'error'
   jobId?: string
+  choices?: Choice[]
 }
 
 interface ChatScreenProps {
@@ -40,25 +47,36 @@ function parseCommand(input: string): { commandId: string; args: string[] } | nu
 
 export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
   const { bot } = useBot()
+  const { token } = useAuth()
   const {
     messages: syncedMessages,
     addMessage: addSyncedMessage,
     updateMessage: updateSyncedMessage,
-    isLoading: isSyncLoading
-  } = useMessageSync(bot.id)
+    sendMessage: sendChatMessage,
+    isLoading: isSyncLoading,
+    session
+  } = useMessageSync({
+    botId: bot.id,
+    style: bot.style,
+    customName: bot.id === 'custom' ? bot.name : undefined
+  })
 
   // Convert ChatMessage (timestamp as string) to local Message (timestamp as Date) for display
   const messages: Message[] = useMemo(() =>
     syncedMessages.map(m => ({
       ...m,
-      timestamp: new Date(m.timestamp)
+      timestamp: new Date(m.timestamp),
+      choices: m.choices
     })),
     [syncedMessages]
   )
 
   const [isTyping, setIsTyping] = useState(false)
   const [agents, setAgents] = useState<Agent[]>([])
+  const [userAgents, setUserAgents] = useState<UserAgent[]>([])
+  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null)
   const [isConnected, setIsConnected] = useState(false)
+  const [aiEnabled, setAiEnabled] = useState(false)
   const [greetingSent, setGreetingSent] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -70,7 +88,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     scrollToBottom()
   }, [messages, isTyping])
 
-  // Check relay connection and agents
+  // Check relay connection, agents, and AI status
   useEffect(() => {
     const checkConnection = async () => {
       try {
@@ -78,16 +96,49 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
         const onlineAgents = await relayApi.getAgents()
         setAgents(onlineAgents)
         setIsConnected(true)
+
+        // Check AI status if token is available
+        if (token) {
+          try {
+            const status = await relayApi.getAIStatus(token)
+            setAiEnabled(status.aiEnabled)
+          } catch {
+            setAiEnabled(false)
+          }
+        }
       } catch {
         setIsConnected(false)
         setAgents([])
+        setAiEnabled(false)
       }
     }
 
     checkConnection()
-    const interval = setInterval(checkConnection, 5000)
+    const interval = setInterval(checkConnection, 10000) // 10초마다 체크
     return () => clearInterval(interval)
-  }, [])
+  }, [token])
+
+  // Fetch user's team agents
+  useEffect(() => {
+    if (!token) {
+      setUserAgents([])
+      return
+    }
+
+    const fetchUserAgents = async () => {
+      try {
+        const agents = await relayApi.getUserAgents(token)
+        setUserAgents(agents)
+      } catch (err) {
+        console.error('Failed to fetch user agents:', err)
+        setUserAgents([])
+      }
+    }
+
+    fetchUserAgents()
+    const interval = setInterval(fetchUserAgents, 10000) // 10초마다 갱신
+    return () => clearInterval(interval)
+  }, [token])
 
   // Add greeting message when session is created and has no messages
   useEffect(() => {
@@ -126,27 +177,59 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     updateSyncedMessage(id, syncUpdates)
   }
 
-  const handleSend = async (content: string) => {
-    // Add user message via sync hook
-    await addSyncedMessage({
-      content,
-      sender: 'user',
-      timestamp: new Date().toISOString()
-    })
+  // Handle choice button selection
+  const handleChoiceSelect = useCallback(async (command: string) => {
+    if (!token || !session || isTyping) return
 
+    setIsTyping(true)
+
+    try {
+      const response = await relayApi.sendCommand(token, session.id, command, bot.id)
+      // The response contains both userMessage and botMessage (same format as sendChat)
+      // We need to add them to the synced messages
+      const userMsg = {
+        ...response.userMessage,
+        timestamp: response.userMessage.timestamp
+      }
+      const botMsg = {
+        ...response.botMessage,
+        timestamp: response.botMessage.timestamp,
+        choices: response.botMessage.choices
+      }
+
+      // Add both messages to sync
+      await addSyncedMessage({
+        content: userMsg.content,
+        sender: 'user',
+        timestamp: userMsg.timestamp
+      })
+      await addSyncedMessage({
+        content: botMsg.content,
+        sender: 'bot',
+        timestamp: botMsg.timestamp,
+        choices: botMsg.choices
+      })
+    } catch (err) {
+      console.error('Command error:', err)
+      await addBotMessage('명령을 실행하는 데 문제가 발생했어...', 'error')
+    } finally {
+      setIsTyping(false)
+    }
+  }, [token, session, bot.id, isTyping, addSyncedMessage, addBotMessage])
+
+  const handleSend = async (content: string) => {
     setIsTyping(true)
 
     // Check connection
     if (!isConnected) {
+      // Add user message first
+      await addSyncedMessage({
+        content,
+        sender: 'user',
+        timestamp: new Date().toISOString()
+      })
       setIsTyping(false)
       await addBotMessage('서버에 연결할 수 없어... 나중에 다시 시도해줘!', 'error')
-      return
-    }
-
-    // Check agents
-    if (agents.length === 0) {
-      setIsTyping(false)
-      await addBotMessage('지금 일할 수 있는 에이전트가 없어... Agent를 먼저 실행해줘!', 'error')
       return
     }
 
@@ -154,19 +237,64 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     const command = parseCommand(content)
 
     if (!command) {
-      // No command found - just chat
+      // No command found - use Claude AI for conversational response
+      // sendChatMessage handles both user message and bot response
+      try {
+        await sendChatMessage(content)
+      } catch (err) {
+        console.error('Chat error:', err)
+        // Fallback: add user message and error
+        await addSyncedMessage({
+          content,
+          sender: 'user',
+          timestamp: new Date().toISOString()
+        })
+        await addBotMessage('AI 응답을 생성하는 데 문제가 발생했어...', 'error')
+      }
       setIsTyping(false)
-      const responses = [
-        '무슨 명령을 실행할까? (빌드, 테스트, 린트)',
-        '도움이 필요하면 "빌드", "테스트", "린트" 같은 명령어를 입력해줘!',
-        '뭘 해볼까? build, test, lint 중에 골라줘~',
-      ]
-      await addBotMessage(responses[Math.floor(Math.random() * responses.length)])
       return
     }
 
-    // Execute job
-    const agent = agents.find(a => a.status === 'online') || agents[0]
+    // For commands, add user message first
+    await addSyncedMessage({
+      content,
+      sender: 'user',
+      timestamp: new Date().toISOString()
+    })
+
+    // Refresh agent status before executing command
+    let currentAgents: Agent[] = agents
+    try {
+      currentAgents = await relayApi.getAgents()
+      setAgents(currentAgents)
+    } catch {
+      // Use cached agents if refresh fails
+    }
+
+    // Check agents for commands
+    if (currentAgents.length === 0) {
+      setIsTyping(false)
+      await addBotMessage('지금 일할 수 있는 에이전트가 없어... Agent를 먼저 실행해줘!', 'error')
+      return
+    }
+
+    // Execute job - use selected agent or auto-select from user's team agents
+    let agent: Agent | undefined
+    if (selectedAgentId) {
+      // Use specifically selected agent
+      agent = currentAgents.find(a => a.agentId === selectedAgentId)
+      if (!agent) {
+        setIsTyping(false)
+        await addBotMessage('선택한 에이전트가 오프라인이야... 다른 에이전트를 선택해줘!', 'error')
+        return
+      }
+    } else {
+      // Auto-select: prefer online agent from user's team, then any online agent
+      const teamAgentIds = new Set(userAgents.map(a => a.agentId))
+      agent = currentAgents.find(a => a.status === 'online' && teamAgentIds.has(a.agentId))
+        || currentAgents.find(a => a.status === 'online')
+        || currentAgents[0]
+    }
 
     try {
       const job = await relayApi.createJob({
@@ -213,6 +341,10 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
         onOpenSettings={onOpenSettings}
         isConnected={isConnected}
         agentCount={agents.length}
+        aiEnabled={aiEnabled}
+        userAgents={userAgents}
+        selectedAgentId={selectedAgentId}
+        onAgentSelect={setSelectedAgentId}
       />
 
       <div className="chat-messages">
@@ -223,14 +355,23 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
               <span className="sync-loading-text">Loading messages...</span>
             </div>
           ) : (
-            messages.map((message, index) => (
-              <MessageBubble
-                key={message.id}
-                message={message}
-                showAvatar={message.sender === 'bot'}
-                isLast={index === messages.length - 1}
-              />
-            ))
+            messages.map((message, index) => {
+              // Find the last bot message index to show choices only on it
+              const lastBotIndex = messages.reduce((acc, m, i) =>
+                m.sender === 'bot' ? i : acc, -1)
+
+              return (
+                <MessageBubble
+                  key={message.id}
+                  message={message}
+                  showAvatar={message.sender === 'bot'}
+                  isLast={index === messages.length - 1}
+                  showChoices={message.sender === 'bot' && index === lastBotIndex}
+                  onChoiceSelect={handleChoiceSelect}
+                  choicesDisabled={isTyping}
+                />
+              )
+            })
           )}
 
           {isTyping && <TypingIndicator />}

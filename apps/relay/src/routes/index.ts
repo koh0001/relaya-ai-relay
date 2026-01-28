@@ -1,3 +1,11 @@
 export { jobRoutes } from "./jobs.js";
+export { devJobRoutes } from "./dev-jobs.js";
+export { projectRoutes } from "./projects.js";
 export { agentRoutes } from "./agents.js";
 export { messageRoutes } from "./messages.js";
+export { authRoutes } from "./auth.js";
+export { chatRoutes } from "./chat.js";
+export { teamRoutes } from "./teams.js";
+export { masterRoutes } from "./master.js";
+export { setupRoutes, getOrCreateSetupKey, printSetupKey } from "./setup.js";
+export { tokenRoutes } from "./token.js";

@@ -1,0 +1,364 @@
+.admin-panel {
+  padding: 16px 0;
+}
+
+.admin-loading {
+  text-align: center;
+  color: var(--text-medium);
+  padding: 40px 0;
+}
+
+.admin-section {
+  margin-bottom: 24px;
+}
+
+.admin-section h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: var(--text-dark);
+}
+
+.admin-error {
+  background: #fee;
+  color: #c00;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+/* Invite Form */
+.invite-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-row label {
+  flex: 0 0 100px;
+  color: var(--text-medium);
+  font-size: 14px;
+}
+
+.form-row select {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font-size: 14px;
+}
+
+.create-btn {
+  margin-top: 8px;
+  padding: 12px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.create-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.create-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.created-url {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.created-url input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font-size: 13px;
+}
+
+.created-url button {
+  padding: 8px 16px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Invite List */
+.invite-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.invite-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+}
+
+.invite-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.invite-info code {
+  font-size: 14px;
+  color: var(--text-dark);
+}
+
+.invite-meta {
+  font-size: 12px;
+  color: var(--text-medium);
+}
+
+.invite-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.copy-btn, .deactivate-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.copy-btn {
+  background: var(--secondary-pale);
+  color: var(--text-dark);
+}
+
+.deactivate-btn {
+  background: #fee;
+  color: #c00;
+}
+
+/* User List */
+.user-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+}
+
+.user-nickname {
+  font-size: 14px;
+  color: var(--text-dark);
+}
+
+.user-role {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.user-role.admin {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.user-role.user {
+  background: var(--bg-soft);
+  color: var(--text-medium);
+}
+
+.empty-message {
+  color: var(--text-medium);
+  font-size: 14px;
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* AI Settings */
+.ai-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+}
+
+.ai-status-indicator {
+  font-size: 16px;
+}
+
+.ai-status-text {
+  font-size: 14px;
+  color: var(--text-dark);
+}
+
+.ai-env-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-info-text {
+  font-size: 13px;
+  color: var(--text-medium);
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--bg-soft);
+  border-radius: 6px;
+}
+
+.ai-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.api-key-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font-size: 14px;
+  font-family: monospace;
+}
+
+.api-key-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.save-api-key-btn {
+  padding: 10px 16px;
+  background: #22c55e;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+.save-api-key-btn:hover:not(:disabled) {
+  background: #16a34a;
+}
+
+.save-api-key-btn:disabled {
+  background: #4b5563;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.save-success {
+  font-size: 13px;
+  color: #22c55e;
+}
+
+.api-key-help {
+  font-size: 13px;
+  color: var(--text-medium);
+  margin: 4px 0 0;
+}
+
+.api-key-link {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.api-key-link:hover {
+  text-decoration: underline;
+}
+
+/* API Key Validation */
+.api-key-row {
+  flex-wrap: wrap;
+}
+
+.api-key-input.valid {
+  border-color: #22c55e;
+}
+
+.api-key-input.invalid {
+  border-color: #ef4444;
+}
+
+.api-key-validation {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  margin-top: 4px;
+  padding-left: 112px;
+}
+
+.api-key-validation.valid {
+  color: #22c55e;
+}
+
+.api-key-validation.invalid {
+  color: #ef4444;
+}
+
+/* User Role Management */
+.user-role-btn {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  background: var(--secondary-pale);
+  color: var(--text-dark);
+  margin-left: 8px;
+  transition: background-color 0.2s;
+}
+
+.user-role-btn:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.user-role-btn.demote {
+  background: #fee;
+  color: #c00;
+}
+
+.user-role-btn.demote:hover {
+  background: #fcc;
+}

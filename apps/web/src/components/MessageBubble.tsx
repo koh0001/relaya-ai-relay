@@ -1,6 +1,12 @@
 import { useBot } from '../context/BotContext'
 import { AvatarDisplay } from './AvatarDisplay'
+import { ChoiceButtons } from './ChoiceButtons'
 import './MessageBubble.css'
+
+interface Choice {
+  label: string
+  command: string
+}
 
 interface Message {
   id: string
@@ -8,15 +14,25 @@ interface Message {
   sender: 'user' | 'bot'
   timestamp: Date
   status?: 'pending' | 'running' | 'success' | 'error'
+  choices?: Choice[]
 }
 
 interface MessageBubbleProps {
   message: Message
   showAvatar?: boolean
   isLast?: boolean
+  showChoices?: boolean
+  onChoiceSelect?: (command: string) => void
+  choicesDisabled?: boolean
 }
 
-export function MessageBubble({ message, showAvatar }: MessageBubbleProps) {
+export function MessageBubble({
+  message,
+  showAvatar,
+  showChoices = false,
+  onChoiceSelect,
+  choicesDisabled = false
+}: MessageBubbleProps) {
   const { bot } = useBot()
   const isBot = message.sender === 'bot'
 
@@ -51,6 +67,14 @@ export function MessageBubble({ message, showAvatar }: MessageBubbleProps) {
               {message.status === 'running' && '⚡ 실행중...'}
               {message.status === 'error' && '❌ 오류 발생'}
             </div>
+          )}
+
+          {isBot && showChoices && message.choices && message.choices.length > 0 && onChoiceSelect && (
+            <ChoiceButtons
+              choices={message.choices}
+              onSelect={onChoiceSelect}
+              disabled={choicesDisabled}
+            />
           )}
         </div>
 

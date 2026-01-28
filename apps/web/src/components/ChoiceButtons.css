@@ -1,0 +1,44 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Choice Buttons
+   Horizontal pill buttons for quick choice selection
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.choice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.choice-button {
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--primary-soft);
+  background: var(--bg-card);
+  color: var(--primary);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-smooth);
+  white-space: nowrap;
+}
+
+.choice-button:hover:not(:disabled) {
+  background: var(--primary-pale);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+}
+
+.choice-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.choice-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: var(--border-soft);
+  color: var(--text-muted);
+}

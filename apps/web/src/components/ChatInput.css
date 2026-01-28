@@ -13,10 +13,19 @@
   z-index: 100;
 }
 
+/* Match app container widths for consistency */
 @media (min-width: 768px) {
   .chat-input-container {
-    max-width: 480px;
-    margin: 0 auto;
+    max-width: var(--container-sm);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .chat-input-container {
+    max-width: var(--container-md);
   }
 }
 

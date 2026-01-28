@@ -1,0 +1,254 @@
+import type { ClassifiedMessage, MessageType } from "@relaya/shared";
+
+// Simple command keywords
+const SIMPLE_COMMAND_KEYWORDS: Record<string, string[]> = {
+  build: ["빌드", "build", "컴파일", "compile", "번들", "bundle"],
+  test: ["테스트", "test", "테스팅", "testing", "검증"],
+  lint: ["린트", "lint", "검사", "eslint", "코드검사"],
+  agents: ["에이전트", "agent", "agents", "봇", "bot", "목록"],
+  health: ["상태", "health", "헬스", "서버", "server", "status"],
+  help: ["도움", "help", "도움말", "명령어", "commands", "메뉴", "뭐해"],
+  menu: ["메뉴", "menu", "시작", "start", "홈", "home"],
+};
+
+// Dev request keywords that trigger Claude Code
+const DEV_REQUEST_KEYWORDS = [
+  // Korean
+  "수정",
+  "추가",
+  "만들어",
+  "구현",
+  "리팩토링",
+  "리팩터링",
+  "고쳐",
+  "바꿔",
+  "변경",
+  "작성",
+  "생성",
+  "삭제",
+  "제거",
+  "업데이트",
+  "개선",
+  "최적화",
+  "디버그",
+  "버그",
+  "에러",
+  "오류",
+  "분석",
+  "리뷰",
+  "검토",
+  "코드",
+  "함수",
+  "클래스",
+  "컴포넌트",
+  "API",
+  "엔드포인트",
+  // English
+  "fix",
+  "add",
+  "create",
+  "implement",
+  "refactor",
+  "change",
+  "modify",
+  "update",
+  "delete",
+  "remove",
+  "write",
+  "generate",
+  "improve",
+  "optimize",
+  "debug",
+  "review",
+  "analyze",
+  "component",
+  "function",
+  "class",
+  "endpoint",
+];
+
+/**
+ * Classify a user message into one of three categories:
+ * - simple_command: Build, test, lint, etc.
+ * - dev_request: Claude Code development task
+ * - chat: General conversation
+ */
+export function classifyMessage(input: string): ClassifiedMessage {
+  const trimmed = input.trim();
+  const lower = trimmed.toLowerCase();
+
+  // 1. Check for explicit slash commands
+  if (trimmed.startsWith("/dev ")) {
+    return {
+      type: "dev_request",
+      prompt: trimmed.slice(5).trim(),
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/build")) {
+    return {
+      type: "simple_command",
+      commandId: "build",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/test")) {
+    return {
+      type: "simple_command",
+      commandId: "test",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/lint")) {
+    return {
+      type: "simple_command",
+      commandId: "lint",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/help") || trimmed.startsWith("/menu")) {
+    return {
+      type: "simple_command",
+      commandId: "help",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/agents")) {
+    return {
+      type: "simple_command",
+      commandId: "agents",
+      originalMessage: input,
+    };
+  }
+
+  // 2. Check for simple command keywords (exact match priority)
+  for (const [commandId, keywords] of Object.entries(SIMPLE_COMMAND_KEYWORDS)) {
+    // Check if the message is primarily about this command
+    // (e.g., "빌드해줘" should match build, not be confused with dev request)
+    for (const keyword of keywords) {
+      if (isSimpleCommandMatch(lower, keyword)) {
+        return {
+          type: "simple_command",
+          commandId,
+          originalMessage: input,
+        };
+      }
+    }
+  }
+
+  // 3. Check for dev request keywords
+  const hasDevKeyword = DEV_REQUEST_KEYWORDS.some((keyword) => {
+    const keywordLower = keyword.toLowerCase();
+    // Check if the keyword is in the message and seems like a dev request
+    return lower.includes(keywordLower) && isDevContext(lower, keywordLower);
+  });
+
+  if (hasDevKeyword) {
+    return {
+      type: "dev_request",
+      prompt: trimmed,
+      originalMessage: input,
+    };
+  }
+
+  // 4. Default to chat
+  return {
+    type: "chat",
+    originalMessage: input,
+  };
+}
+
+/**
+ * Check if a message is a simple command match
+ * e.g., "빌드해줘", "빌드 실행", "build please"
+ */
+function isSimpleCommandMatch(input: string, keyword: string): boolean {
+  const keywordLower = keyword.toLowerCase();
+
+  // Direct keyword match with common suffixes
+  const simplePatterns = [
+    keywordLower,
+    `${keywordLower}해`,
+    `${keywordLower}해줘`,
+    `${keywordLower} 해줘`,
+    `${keywordLower} 실행`,
+    `${keywordLower}해주세요`,
+    `${keywordLower} please`,
+    `${keywordLower} run`,
+    `run ${keywordLower}`,
+    `${keywordLower} 돌려`,
+  ];
+
+  return simplePatterns.some((pattern) => input.includes(pattern));
+}
+
+/**
+ * Check if the dev keyword is in a development context
+ * Avoids false positives like "수정 사항 알려줘" (just asking about changes)
+ */
+function isDevContext(input: string, keyword: string): boolean {
+  // These patterns indicate actual development requests
+  const devPatterns = [
+    `${keyword}해`,
+    `${keyword}해줘`,
+    `${keyword}해주세요`,
+    `${keyword} 해`,
+    `${keyword} 해줘`,
+    `${keyword} 해주세요`,
+    `${keyword}하고`,
+    `${keyword}할`,
+    `좀 ${keyword}`,
+    `please ${keyword}`,
+    `can you ${keyword}`,
+    `could you ${keyword}`,
+    `${keyword} this`,
+    `${keyword} the`,
+    `${keyword} a `,
+  ];
+
+  // Also check for file/code context
+  const codeContext = [
+    "파일",
+    "함수",
+    "코드",
+    "클래스",
+    "컴포넌트",
+    "file",
+    "function",
+    "code",
+    "class",
+    "component",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".py",
+    ".go",
+  ];
+
+  const hasDevPattern = devPatterns.some((p) => input.includes(p));
+  const hasCodeContext = codeContext.some((c) => input.includes(c.toLowerCase()));
+
+  return hasDevPattern || hasCodeContext;
+}
+
+/**
+ * Get human-readable description of message type
+ */
+export function getMessageTypeDescription(type: MessageType): string {
+  switch (type) {
+    case "simple_command":
+      return "단순 명령 (빌드/테스트/린트)";
+    case "dev_request":
+      return "개발 요청 (Claude Code)";
+    case "chat":
+      return "일반 대화";
+    default:
+      return "알 수 없음";
+  }
+}

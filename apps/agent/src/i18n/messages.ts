@@ -1,0 +1,96 @@
+const messages = {
+  en: {
+    wizardTitle: "Relaya Agent Setup Wizard",
+    noConfigFound: "No config file found. Creating new configuration.",
+    pressEnterDefault: "(Press Enter to use default value)",
+    enterAgentId: "Agent ID",
+    enterRelayUrl: "Relay Server URL",
+    tokenWarning: "Token must match AGENT_TOKEN in relay server.",
+    enterToken: "Auth Token",
+    autoGenerate: "auto-generate",
+    enterWorkspace: "Workspace Directory",
+    defaultCommands: "Default Command Presets:",
+    useDefaultCommands: "Use default commands?",
+    configCreated: "Configuration file created!",
+    savedTo: "Saved to",
+    registeringToken: "Registering token with relay server...",
+    tokenRegistered: "Token registered to relay server!",
+    tokenRegisterFailed: "Token auto-registration failed. Set manually:",
+    startingAgent: "Relaya Agent Starting",
+    agentConnected: "Agent connected",
+    shutdownGraceful: "Shutting down gracefully...",
+    receivedSigterm: "Received SIGTERM, shutting down...",
+    startupFailed: "Agent Startup Failed",
+    ensureConfig: "Make sure:",
+    configExists: "agent.config.json exists in the current directory",
+    validJson: "The config file is valid JSON",
+    requiredFields: "Required fields are present: agentId, relayUrl, token",
+  },
+  ko: {
+    wizardTitle: "Relaya 에이전트 설정 마법사",
+    noConfigFound: "설정 파일이 없습니다. 새로운 설정을 생성합니다.",
+    pressEnterDefault: "(Enter를 누르면 기본값이 사용됩니다)",
+    enterAgentId: "에이전트 ID",
+    enterRelayUrl: "릴레이 서버 URL",
+    tokenWarning: "토큰은 릴레이 서버의 AGENT_TOKEN 환경변수와 일치해야 합니다.",
+    enterToken: "인증 토큰",
+    autoGenerate: "자동생성",
+    enterWorkspace: "작업 디렉토리",
+    defaultCommands: "기본 명령어 프리셋:",
+    useDefaultCommands: "기본 명령어를 사용하시겠습니까?",
+    configCreated: "설정 파일이 생성되었습니다!",
+    savedTo: "저장 위치",
+    registeringToken: "릴레이 서버에 토큰 등록 중...",
+    tokenRegistered: "토큰이 릴레이 서버에 등록되었습니다!",
+    tokenRegisterFailed: "토큰 자동 등록 실패. 수동으로 설정하세요:",
+    startingAgent: "Relaya 에이전트 시작",
+    agentConnected: "에이전트 연결됨",
+    shutdownGraceful: "정상 종료 중...",
+    receivedSigterm: "SIGTERM 수신, 종료 중...",
+    startupFailed: "에이전트 시작 실패",
+    ensureConfig: "확인 사항:",
+    configExists: "agent.config.json 파일이 현재 디렉토리에 존재하는지",
+    validJson: "설정 파일이 유효한 JSON 형식인지",
+    requiredFields: "필수 필드가 있는지: agentId, relayUrl, token",
+  },
+  ja: {
+    wizardTitle: "Relaya エージェント設定ウィザード",
+    noConfigFound: "設定ファイルが見つかりません。新しい設定を作成します。",
+    pressEnterDefault: "(Enterでデフォルト値を使用)",
+    enterAgentId: "エージェントID",
+    enterRelayUrl: "リレーサーバーURL",
+    tokenWarning: "トークンはリレーサーバーのAGENT_TOKENと一致する必要があります。",
+    enterToken: "認証トークン",
+    autoGenerate: "自動生成",
+    enterWorkspace: "作業ディレクトリ",
+    defaultCommands: "デフォルトコマンドプリセット:",
+    useDefaultCommands: "デフォルトコマンドを使用しますか?",
+    configCreated: "設定ファイルが作成されました!",
+    savedTo: "保存先",
+    registeringToken: "リレーサーバーにトークンを登録中...",
+    tokenRegistered: "トークンがリレーサーバーに登録されました!",
+    tokenRegisterFailed: "トークン自動登録失敗。手動で設定してください:",
+    startingAgent: "Relaya エージェント起動中",
+    agentConnected: "エージェント接続完了",
+    shutdownGraceful: "正常にシャットダウン中...",
+    receivedSigterm: "SIGTERMを受信、シャットダウン中...",
+    startupFailed: "エージェント起動失敗",
+    ensureConfig: "確認事項:",
+    configExists: "agent.config.jsonが現在のディレクトリに存在すること",
+    validJson: "設定ファイルが有効なJSON形式であること",
+    requiredFields: "必須フィールドが存在すること: agentId, relayUrl, token",
+  },
+};
+
+type MessageKey = keyof typeof messages.en;
+
+export function getLocale(): string {
+  const locale = process.env.LANG || process.env.LC_ALL || process.env.LC_MESSAGES || 'en';
+  const lang = locale.split('_')[0].split('.')[0];
+  return lang in messages ? lang : 'en';
+}
+
+export function t(key: MessageKey): string {
+  const locale = getLocale();
+  return messages[locale as keyof typeof messages]?.[key] || messages.en[key];
+}

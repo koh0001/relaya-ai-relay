@@ -1,11 +1,68 @@
 import { nanoid } from "nanoid";
+import fs from "node:fs";
+import path from "node:path";
 import type { ChatMessage, ChatSession } from "@relaya/shared";
+
+interface StoreData {
+  messages: Record<string, ChatMessage>;
+  sessions: Record<string, ChatSession>;
+  sessionMessages: Record<string, string[]>;
+  userSessions: Record<string, string[]>;
+}
 
 export class MessageStore {
   private messages: Map<string, ChatMessage> = new Map();
   private sessions: Map<string, ChatSession> = new Map();
   private sessionMessages: Map<string, string[]> = new Map(); // sessionId -> messageIds
   private userSessions: Map<string, string[]> = new Map(); // userId -> sessionIds
+  private dataFilePath: string;
+  private saveTimeout: NodeJS.Timeout | null = null;
+
+  constructor(dataDir: string = "./data") {
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    this.dataFilePath = path.join(dataDir, "messages.json");
+    this.load();
+  }
+
+  private load(): void {
+    try {
+      if (fs.existsSync(this.dataFilePath)) {
+        const data = JSON.parse(fs.readFileSync(this.dataFilePath, "utf-8")) as StoreData;
+        this.messages = new Map(Object.entries(data.messages || {}));
+        this.sessions = new Map(Object.entries(data.sessions || {}));
+        this.sessionMessages = new Map(Object.entries(data.sessionMessages || {}));
+        this.userSessions = new Map(Object.entries(data.userSessions || {}));
+        console.log(`Loaded ${this.sessions.size} sessions, ${this.messages.size} messages from disk`);
+      }
+    } catch (err) {
+      console.error("Failed to load message store:", err);
+    }
+  }
+
+  private scheduleSave(): void {
+    // Debounce saves to avoid too many disk writes
+    if (this.saveTimeout) {
+      clearTimeout(this.saveTimeout);
+    }
+    this.saveTimeout = setTimeout(() => this.save(), 1000);
+  }
+
+  private save(): void {
+    try {
+      const data: StoreData = {
+        messages: Object.fromEntries(this.messages),
+        sessions: Object.fromEntries(this.sessions),
+        sessionMessages: Object.fromEntries(this.sessionMessages),
+        userSessions: Object.fromEntries(this.userSessions),
+      };
+      fs.writeFileSync(this.dataFilePath, JSON.stringify(data, null, 2));
+    } catch (err) {
+      console.error("Failed to save message store:", err);
+    }
+  }
 
   createSession(userId: string, botId: string): ChatSession {
     const session: ChatSession = {
@@ -21,6 +78,7 @@ export class MessageStore {
     userSessions.push(session.id);
     this.userSessions.set(userId, userSessions);
 
+    this.scheduleSave();
     return session;
   }
 
@@ -51,6 +109,7 @@ export class MessageStore {
       this.sessions.set(sessionId, session);
     }
 
+    this.scheduleSave();
     return fullMessage;
   }
 
@@ -60,6 +119,8 @@ export class MessageStore {
   }
 
   syncMessages(sessionId: string, messages: ChatMessage[]): ChatMessage[] {
+    let hasChanges = false;
+
     for (const msg of messages) {
       if (!this.messages.has(msg.id)) {
         this.messages.set(msg.id, msg);
@@ -68,6 +129,7 @@ export class MessageStore {
           msgIds.push(msg.id);
           this.sessionMessages.set(sessionId, msgIds);
         }
+        hasChanges = true;
       }
     }
 
@@ -76,6 +138,10 @@ export class MessageStore {
     if (session) {
       session.updatedAt = new Date().toISOString();
       this.sessions.set(sessionId, session);
+    }
+
+    if (hasChanges) {
+      this.scheduleSave();
     }
 
     return this.getSessionMessages(sessionId);

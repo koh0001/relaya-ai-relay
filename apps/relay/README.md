@@ -32,6 +32,25 @@ AGENT_TOKEN=your-secret-token
 WORKSPACE_ROOT=./workspace
 ```
 
+### Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `3000` | HTTP server port |
+| `HOST` | `0.0.0.0` | HTTP server host |
+| `AGENT_TOKEN` | - | Secret token for agent authentication |
+| `ANTHROPIC_API_KEY` | - | Anthropic API key (optional, can be set via UI) |
+
+### Running with Custom Port
+
+```bash
+# From root directory
+PORT=8080 pnpm relay:dev
+
+# Or directly in apps/relay
+PORT=8080 pnpm dev
+```
+
 ## Development
 
 ```bash

@@ -1,0 +1,131 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Join Page - Invitation Link Registration
+   Unified with global design system
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.join-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-cream);
+  padding: var(--space-md);
+}
+
+.join-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl);
+  max-width: var(--container-xs);
+  width: 100%;
+  box-shadow: var(--shadow-lifted);
+  border: 1px solid var(--border-soft);
+}
+
+.join-card h1 {
+  margin: 0 0 var(--space-sm);
+  font-size: 1.5rem;
+  color: var(--text-dark);
+  text-align: center;
+  font-family: var(--font-display);
+}
+
+.join-card .expires-info {
+  text-align: center;
+  color: var(--text-medium);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-lg);
+}
+
+.join-card .loading {
+  text-align: center;
+  color: var(--text-medium);
+  padding: var(--space-2xl) 0;
+}
+
+.join-card .form-group {
+  margin-bottom: var(--space-md);
+}
+
+.join-card label {
+  display: block;
+  margin-bottom: var(--space-sm);
+  color: var(--text-dark);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.join-card input {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  background: var(--bg-input);
+  color: var(--text-dark);
+  box-sizing: border-box;
+  transition: border-color var(--duration-fast) ease;
+}
+
+.join-card input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-pale);
+}
+
+.join-card input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.join-card .hint {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  margin-top: var(--space-xs);
+}
+
+.join-card .error-message {
+  color: var(--error);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-md);
+  text-align: center;
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(229, 115, 115, 0.1);
+  border-radius: var(--radius-sm);
+}
+
+.join-card button {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--primary-gradient);
+  color: var(--user-text);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.join-card button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
+}
+
+.join-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+  .join-page {
+    padding: var(--space-sm);
+    align-items: flex-start;
+    padding-top: var(--space-2xl);
+  }
+
+  .join-card {
+    padding: var(--space-lg);
+  }
+}

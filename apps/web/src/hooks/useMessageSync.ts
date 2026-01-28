@@ -3,7 +3,13 @@ import type { ChatMessage, ChatSession } from '@relaya/shared'
 import { relayApi } from '../api'
 import { useAuth } from './useAuth'
 
-export function useMessageSync(botId: string) {
+interface UseMessageSyncOptions {
+  botId: string
+  style?: string
+  customName?: string
+}
+
+export function useMessageSync({ botId, style, customName }: UseMessageSyncOptions) {
   const { token } = useAuth()
   const [session, setSession] = useState<ChatSession | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -84,11 +90,44 @@ export function useMessageSync(botId: string) {
     }
   }, [session, token, messages])
 
+  // Send message and get AI response
+  const sendMessage = useCallback(async (content: string) => {
+    if (!session || !token) return null
+
+    // 1. 사용자 메시지를 먼저 표시 (optimistic update)
+    const userMessage: ChatMessage = {
+      id: `local-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      sessionId: session.id,
+      userId: session.userId,
+      content,
+      sender: 'user',
+      timestamp: new Date().toISOString(),
+    }
+    setMessages(prev => [...prev, userMessage])
+
+    // 2. 봇 응답 대기 (typing indicator가 이미 표시됨)
+    try {
+      const response = await relayApi.sendChat(token, session.id, content, botId, style, customName)
+      // 서버에서 받은 메시지로 교체 (사용자 메시지 ID가 다를 수 있음)
+      setMessages(prev => {
+        // 임시 사용자 메시지 제거하고 서버 응답으로 교체
+        const withoutTemp = prev.filter(m => m.id !== userMessage.id)
+        return [...withoutTemp, response.userMessage, response.botMessage]
+      })
+      return response.botMessage
+    } catch (err) {
+      console.error('Failed to send message:', err)
+      // 에러 시 사용자 메시지는 유지
+      return null
+    }
+  }, [session, token, botId, style, customName])
+
   return {
     messages,
     addMessage,
     updateMessage,
     syncToServer,
+    sendMessage,
     isLoading,
     error,
     session

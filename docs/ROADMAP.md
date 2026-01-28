@@ -1,9 +1,18 @@
 # Roadmap (phased)
 
-## Phase 0: Pipeline
+## Phase 0: Pipeline ✅
 - Relay <-> Agent connectivity (WS)
 - Job lifecycle + log streaming
 - Allowlist commands, workspace sandbox
+- **[NEW]** Dynamic token registration
+- **[NEW]** Agent i18n support (en, ko, ja)
+
+## Phase 0.5: Admin Dashboard ✅
+- **[NEW]** Role-based access (master/admin/member)
+- **[NEW]** Project management (CRUD, Git repos)
+- **[NEW]** Team-project-agent linking
+- **[NEW]** Permission configuration
+- **[NEW]** Agent monitoring & remote control (ping/kick)
 
 ## Phase 1: Claude plan + summary
 - plan(JSON) with strict schema + validation

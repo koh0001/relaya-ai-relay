@@ -1,3 +1,3 @@
 export { relayApi } from './relay-client'
-export type { Agent, Job, CreateJobRequest } from './relay-client'
-export type { ChatSession, ChatMessage, SyncResponse } from '@relaya/shared'
+export type { Agent, Job, CreateJobRequest, SetupStatus, ChatResponse, CommandResponse, AgentWithTeams, MasterTeam, MasterProject, CreateProjectInput, UpdateProjectInput, UserAgent } from './relay-client'
+export type { ChatSession, ChatMessage, SyncResponse, Choice } from '@relaya/shared'

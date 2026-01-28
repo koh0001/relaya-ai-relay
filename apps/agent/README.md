@@ -41,6 +41,41 @@ Copy `agent.config.example.json` to `agent.config.json`:
 }
 ```
 
+## Quick Start
+
+```bash
+# From root directory (one-click start)
+pnpm agent:start
+
+# Development mode
+pnpm agent:dev
+```
+
+### Environment Variables
+
+Environment variables override config file settings:
+
+| Variable | Description |
+|----------|-------------|
+| `RELAY_URL` | WebSocket URL of relay server (e.g., `ws://localhost:8080/ws/agent`) |
+| `AGENT_ID` | Override agent ID from config |
+| `AGENT_TOKEN` | Override authentication token |
+| `WORKSPACE_ROOT` | Override workspace directory |
+| `CONFIG_PATH` | Path to config file (default: `./agent.config.json`) |
+
+### Examples
+
+```bash
+# Connect to a different relay server
+RELAY_URL=ws://192.168.1.100:8080/ws/agent pnpm agent:start
+
+# Use custom agent ID
+AGENT_ID=my-laptop-agent pnpm agent:dev
+
+# Both options
+RELAY_URL=ws://myserver:3000/ws/agent AGENT_ID=agent-02 pnpm agent:start
+```
+
 ## Development
 
 ```bash

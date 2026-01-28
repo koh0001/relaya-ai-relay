@@ -9,12 +9,13 @@ import {
 } from "@relaya/shared";
 import type { AgentRegistry } from "../store/agent-registry.js";
 import type { JobStore } from "../store/job-store.js";
+import type { TokenStore } from "../store/token-store.js";
 
 export function setupAgentGateway(
   app: FastifyInstance,
   agentRegistry: AgentRegistry,
   jobStore: JobStore,
-  agentToken: string
+  tokenStore: TokenStore
 ) {
   app.get("/ws/agent", { websocket: true }, (connection: SocketStream, request) => {
     const socket = connection.socket;
@@ -35,7 +36,7 @@ export function setupAgentGateway(
             return;
           }
 
-          if (parsed.data.token !== agentToken) {
+          if (!tokenStore.has(parsed.data.token)) {
             socket.send(JSON.stringify({ type: "error", code: "auth_failed", message: "Invalid token" }));
             socket.close();
             return;

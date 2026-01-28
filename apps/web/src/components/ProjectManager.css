@@ -1,0 +1,385 @@
+.project-manager {
+  padding: 0;
+}
+
+.project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.project-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.project-header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.project-manager .refresh-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--admin-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-manager .refresh-btn:hover {
+  background: var(--admin-surface);
+  border-color: var(--admin-accent);
+  color: var(--admin-text-primary);
+}
+
+.project-manager .create-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--admin-accent);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-manager .create-btn:hover {
+  filter: brightness(1.1);
+}
+
+.project-error {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  border-radius: 8px;
+  color: #f44336;
+  font-size: 0.875rem;
+}
+
+.project-loading {
+  text-align: center;
+  padding: 48px;
+  color: var(--admin-text-secondary);
+}
+
+.empty-projects {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--admin-text-secondary);
+}
+
+.empty-projects .empty-icon {
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-projects p {
+  margin: 0 0 8px;
+}
+
+.empty-projects .empty-hint {
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+
+/* Project List */
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.project-card {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.2s ease;
+}
+
+.project-card:hover {
+  border-color: var(--admin-accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.project-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.project-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--admin-accent-rgb), 0.1);
+  border-radius: 8px;
+  color: var(--admin-accent);
+}
+
+.project-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.project-description {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  color: var(--admin-text-secondary);
+  line-height: 1.4;
+}
+
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.project-team,
+.project-agent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--admin-text-secondary);
+}
+
+.project-source {
+  margin-bottom: 12px;
+}
+
+.git-url {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--admin-text-tertiary);
+  font-family: monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.project-actions .edit-btn,
+.project-actions .delete-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-actions .edit-btn {
+  color: var(--admin-accent);
+  border-color: var(--admin-accent);
+}
+
+.project-actions .edit-btn:hover {
+  background: var(--admin-accent);
+  color: white;
+}
+
+.project-actions .delete-btn {
+  color: #f44336;
+  border-color: rgba(244, 67, 54, 0.3);
+}
+
+.project-actions .delete-btn:hover {
+  background: #f44336;
+  color: white;
+}
+
+/* Modal */
+.project-manager .modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+}
+
+.project-manager .modal-content {
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.project-manager .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.project-manager .modal-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.project-manager .modal-header .close-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-manager .modal-header .close-btn:hover {
+  background: var(--admin-surface);
+  color: var(--admin-text-primary);
+}
+
+.project-manager .modal-body {
+  padding: 24px;
+}
+
+.project-manager .form-group {
+  margin-bottom: 20px;
+}
+
+.project-manager .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.project-manager .form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--admin-text-primary);
+}
+
+.project-manager .form-group input,
+.project-manager .form-group textarea,
+.project-manager .form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-surface);
+  color: var(--admin-text-primary);
+  font-size: 0.875rem;
+  transition: border-color 0.2s ease;
+}
+
+.project-manager .form-group input:focus,
+.project-manager .form-group textarea:focus,
+.project-manager .form-group select:focus {
+  outline: none;
+  border-color: var(--admin-accent);
+}
+
+.project-manager .form-group textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.command-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.command-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.command-checkbox input {
+  width: auto !important;
+  cursor: pointer;
+}
+
+.command-checkbox span {
+  font-size: 0.875rem;
+  color: var(--admin-text-primary);
+}
+
+.project-manager .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.project-manager .modal-footer .cancel-btn,
+.project-manager .modal-footer .save-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-manager .modal-footer .cancel-btn {
+  border: 1px solid var(--admin-border);
+  background: transparent;
+  color: var(--admin-text-secondary);
+}
+
+.project-manager .modal-footer .cancel-btn:hover {
+  background: var(--admin-surface);
+  color: var(--admin-text-primary);
+}
+
+.project-manager .modal-footer .save-btn {
+  border: none;
+  background: var(--admin-accent);
+  color: white;
+}
+
+.project-manager .modal-footer .save-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.project-manager .modal-footer .save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

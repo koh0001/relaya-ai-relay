@@ -1,0 +1,112 @@
+.agent-selector {
+  position: relative;
+}
+
+.agent-selector.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.agent-selector-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface-elevated, #2a2a3e);
+  border: 1px solid var(--border-color, #3d3d5c);
+  border-radius: 8px;
+  color: var(--text-primary, #fff);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.agent-selector-trigger:hover {
+  background: var(--surface-hover, #33334d);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.online { background: #7dd3b0; }
+.status-dot.offline { background: #888; }
+.status-dot.busy { background: #ffc97a; }
+.status-dot.auto { background: linear-gradient(135deg, #7dd3b0, #888); }
+
+.agent-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.chevron {
+  font-size: 0.7rem;
+  opacity: 0.6;
+}
+
+.agent-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 200px;
+  background: var(--surface-elevated, #2a2a3e);
+  border: 1px solid var(--border-color, #3d3d5c);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  z-index: 100;
+  animation: slideDown 0.15s ease-out;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.agent-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.agent-option:hover {
+  background: var(--surface-hover, #33334d);
+}
+
+.agent-option.selected {
+  background: var(--admin-accent, #7c5cff)22;
+}
+
+.agent-option:first-child { border-radius: 8px 8px 0 0; }
+.agent-option:last-child { border-radius: 0 0 8px 8px; }
+
+.agent-meta {
+  margin-left: auto;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+  .agent-selector-trigger {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+
+  .agent-name {
+    max-width: 80px;
+  }
+
+  .agent-dropdown {
+    min-width: 180px;
+  }
+}

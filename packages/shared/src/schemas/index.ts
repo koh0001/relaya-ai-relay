@@ -2,5 +2,8 @@ export * from "./agent.js";
 export * from "./auth.js";
 export * from "./avatar.js";
 export * from "./chat.js";
+export * from "./dev-job.js";
+export * from "./invite.js";
 export * from "./job.js";
 export * from "./messages.js";
+export * from "./team.js";

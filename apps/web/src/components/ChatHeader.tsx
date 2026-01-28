@@ -1,24 +1,40 @@
 import { useBot } from '../context/BotContext'
 import { AvatarDisplay } from './AvatarDisplay'
+import { AgentSelector } from './AgentSelector'
+import type { UserAgent } from '../api'
 import './ChatHeader.css'
 
 interface ChatHeaderProps {
   onOpenSettings: () => void
   isConnected?: boolean
   agentCount?: number
+  aiEnabled?: boolean
+  userAgents?: UserAgent[]
+  selectedAgentId?: string | null
+  onAgentSelect?: (agentId: string | null) => void
 }
 
-export function ChatHeader({ onOpenSettings, isConnected = false, agentCount = 0 }: ChatHeaderProps) {
+export function ChatHeader({
+  onOpenSettings,
+  isConnected = false,
+  agentCount = 0,
+  aiEnabled = false,
+  userAgents,
+  selectedAgentId,
+  onAgentSelect
+}: ChatHeaderProps) {
   const { bot } = useBot()
 
   const getStatusText = () => {
     if (!isConnected) return '오프라인'
-    if (agentCount === 0) return '에이전트 없음'
-    return `에이전트 ${agentCount}개 연결됨`
+    if (aiEnabled) return 'AI 응답 활성화'
+    if (agentCount === 0) return '명령 모드 (에이전트 없음)'
+    return `명령 모드 (에이전트 ${agentCount}개)`
   }
 
   const getStatusClass = () => {
     if (!isConnected) return 'offline'
+    if (aiEnabled) return 'online'
     if (agentCount === 0) return 'warning'
     return 'online'
   }
@@ -38,16 +54,27 @@ export function ChatHeader({ onOpenSettings, isConnected = false, agentCount = 0
         </div>
       </div>
 
-      <button
-        className="header-settings-btn"
-        onClick={onOpenSettings}
-        aria-label="봇 설정"
-      >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
-      </button>
+      <div className="header-actions">
+        {userAgents && onAgentSelect && (
+          <AgentSelector
+            agents={userAgents}
+            selectedAgentId={selectedAgentId ?? null}
+            onSelect={onAgentSelect}
+            disabled={!isConnected}
+          />
+        )}
+
+        <button
+          className="header-settings-btn"
+          onClick={onOpenSettings}
+          aria-label="봇 설정"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
     </header>
   )
 }

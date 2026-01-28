@@ -1,0 +1,356 @@
+.project-settings {
+  padding: 16px 0;
+}
+
+.project-loading {
+  text-align: center;
+  color: var(--text-medium);
+  padding: 40px 0;
+}
+
+.project-error {
+  background: #fee;
+  color: #c00;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.project-section {
+  margin-bottom: 24px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.section-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-dark);
+}
+
+.add-project-btn {
+  padding: 8px 16px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-project-btn:hover {
+  opacity: 0.9;
+}
+
+/* Create Form */
+.create-form {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-form .form-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.create-form .form-row label {
+  flex: 0 0 80px;
+  color: var(--text-medium);
+  font-size: 14px;
+}
+
+.create-form .form-row input,
+.create-form .form-row select {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--bg-main);
+  color: var(--text-dark);
+  font-size: 14px;
+}
+
+.create-form .create-btn {
+  align-self: flex-end;
+  margin-top: 8px;
+  padding: 10px 20px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-form .create-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Project List */
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.project-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.project-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.project-id {
+  font-size: 12px;
+  color: var(--text-medium);
+  background: var(--bg-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.project-source {
+  font-size: 13px;
+  color: var(--text-medium);
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+
+.project-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-btn, .delete-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background: var(--secondary-pale);
+  color: var(--text-dark);
+}
+
+.edit-btn:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.delete-btn {
+  background: #fee;
+  color: #c00;
+}
+
+.delete-btn:hover {
+  background: #fcc;
+}
+
+/* Permissions Preview */
+.project-permissions-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.perm-label {
+  color: var(--text-medium);
+}
+
+.perm-tools, .perm-commands {
+  color: var(--text-dark);
+  background: var(--bg-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Permission Editor */
+.permission-editor {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--bg-soft);
+  border-radius: 8px;
+}
+
+.permission-editor h4 {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--text-dark);
+}
+
+.perm-section {
+  margin-bottom: 16px;
+}
+
+.perm-section > label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-medium);
+  margin-bottom: 8px;
+}
+
+.tool-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tool-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tool-checkbox input {
+  margin: 0;
+}
+
+.tool-checkbox:has(input:checked) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* Bash Commands */
+.bash-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.bash-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: monospace;
+}
+
+.bash-tag button {
+  background: none;
+  border: none;
+  color: #c00;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.add-bash-row {
+  display: flex;
+  gap: 8px;
+}
+
+.add-bash-row input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-dark);
+  font-size: 13px;
+}
+
+.add-bash-row button {
+  padding: 6px 12px;
+  background: var(--secondary-pale);
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.add-bash-row button:hover {
+  background: var(--primary);
+  color: white;
+}
+
+/* Permission Actions */
+.perm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.cancel-btn, .save-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: var(--bg-card);
+  color: var(--text-dark);
+  border: 1px solid var(--border-soft);
+}
+
+.save-btn {
+  background: #22c55e;
+  color: white;
+}
+
+.save-btn:hover {
+  background: #16a34a;
+}
+
+.empty-message {
+  color: var(--text-medium);
+  font-size: 14px;
+  text-align: center;
+  padding: 40px 0;
+}

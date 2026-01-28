@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { randomUUID } from "crypto";
+import type { UserRole } from "./invite.js";
 
 export const UserTokenSchema = z.object({
   userId: z.string().min(1),
@@ -15,16 +15,118 @@ export function extractBearerToken(header: string | undefined): string | null {
   return match?.[1] ?? null;
 }
 
+// Cross-platform UUID generation (works in Node.js 19+ and browsers)
+function generateUUID(): string {
+  if (typeof globalThis.crypto !== "undefined" && globalThis.crypto.randomUUID) {
+    return globalThis.crypto.randomUUID();
+  }
+  // Fallback for older environments
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+// Cross-platform base64 encoding (handles Unicode)
+function toBase64(str: string): string {
+  // Handle Unicode by encoding to UTF-8 first
+  if (typeof TextEncoder !== "undefined") {
+    const utf8Bytes = new TextEncoder().encode(str);
+    const binaryString = Array.from(utf8Bytes, (byte) => String.fromCharCode(byte)).join("");
+    if (typeof btoa === "function") {
+      return btoa(binaryString);
+    }
+  }
+  // Node.js fallback
+  return Buffer.from(str, "utf-8").toString("base64");
+}
+
+// Cross-platform base64 decoding (handles Unicode)
+function fromBase64(str: string): string {
+  // Decode base64 to UTF-8
+  if (typeof TextDecoder !== "undefined" && typeof atob === "function") {
+    const binaryString = atob(str);
+    const bytes = Uint8Array.from(binaryString, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  // Node.js fallback
+  return Buffer.from(str, "base64").toString("utf-8");
+}
+
+export interface TokenPayload {
+  userId: string;
+  nickname: string;
+  role: UserRole;
+  createdAt: string;
+}
+
+// Master (server admin) authentication schemas
+export const MasterCredentialsSchema = z.object({
+  username: z.string().min(4).max(30),
+  passwordHash: z.string(),
+  userId: z.string(),
+  createdAt: z.string().datetime(),
+  lastLoginAt: z.string().datetime().optional(),
+});
+
+export const MasterLoginRequestSchema = z.object({
+  username: z.string().min(4).max(30),
+  password: z.string().min(8),
+});
+
+export const MasterRegisterRequestSchema = z.object({
+  setupKey: z.string().optional(), // Optional - only needed if master already exists
+  username: z.string().min(4).max(30),
+  password: z.string().min(8),
+  nickname: z.string().min(1).max(20),
+});
+
+export type MasterCredentials = z.infer<typeof MasterCredentialsSchema>;
+export type MasterLoginRequest = z.infer<typeof MasterLoginRequestSchema>;
+export type MasterRegisterRequest = z.infer<typeof MasterRegisterRequestSchema>;
+
 export function generateUserToken(): string {
-  const userId = randomUUID();
-  const token = Buffer.from(JSON.stringify({ userId, createdAt: new Date().toISOString() })).toString("base64");
+  const userId = generateUUID();
+  const token = toBase64(JSON.stringify({ userId, createdAt: new Date().toISOString() }));
   return token;
+}
+
+export function generateAuthToken(userId: string, nickname: string, role: UserRole): string {
+  const payload: TokenPayload = {
+    userId,
+    nickname,
+    role,
+    createdAt: new Date().toISOString(),
+  };
+  return toBase64(JSON.stringify(payload));
 }
 
 export function decodeUserToken(token: string): string | null {
   try {
-    const decoded = JSON.parse(Buffer.from(token, "base64").toString("utf-8"));
+    const decoded = JSON.parse(fromBase64(token));
     return decoded.userId ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function decodeAuthToken(token: string): TokenPayload | null {
+  try {
+    const decoded = JSON.parse(fromBase64(token));
+    if (decoded.userId && decoded.role) {
+      return decoded as TokenPayload;
+    }
+    // Legacy token format (userId only)
+    if (decoded.userId) {
+      return {
+        userId: decoded.userId,
+        nickname: "Anonymous",
+        role: "user",
+        createdAt: decoded.createdAt ?? new Date().toISOString(),
+      };
+    }
+    return null;
   } catch {
     return null;
   }
