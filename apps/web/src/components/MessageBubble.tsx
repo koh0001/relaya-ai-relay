@@ -45,7 +45,11 @@ export function MessageBubble({
   }
 
   return (
-    <div className={`message-row ${isBot ? 'bot' : 'user'} animate-in`}>
+    <div
+      className={`message-row ${isBot ? 'bot' : 'user'} animate-in`}
+      role="article"
+      aria-label={`${isBot ? bot.name : 'You'}, ${formatTime(message.timestamp)}`}
+    >
       {isBot && showAvatar && (
         <div className="message-avatar">
           <AvatarDisplay avatar={bot.avatar} size="sm" color={bot.color} />

@@ -30,6 +30,10 @@ export function messageRoutes(app: FastifyInstance, messageStore: MessageStore) 
       if (!session) {
         return reply.status(404).send({ error: "session_not_found" });
       }
+      // Verify session ownership
+      if (session.userId !== request.userId!) {
+        return reply.status(403).send({ error: "unauthorized_access" });
+      }
       return session;
     });
 
@@ -39,6 +43,10 @@ export function messageRoutes(app: FastifyInstance, messageStore: MessageStore) 
       if (!session) {
         return reply.status(404).send({ error: "session_not_found" });
       }
+      // Verify session ownership
+      if (session.userId !== request.userId!) {
+        return reply.status(403).send({ error: "unauthorized_access" });
+      }
       return messageStore.getSessionMessages(request.params.sessionId);
     });
 
@@ -47,6 +55,10 @@ export function messageRoutes(app: FastifyInstance, messageStore: MessageStore) 
       const session = messageStore.getSession(request.params.sessionId);
       if (!session) {
         return reply.status(404).send({ error: "session_not_found" });
+      }
+      // Verify session ownership
+      if (session.userId !== request.userId!) {
+        return reply.status(403).send({ error: "unauthorized_access" });
       }
 
       const parseResult = SyncRequestSchema.safeParse(request.body);
