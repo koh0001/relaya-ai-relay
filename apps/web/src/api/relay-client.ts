@@ -1,3 +1,5 @@
+import type { ChatSession, ChatMessage, SyncResponse } from '@relaya/shared'
+
 const API_BASE = import.meta.env.VITE_RELAY_URL || 'http://localhost:3000'
 
 export interface Agent {
@@ -92,5 +94,48 @@ export const relayApi = {
       return poll()
     }
     return poll()
+  },
+
+  // Session management
+  async createSession(token: string, botId: string): Promise<ChatSession> {
+    const res = await fetch(`${API_BASE}/sessions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ botId }),
+    })
+    if (!res.ok) throw new Error('Failed to create session')
+    return res.json()
+  },
+
+  async getSessions(token: string): Promise<ChatSession[]> {
+    const res = await fetch(`${API_BASE}/sessions`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to get sessions')
+    return res.json()
+  },
+
+  async getMessages(token: string, sessionId: string): Promise<ChatMessage[]> {
+    const res = await fetch(`${API_BASE}/sessions/${sessionId}/messages`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to get messages')
+    return res.json()
+  },
+
+  async syncMessages(token: string, sessionId: string, messages: ChatMessage[]): Promise<SyncResponse> {
+    const res = await fetch(`${API_BASE}/sessions/${sessionId}/sync`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ sessionId, messages }),
+    })
+    if (!res.ok) throw new Error('Failed to sync messages')
+    return res.json()
   }
 }
