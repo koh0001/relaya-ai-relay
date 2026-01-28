@@ -68,6 +68,7 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
       return fullMessage
     } catch (err) {
       console.error('Failed to sync:', err)
+      setError(err instanceof Error ? err.message : 'Failed to sync message')
       // Keep the optimistic update on failure
       return fullMessage
     }
@@ -87,6 +88,7 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
       setMessages(response.messages)
     } catch (err) {
       console.error('Failed to sync to server:', err)
+      setError(err instanceof Error ? err.message : 'Failed to sync to server')
     }
   }, [session, token, messages])
 
@@ -117,6 +119,7 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
       return response.botMessage
     } catch (err) {
       console.error('Failed to send message:', err)
+      setError(err instanceof Error ? err.message : 'Failed to send message')
       // 에러 시 사용자 메시지는 유지
       return null
     }

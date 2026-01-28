@@ -164,6 +164,12 @@ export function AdminDashboard() {
   const handleSaveApiKey = async () => {
     if (!token || !apiKeyInput.trim()) return
 
+    // Validate API key format before submitting
+    if (apiKeyValidation && !apiKeyValidation.isValid) {
+      setError(apiKeyValidation.message)
+      return
+    }
+
     setIsSavingApiKey(true)
     setError(null)
 

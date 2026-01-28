@@ -299,6 +299,16 @@ interface AgentInfo {
   connectedAt?: string;
 }
 
+/**
+ * Generates a chat response using Claude AI with the specified bot personality.
+ * @param messages - Array of chat messages for context
+ * @param botId - Bot personality ID (mochi, luna, custom, etc.)
+ * @param apiKey - Optional API key (falls back to environment variables)
+ * @param style - Custom bot style description (used when botId is 'custom')
+ * @param customName - Custom bot name (used when botId is 'custom')
+ * @param agents - List of connected agents to include in context
+ * @returns Generated response string from Claude
+ */
 export async function generateChatResponse(
   messages: ChatMessage[],
   botId: string = "mochi",

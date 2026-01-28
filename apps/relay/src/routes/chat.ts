@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { extractBearerToken, decodeAuthToken } from "@relaya/shared";
 import type { MessageStore } from "../store/message-store.js";
@@ -6,6 +6,12 @@ import type { AgentRegistry } from "../store/agent-registry.js";
 import type { ConfigStore } from "../store/config-store.js";
 import { generateChatResponse } from "../services/claude.js";
 import { handleCommand, executeCommand, type BotStyle, type CommandId, type Choice } from "../services/command-handler.js";
+
+// Extend FastifyRequest for authenticated routes
+interface AuthenticatedRequest extends FastifyRequest {
+  userId: string;
+  userNickname: string;
+}
 
 // Map botId to BotStyle
 const BOT_STYLE_MAP: Record<string, BotStyle> = {
@@ -48,8 +54,8 @@ export function chatRoutes(
         return reply.status(401).send({ error: "invalid_token" });
       }
 
-      (request as any).userId = payload.userId;
-      (request as any).userNickname = payload.nickname;
+      (request as AuthenticatedRequest).userId = payload.userId;
+      (request as AuthenticatedRequest).userNickname = payload.nickname;
     });
 
     // Check if AI is configured
@@ -73,7 +79,7 @@ export function chatRoutes(
       }
 
       const { sessionId, message, botId, style, customName } = parseResult.data;
-      const userId = (request as any).userId;
+      const userId = (request as AuthenticatedRequest).userId;
 
       // Get session
       const session = messageStore.getSession(sessionId);
@@ -151,7 +157,7 @@ export function chatRoutes(
       }
 
       const { sessionId, commandId, botId } = parseResult.data;
-      const userId = (request as any).userId;
+      const userId = (request as AuthenticatedRequest).userId;
 
       // Get session
       const session = messageStore.getSession(sessionId);

@@ -350,7 +350,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
       <div className="chat-messages">
         <div className="messages-container">
           {isSyncLoading ? (
-            <div className="sync-loading">
+            <div className="sync-loading" role="status" aria-live="polite" aria-label="Loading messages">
               <TypingIndicator />
               <span className="sync-loading-text">Loading messages...</span>
             </div>
