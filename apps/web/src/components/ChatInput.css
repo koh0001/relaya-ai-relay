@@ -1,0 +1,105 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Chat Input
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.chat-input-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-sm) var(--space-md);
+  padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent 0%, var(--bg-cream) 20%);
+  z-index: 100;
+}
+
+@media (min-width: 768px) {
+  .chat-input-container {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+.chat-input-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  box-shadow: var(--shadow-medium);
+  border: 1px solid var(--border-soft);
+  transition: all var(--duration-fast) ease;
+}
+
+.chat-input-wrapper:focus-within {
+  border-color: var(--primary-soft);
+  box-shadow: var(--shadow-medium), 0 0 0 3px var(--primary-pale);
+}
+
+.chat-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-dark);
+  resize: none;
+  outline: none;
+  padding: var(--space-sm) 0;
+  max-height: 120px;
+  line-height: 1.5;
+}
+
+.chat-input::placeholder {
+  color: var(--text-muted);
+}
+
+.chat-input:disabled {
+  opacity: 0.6;
+}
+
+/* Send Button */
+.send-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: var(--radius-lg);
+  border: none;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-normal) var(--ease-bounce);
+}
+
+.send-btn.active {
+  background: var(--primary-gradient);
+  color: white;
+  box-shadow: var(--shadow-glow);
+}
+
+.send-btn.active:hover {
+  transform: scale(1.05);
+}
+
+.send-btn.active:active {
+  transform: scale(0.95);
+}
+
+.send-btn:disabled {
+  cursor: not-allowed;
+}
+
+/* Input hint */
+.input-hint {
+  text-align: center;
+  padding-top: var(--space-xs);
+}
+
+.input-hint span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}

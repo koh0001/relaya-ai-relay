@@ -20,6 +20,7 @@ CLAUDE.local.md
 
 # Claude Code: optional generated artifacts (enable if you do not want to version plan outputs)
 plans/
+docs/plans/
 .claude/plans/
 .claude/logs/
 .claude/cache/

@@ -1,0 +1,64 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Chat Screen
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.chat-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--bg-cream);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Messages Area */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-md);
+  padding-bottom: calc(80px + var(--space-md));
+}
+
+.messages-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: 100%;
+}
+
+/* Welcome Card - shows when no messages */
+.welcome-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl);
+  text-align: center;
+  box-shadow: var(--shadow-soft);
+  margin: var(--space-xl) 0;
+  animation: popIn var(--duration-slow) var(--ease-bounce);
+}
+
+.welcome-avatar {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto var(--space-md);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  background: var(--primary-pale);
+  animation: float 3s ease-in-out infinite;
+}
+
+.welcome-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: var(--space-sm);
+  color: var(--text-dark);
+}
+
+.welcome-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-medium);
+}
