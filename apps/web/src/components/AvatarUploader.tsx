@@ -25,7 +25,17 @@ export function AvatarUploader({ value, onChange, color }: AvatarUploaderProps) 
 
   const handleUrlSubmit = () => {
     try {
-      new URL(urlInput)
+      const url = new URL(urlInput)
+      // Validate URL points to an image by checking extension
+      const imageExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico']
+      const pathname = url.pathname.toLowerCase()
+      const hasImageExtension = imageExtensions.some(ext => pathname.endsWith(ext))
+
+      if (!hasImageExtension) {
+        setError('이미지 URL을 입력해주세요 (.png, .jpg, .gif 등)')
+        return
+      }
+
       onChange({ type: 'url', value: urlInput })
       setError(null)
     } catch {

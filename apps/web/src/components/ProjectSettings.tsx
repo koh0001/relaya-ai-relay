@@ -108,9 +108,14 @@ export function ProjectSettings() {
 
   const handleAddBashCommand = () => {
     if (!editPermissions || !newBashCommand.trim()) return
+    const normalizedCommand = newBashCommand.trim()
     const commands = editPermissions.bashCommands || []
-    if (!commands.includes(newBashCommand.trim())) {
-      setEditPermissions({ ...editPermissions, bashCommands: [...commands, newBashCommand.trim()] })
+    // Case-insensitive duplicate check
+    const isDuplicate = commands.some(
+      cmd => cmd.toLowerCase() === normalizedCommand.toLowerCase()
+    )
+    if (!isDuplicate) {
+      setEditPermissions({ ...editPermissions, bashCommands: [...commands, normalizedCommand] })
     }
     setNewBashCommand('')
   }
