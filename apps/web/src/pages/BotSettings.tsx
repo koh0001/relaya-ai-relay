@@ -1,17 +1,13 @@
 import { useState } from 'react'
 import { useBot, BotPersonality } from '../context/BotContext'
+import { AvatarUploader } from '../components/AvatarUploader'
+import { AvatarDisplay } from '../components/AvatarDisplay'
+import type { Avatar } from '@relaya/shared'
 import './BotSettings.css'
 
 interface BotSettingsProps {
   onClose: () => void
 }
-
-const AVATAR_OPTIONS = [
-  '🐱', '🐰', '🐻', '🦊', '🐼',
-  '🌙', '⭐', '🌸', '🍃', '🌻',
-  '🎀', '💫', '🦋', '🍰', '🧁',
-  '🎩', '👑', '🎭', '🤖', '👻'
-]
 
 const COLOR_OPTIONS = [
   { name: '코랄', value: '#ff8a80' },
@@ -35,7 +31,7 @@ export function BotSettings({ onClose }: BotSettingsProps) {
 
   const [mode, setMode] = useState<'preset' | 'custom'>('preset')
   const [customName, setCustomName] = useState(bot.name)
-  const [customAvatar, setCustomAvatar] = useState(bot.avatar)
+  const [customAvatar, setCustomAvatar] = useState<Avatar>(bot.avatar)
   const [customColor, setCustomColor] = useState(bot.color)
   const [customStyle, setCustomStyle] = useState<BotPersonality['style']>(bot.style)
   const [customGreeting, setCustomGreeting] = useState(bot.greeting)
@@ -97,11 +93,8 @@ export function BotSettings({ onClose }: BotSettingsProps) {
                 className={`preset-card ${bot.id === preset.id ? 'selected' : ''}`}
                 onClick={() => handlePresetSelect(preset)}
               >
-                <div
-                  className="preset-avatar"
-                  style={{ background: `${preset.color}20` }}
-                >
-                  <span>{preset.avatar}</span>
+                <div className="preset-avatar">
+                  <AvatarDisplay avatar={preset.avatar} size="md" color={preset.color} />
                 </div>
                 <div className="preset-info">
                   <span className="preset-name">{preset.name}</span>
@@ -135,17 +128,11 @@ export function BotSettings({ onClose }: BotSettingsProps) {
             {/* Avatar */}
             <div className="setting-group">
               <label className="setting-label">아바타</label>
-              <div className="avatar-grid">
-                {AVATAR_OPTIONS.map((emoji) => (
-                  <button
-                    key={emoji}
-                    className={`avatar-option ${customAvatar === emoji ? 'selected' : ''}`}
-                    onClick={() => setCustomAvatar(emoji)}
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
+              <AvatarUploader
+                value={customAvatar}
+                onChange={setCustomAvatar}
+                color={customColor}
+              />
             </div>
 
             {/* Color */}
@@ -200,11 +187,8 @@ export function BotSettings({ onClose }: BotSettingsProps) {
             <div className="preview-section">
               <label className="setting-label">미리보기</label>
               <div className="preview-bubble">
-                <div
-                  className="preview-avatar"
-                  style={{ background: `${customColor}20` }}
-                >
-                  {customAvatar}
+                <div className="preview-avatar">
+                  <AvatarDisplay avatar={customAvatar} size="lg" color={customColor} />
                 </div>
                 <div className="preview-content">
                   <span className="preview-name">{customName || '이름 없음'}</span>

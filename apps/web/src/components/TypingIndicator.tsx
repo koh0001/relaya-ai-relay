@@ -1,4 +1,5 @@
 import { useBot } from '../context/BotContext'
+import { AvatarDisplay } from './AvatarDisplay'
 import './TypingIndicator.css'
 
 export function TypingIndicator() {
@@ -6,11 +7,8 @@ export function TypingIndicator() {
 
   return (
     <div className="typing-row animate-in">
-      <div
-        className="typing-avatar"
-        style={{ background: `${bot.color}20` }}
-      >
-        <span>{bot.avatar}</span>
+      <div className="typing-avatar">
+        <AvatarDisplay avatar={bot.avatar} size="sm" color={bot.color} />
       </div>
 
       <div className="typing-bubble">

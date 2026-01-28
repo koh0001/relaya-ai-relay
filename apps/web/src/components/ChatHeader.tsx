@@ -1,4 +1,5 @@
 import { useBot } from '../context/BotContext'
+import { AvatarDisplay } from './AvatarDisplay'
 import './ChatHeader.css'
 
 interface ChatHeaderProps {
@@ -25,11 +26,8 @@ export function ChatHeader({ onOpenSettings, isConnected = false, agentCount = 0
   return (
     <header className="chat-header">
       <div className="header-bot-info">
-        <div
-          className="header-avatar animate-float"
-          style={{ background: `${bot.color}20` }}
-        >
-          <span>{bot.avatar}</span>
+        <div className="header-avatar animate-float">
+          <AvatarDisplay avatar={bot.avatar} size="md" color={bot.color} />
         </div>
         <div className="header-text">
           <h1 className="header-name">{bot.name}</h1>

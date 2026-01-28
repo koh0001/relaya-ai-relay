@@ -1,4 +1,5 @@
 import { useBot } from '../context/BotContext'
+import { AvatarDisplay } from './AvatarDisplay'
 import './MessageBubble.css'
 
 interface Message {
@@ -30,11 +31,8 @@ export function MessageBubble({ message, showAvatar }: MessageBubbleProps) {
   return (
     <div className={`message-row ${isBot ? 'bot' : 'user'} animate-in`}>
       {isBot && showAvatar && (
-        <div
-          className="message-avatar"
-          style={{ background: `${bot.color}20` }}
-        >
-          <span>{bot.avatar}</span>
+        <div className="message-avatar">
+          <AvatarDisplay avatar={bot.avatar} size="sm" color={bot.color} />
         </div>
       )}
 
