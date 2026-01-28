@@ -26,3 +26,9 @@ plans/
 
 # Claude work folder (internal working documents)
 .claude-work/
+
+# Agent config (use agent.config.example.json as template)
+apps/agent/agent.config.json
+
+# Test workspace
+workspace/
