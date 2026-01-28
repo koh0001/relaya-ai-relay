@@ -1,6 +1,8 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import { RelayClient } from "./client/index.js";
+import type { AllowlistEntry } from "./runner/index.js";
 
 interface AgentConfig {
   agentId: string;
@@ -8,7 +10,7 @@ interface AgentConfig {
   token: string;
   workspaceRoot: string;
   capabilities: string[];
-  allowlist: Record<string, { command: string; args: string[]; timeout: number }>;
+  allowlist: Record<string, AllowlistEntry>;
   denylist: string[];
 }
 
@@ -21,13 +23,35 @@ function loadConfig(): AgentConfig {
 async function main() {
   try {
     const config = loadConfig();
+    const workspaceRoot = path.resolve(config.workspaceRoot);
+
+    // Ensure workspace exists
+    if (!fs.existsSync(workspaceRoot)) {
+      fs.mkdirSync(workspaceRoot, { recursive: true });
+    }
+
     console.log(`Agent ${config.agentId} starting...`);
     console.log(`Relay URL: ${config.relayUrl}`);
-    console.log(`Workspace: ${path.resolve(config.workspaceRoot)}`);
+    console.log(`Workspace: ${workspaceRoot}`);
     console.log(`Allowed commands: ${Object.keys(config.allowlist).join(", ")}`);
 
-    // TODO: Connect to relay
-    console.log("Agent initialized (connection not implemented yet)");
+    const client = new RelayClient({
+      agentId: config.agentId,
+      relayUrl: config.relayUrl,
+      token: config.token,
+      capabilities: config.capabilities,
+      workspaceRoot,
+      allowlist: config.allowlist,
+    });
+
+    client.connect();
+
+    // Graceful shutdown
+    process.on("SIGINT", () => {
+      console.log("\nShutting down...");
+      client.disconnect();
+      process.exit(0);
+    });
   } catch (err) {
     console.error("Failed to start agent:", err);
     process.exit(1);
