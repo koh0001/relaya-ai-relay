@@ -6,8 +6,8 @@
 
 ## Components
 - **Web UI**: chat input, job list, log/diff viewer
-- **Relay** (Mac mini): auth/policy, job queue, log streaming, optional Claude orchestration
-- **Agent** (LAN PC): workspace sandbox, file ops, allowlisted commands, streaming logs
+- **Relay** (server host): auth/policy, job queue, log streaming, optional Claude orchestration
+- **Agent** (worker host): workspace sandbox, file ops, allowlisted commands, streaming logs
 
 ## Core flow
 1) Web UI creates a job (`POST /jobs`)

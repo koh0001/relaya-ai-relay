@@ -4,11 +4,11 @@
 
 # 런북(먼저 LAN)
 
-## 1) Relay(Mac mini)
+## 1) Relay(서버 호스트)
 - 먼저 LAN에서 HTTP로 구동 확인
 - 이후 HTTPS + 포트포워딩(443만) 적용
 
-## 2) Agent(작업 PC)
+## 2) Agent(워커 호스트)
 - 설정:
   - `relayUrl`(WS)
   - `workspaceRoot`

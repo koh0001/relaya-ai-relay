@@ -6,8 +6,8 @@ HTTP/Web in, AI work out: a secure job relay with a LAN agent for remote dev tas
 
 **Relaya** is a remote dev execution system:
 - **Web UI** sends commands over HTTP/Web.
-- **Relay** (Mac mini) authenticates, queues jobs, streams logs, and can use **Claude API** to plan/patch/summarize.
-- **Agent** (LAN PC) executes safely in a workspace sandbox with allowlisted commands.
+- **Relay** (server host) authenticates, queues jobs, streams logs, and can use **Claude API** to plan/patch/summarize.
+- **Agent** (worker host) executes safely in a workspace sandbox with allowlisted commands.
 
 ## Docs
 - Architecture: docs/i18n/ARCHITECTURE.en.md

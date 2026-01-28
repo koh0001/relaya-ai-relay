@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.env
+.env.*
+data/
+.DS_Store
+
+# Claude Code (project-local)
+# - Keep these out of version control (per-user/private settings, local memory).
+CLAUDE.local.md
+.claude/*.local.*
+.claude/settings.local.json
+
+# Claude Code: project-scoped MCP servers (often contains local endpoints)
+.mcp.json
+.mcp.local.json
+
+# Claude Code: optional generated artifacts (enable if you do not want to version plan outputs)
+plans/
+.claude/plans/
+.claude/logs/
+.claude/cache/
+
+# Claude work folder (internal working documents)
+.claude-work/

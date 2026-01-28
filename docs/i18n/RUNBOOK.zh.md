@@ -4,11 +4,11 @@
 
 # 运行手册（先在局域网）
 
-## 1) Relay（Mac mini）
+## 1) Relay（服务器主机）
 - 先在局域网以 HTTP 跑通
 - 再加 HTTPS + 端口转发（仅 443）
 
-## 2) Agent（局域网PC）
+## 2) Agent（工作主机）
 - 配置：
   - `relayUrl`（WS）
   - `workspaceRoot`

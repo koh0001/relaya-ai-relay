@@ -4,11 +4,11 @@
 
 # Runbook (LAN first)
 
-## Step 1: Relay (Mac mini)
+## Step 1: Relay (server host)
 - Start Relay on LAN (HTTP) first.
 - Put HTTPS + port forwarding later (443 only).
 
-## Step 2: Agent (LAN PC)
+## Step 2: Agent (worker host)
 - Configure:
   - `relayUrl` (WS)
   - `workspaceRoot`

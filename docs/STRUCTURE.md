@@ -2,8 +2,8 @@
 
 This repo is intended to be a monorepo.
 
-- `apps/relay/`   Relay server (Mac mini)
-- `apps/agent/`   LAN agent (work PC)
+- `apps/relay/`   Relay server (server host)
+- `apps/agent/`   LAN agent (worker host)
 - `apps/web/`     Web UI (mobile browser)
 - `packages/shared/`  shared schemas/types
 - `prompts/`      prompt packs for code generation

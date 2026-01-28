@@ -6,8 +6,8 @@
 
 ## 组件
 - **Web UI**：聊天输入、任务列表、日志/差分视图
-- **Relay**（Mac mini）：认证/策略、任务队列、日志流、（可选）Claude 编排
-- **Agent**（局域网PC）：沙箱、文件操作、allowlist 命令、日志流
+- **Relay**（服务器主机）：认证/策略、任务队列、日志流、（可选）Claude 编排
+- **Agent**（工作主机）：沙箱、文件操作、allowlist 命令、日志流
 
 ## 流程
 1) Web UI 创建任务（`POST /jobs`）

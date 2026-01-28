@@ -4,11 +4,11 @@
 
 # ランブック（まずLAN）
 
-## 1) Relay（Mac mini）
+## 1) Relay（サーバーホスト）
 - まずLANでHTTP起動を確認
 - 後からHTTPS + ポートフォワード（443のみ）
 
-## 2) Agent（作業PC）
+## 2) Agent（ワーカーホスト）
 - 設定：
   - `relayUrl`（WS）
   - `workspaceRoot`

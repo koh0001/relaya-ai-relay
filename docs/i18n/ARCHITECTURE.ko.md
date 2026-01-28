@@ -6,8 +6,8 @@
 
 ## 구성요소
 - **Web UI**: 채팅 입력, job 목록, 로그/디프 뷰어
-- **Relay**(Mac mini): 인증/정책, job 큐, 로그 스트리밍, (선택) Claude 오케스트레이션
-- **Agent**(LAN PC): 워크스페이스 샌드박스, 파일 작업, allowlist 커맨드, 로그 스트리밍
+- **Relay**(서버 호스트): 인증/정책, job 큐, 로그 스트리밍, (선택) Claude 오케스트레이션
+- **Agent**(워커 호스트): 워크스페이스 샌드박스, 파일 작업, allowlist 커맨드, 로그 스트리밍
 
 ## 흐름
 1) Web UI가 job 생성(`POST /jobs`)
