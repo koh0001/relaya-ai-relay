@@ -1,0 +1,165 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Avatar Uploader Component
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.avatar-uploader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Avatar Preview */
+.avatar-preview {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-md);
+}
+
+/* Tab Navigation */
+.avatar-tabs {
+  display: flex;
+  gap: var(--space-xs);
+  background: var(--bg-soft);
+  padding: var(--space-xs);
+  border-radius: var(--radius-lg);
+}
+
+.avatar-tabs button {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-medium);
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.avatar-tabs button:hover {
+  color: var(--text-dark);
+}
+
+.avatar-tabs button.active {
+  background: var(--bg-card);
+  color: var(--text-dark);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Emoji Grid */
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-sm);
+}
+
+.emoji-grid button {
+  aspect-ratio: 1;
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-bounce);
+}
+
+.emoji-grid button:hover {
+  transform: scale(1.1);
+  border-color: var(--primary-soft);
+}
+
+.emoji-grid button.selected {
+  border-color: var(--primary);
+  background: var(--primary-pale);
+  transform: scale(1.05);
+}
+
+/* URL Input */
+.url-input {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.url-input input {
+  flex: 1;
+  padding: var(--space-md);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-dark);
+  background: var(--bg-card);
+  transition: all var(--duration-fast) ease;
+}
+
+.url-input input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.url-input input::placeholder {
+  color: var(--text-muted);
+}
+
+.url-input button {
+  padding: var(--space-md) var(--space-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: white;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.url-input button:hover {
+  background: var(--primary-soft);
+}
+
+/* File Input */
+.file-input {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 2px dashed var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+}
+
+.file-input button {
+  padding: var(--space-md) var(--space-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: white;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.file-input button:hover {
+  background: var(--primary-soft);
+}
+
+.file-input .hint {
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+/* Error Message */
+.avatar-uploader .error {
+  color: var(--error);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: var(--space-sm);
+  background: rgba(229, 115, 115, 0.1);
+  border-radius: var(--radius-md);
+}
