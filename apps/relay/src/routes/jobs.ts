@@ -1,0 +1,45 @@
+import type { FastifyInstance } from "fastify";
+import { CreateJobRequestSchema } from "@relaya/shared";
+import type { JobStore } from "../store/job-store.js";
+import type { AgentRegistry } from "../store/agent-registry.js";
+
+export function jobRoutes(
+  app: FastifyInstance,
+  jobStore: JobStore,
+  agentRegistry: AgentRegistry
+) {
+  // Create job
+  app.post("/jobs", async (request, reply) => {
+    const parseResult = CreateJobRequestSchema.safeParse(request.body);
+    if (!parseResult.success) {
+      return reply.status(400).send({
+        error: "validation_error",
+        details: parseResult.error.issues,
+      });
+    }
+
+    const { agentId } = parseResult.data;
+    const agent = agentRegistry.get(agentId);
+
+    if (!agent) {
+      return reply.status(404).send({ error: "agent_not_found" });
+    }
+
+    const job = jobStore.create(parseResult.data);
+    return reply.status(201).send(job);
+  });
+
+  // Get job by ID
+  app.get<{ Params: { id: string } }>("/jobs/:id", async (request, reply) => {
+    const job = jobStore.get(request.params.id);
+    if (!job) {
+      return reply.status(404).send({ error: "job_not_found" });
+    }
+    return job;
+  });
+
+  // List all jobs
+  app.get("/jobs", async () => {
+    return jobStore.listAll();
+  });
+}
