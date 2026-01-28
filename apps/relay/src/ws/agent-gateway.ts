@@ -88,12 +88,23 @@ function handleAgentMessage(
   app: FastifyInstance
 ) {
   switch (msg.type) {
-    case "job_status":
+    case "job_status": {
+      const job = jobStore.get(msg.jobId);
+      if (!job) {
+        app.log.warn({ jobId: msg.jobId, agentId }, "Received status update for non-existent job");
+        break;
+      }
       jobStore.updateStatus(msg.jobId, msg.status);
       app.log.info({ jobId: msg.jobId, status: msg.status }, "Job status updated");
       break;
+    }
 
-    case "job_result":
+    case "job_result": {
+      const job = jobStore.get(msg.jobId);
+      if (!job) {
+        app.log.warn({ jobId: msg.jobId, agentId }, "Received result for non-existent job");
+        break;
+      }
       jobStore.complete(msg.jobId, msg.exitCode, msg.error);
       agentRegistry.setAvailable(agentId);
       app.log.info({ jobId: msg.jobId, exitCode: msg.exitCode }, "Job completed");

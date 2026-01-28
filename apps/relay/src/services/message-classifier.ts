@@ -73,8 +73,20 @@ const DEV_REQUEST_KEYWORDS = [
  * - dev_request: Claude Code development task
  * - chat: General conversation
  */
+const MAX_MESSAGE_LENGTH = 10000; // Prevent excessive input processing
+
 export function classifyMessage(input: string): ClassifiedMessage {
-  const trimmed = input.trim();
+  // Input validation
+  if (!input || typeof input !== 'string') {
+    return { type: "chat", originalMessage: input ?? "" };
+  }
+
+  // Truncate extremely long inputs to prevent performance issues
+  const safeInput = input.length > MAX_MESSAGE_LENGTH
+    ? input.slice(0, MAX_MESSAGE_LENGTH)
+    : input;
+
+  const trimmed = safeInput.trim();
   const lower = trimmed.toLowerCase();
 
   // 1. Check for explicit slash commands

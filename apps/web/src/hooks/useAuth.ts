@@ -9,20 +9,30 @@ export interface AuthPayload {
   createdAt: string
 }
 
-// Browser-compatible token decoding
+// Browser-compatible token decoding with validation
 function decodeToken(token: string): AuthPayload | null {
   try {
-    const decoded = JSON.parse(atob(token))
-    // Support both old and new token formats
-    if (decoded.userId) {
-      return {
-        userId: decoded.userId,
-        nickname: decoded.nickname || 'Anonymous',
-        role: decoded.role || 'user',
-        createdAt: decoded.createdAt || new Date().toISOString(),
-      }
+    // Basic token format validation
+    if (!token || typeof token !== 'string' || token.length < 10) {
+      return null
     }
-    return null
+
+    const decoded = JSON.parse(atob(token))
+
+    // Validate required fields exist and have correct types
+    if (
+      typeof decoded.userId !== 'string' ||
+      !decoded.userId
+    ) {
+      return null
+    }
+
+    return {
+      userId: decoded.userId,
+      nickname: typeof decoded.nickname === 'string' ? decoded.nickname : 'Anonymous',
+      role: ['user', 'admin', 'master'].includes(decoded.role) ? decoded.role : 'user',
+      createdAt: typeof decoded.createdAt === 'string' ? decoded.createdAt : new Date().toISOString(),
+    }
   } catch {
     return null
   }
