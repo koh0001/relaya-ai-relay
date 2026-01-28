@@ -140,3 +140,16 @@ function dispatchPendingJob(
   jobStore.updateStatus(pendingJob.id, "running");
   agentRegistry.setBusy(agentId, pendingJob.id);
 }
+
+// Export for use in routes
+export function dispatchJobToAgent(
+  agentId: string,
+  agentRegistry: AgentRegistry,
+  jobStore: JobStore
+): boolean {
+  const socket = agentRegistry.getSocket(agentId);
+  if (!socket) return false;
+
+  dispatchPendingJob(socket, agentId, agentRegistry, jobStore);
+  return true;
+}

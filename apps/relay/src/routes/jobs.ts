@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { CreateJobRequestSchema } from "@relaya/shared";
 import type { JobStore } from "../store/job-store.js";
 import type { AgentRegistry } from "../store/agent-registry.js";
+import { dispatchJobToAgent } from "../ws/index.js";
 
 export function jobRoutes(
   app: FastifyInstance,
@@ -26,6 +27,10 @@ export function jobRoutes(
     }
 
     const job = jobStore.create(parseResult.data);
+
+    // Immediately dispatch if agent is available
+    dispatchJobToAgent(agentId, agentRegistry, jobStore);
+
     return reply.status(201).send(job);
   });
 

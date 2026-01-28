@@ -1,1 +1,1 @@
-export { setupAgentGateway } from "./agent-gateway.js";
+export { setupAgentGateway, dispatchJobToAgent } from "./agent-gateway.js";
