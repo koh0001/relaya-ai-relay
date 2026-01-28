@@ -136,6 +136,12 @@ export class TeamStore {
       return undefined;
     }
 
+    // Check if user is actually a member
+    const isMember = team.members.some((m) => m.userId === userId);
+    if (!isMember) {
+      return undefined;
+    }
+
     team.members = team.members.filter((m) => m.userId !== userId);
     team.updatedAt = new Date().toISOString();
     this.teams.set(teamId, team);

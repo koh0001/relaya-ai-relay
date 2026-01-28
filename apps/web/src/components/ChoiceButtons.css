@@ -31,6 +31,11 @@
   box-shadow: var(--shadow-soft);
 }
 
+.choice-button:focus-visible {
+  outline: 3px solid var(--primary-soft);
+  outline-offset: 2px;
+}
+
 .choice-button:active:not(:disabled) {
   transform: translateY(0);
   box-shadow: none;
