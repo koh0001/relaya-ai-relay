@@ -87,3 +87,37 @@
     opacity: 1;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mobile Responsive
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+  .chat-messages {
+    padding: var(--space-sm);
+    padding-bottom: calc(70px + var(--space-sm));
+  }
+
+  .messages-container {
+    gap: var(--space-sm);
+  }
+
+  .welcome-card {
+    padding: var(--space-lg);
+    margin: var(--space-md) 0;
+  }
+
+  .welcome-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 32px;
+  }
+
+  .welcome-title {
+    font-size: 1.1rem;
+  }
+
+  .welcome-subtitle {
+    font-size: 0.85rem;
+  }
+}

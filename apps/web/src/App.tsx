@@ -8,6 +8,8 @@ import { SetupPage } from './pages/SetupPage'
 import { AdminDashboard } from './pages/AdminDashboard'
 import { MasterLogin } from './components/MasterLogin'
 import { BotProvider } from './context/BotContext'
+import { ToastProvider } from './context/ToastContext'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { useAuth } from './hooks/useAuth'
 import { relayApi } from './api'
 import './styles/app.css'
@@ -139,12 +141,14 @@ function SetupProvider({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <SetupProvider>
-        <BotProvider>
-          <div className="app">
-            <SetupRedirect />
-            <Routes>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ToastProvider>
+          <SetupProvider>
+            <BotProvider>
+              <div className="app">
+              <SetupRedirect />
+              <Routes>
               <Route path="/setup" element={<SetupPage />} />
               <Route path="/master-login" element={<MasterLoginPage />} />
               <Route path="/join/:code" element={<JoinPage />} />
@@ -166,10 +170,12 @@ export default function App() {
                 }
               />
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </div>
-        </BotProvider>
-      </SetupProvider>
-    </BrowserRouter>
+                </Routes>
+              </div>
+            </BotProvider>
+          </SetupProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   )
 }
