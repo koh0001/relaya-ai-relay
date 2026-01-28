@@ -383,3 +383,43 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Tablet responsive (768px) */
+@media (max-width: 768px) {
+  .project-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  .project-manager .modal-content {
+    max-width: 95vw;
+  }
+}
+
+/* Mobile responsive (480px) */
+@media (max-width: 480px) {
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-manager .modal-content {
+    max-width: 100vw;
+    margin: 0 12px;
+    max-height: 80vh;
+  }
+
+  .project-manager .modal-header,
+  .project-manager .modal-body,
+  .project-manager .modal-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .project-manager .modal-footer {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .project-manager .modal-footer button {
+    width: 100%;
+  }
+}

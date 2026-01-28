@@ -62,6 +62,9 @@ export function AvatarUploader({ value, onChange, color }: AvatarUploaderProps) 
       onChange({ type: 'file', value: reader.result as string })
       setError(null)
     }
+    reader.onerror = () => {
+      setError('파일 읽기에 실패했습니다. 다시 시도해주세요.')
+    }
     reader.readAsDataURL(file)
   }
 

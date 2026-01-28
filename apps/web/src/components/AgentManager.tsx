@@ -67,7 +67,7 @@ export function AgentManager() {
     }
   }
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string): string => {
     switch (status) {
       case 'online':
         return '#4caf50'
@@ -78,7 +78,7 @@ export function AgentManager() {
     }
   }
 
-  const getStatusLabel = (status: string) => {
+  const getStatusLabel = (status: string): string => {
     switch (status) {
       case 'online':
         return '온라인'
