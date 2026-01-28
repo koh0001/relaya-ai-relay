@@ -1,0 +1,31 @@
+{
+  "agentId": "agent-001",
+  "relayUrl": "ws://localhost:3000/ws/agent",
+  "token": "agent-secret-token",
+  "workspaceRoot": "./workspace",
+  "capabilities": ["shell", "file"],
+  "allowlist": {
+    "build": {
+      "command": "npm",
+      "args": ["run", "build"],
+      "timeout": 300000
+    },
+    "test": {
+      "command": "npm",
+      "args": ["test"],
+      "timeout": 120000
+    },
+    "lint": {
+      "command": "npm",
+      "args": ["run", "lint"],
+      "timeout": 60000
+    }
+  },
+  "denylist": [
+    ".env",
+    ".env.*",
+    "**/*.key",
+    "**/*.pem",
+    "**/secrets/**"
+  ]
+}
