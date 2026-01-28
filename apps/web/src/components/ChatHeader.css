@@ -59,6 +59,19 @@
   animation: pulse-soft 2s ease-in-out infinite;
 }
 
+.header-status.online .status-dot {
+  background: var(--success);
+}
+
+.header-status.warning .status-dot {
+  background: var(--warning);
+}
+
+.header-status.offline .status-dot {
+  background: var(--error);
+  animation: none;
+}
+
 .header-settings-btn {
   width: 44px;
   height: 44px;

@@ -3,10 +3,24 @@ import './ChatHeader.css'
 
 interface ChatHeaderProps {
   onOpenSettings: () => void
+  isConnected?: boolean
+  agentCount?: number
 }
 
-export function ChatHeader({ onOpenSettings }: ChatHeaderProps) {
+export function ChatHeader({ onOpenSettings, isConnected = false, agentCount = 0 }: ChatHeaderProps) {
   const { bot } = useBot()
+
+  const getStatusText = () => {
+    if (!isConnected) return '오프라인'
+    if (agentCount === 0) return '에이전트 없음'
+    return `에이전트 ${agentCount}개 연결됨`
+  }
+
+  const getStatusClass = () => {
+    if (!isConnected) return 'offline'
+    if (agentCount === 0) return 'warning'
+    return 'online'
+  }
 
   return (
     <header className="chat-header">
@@ -19,9 +33,9 @@ export function ChatHeader({ onOpenSettings }: ChatHeaderProps) {
         </div>
         <div className="header-text">
           <h1 className="header-name">{bot.name}</h1>
-          <span className="header-status">
+          <span className={`header-status ${getStatusClass()}`}>
             <span className="status-dot"></span>
-            온라인
+            {getStatusText()}
           </span>
         </div>
       </div>
