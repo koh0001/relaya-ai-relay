@@ -1,10 +1,11 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { useBot, transformMessage } from '../context/BotContext'
 import { ChatHeader } from '../components/ChatHeader'
 import { MessageBubble } from '../components/MessageBubble'
 import { ChatInput } from '../components/ChatInput'
 import { TypingIndicator } from '../components/TypingIndicator'
 import { relayApi, type Agent } from '../api'
+import { useMessageSync } from '../hooks/useMessageSync'
 import './ChatScreen.css'
 
 interface Message {
@@ -39,17 +40,26 @@ function parseCommand(input: string): { commandId: string; args: string[] } | nu
 
 export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
   const { bot } = useBot()
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      content: bot.greeting,
-      sender: 'bot',
-      timestamp: new Date()
-    }
-  ])
+  const {
+    messages: syncedMessages,
+    addMessage: addSyncedMessage,
+    updateMessage: updateSyncedMessage,
+    isLoading: isSyncLoading
+  } = useMessageSync(bot.id)
+
+  // Convert ChatMessage (timestamp as string) to local Message (timestamp as Date) for display
+  const messages: Message[] = useMemo(() =>
+    syncedMessages.map(m => ({
+      ...m,
+      timestamp: new Date(m.timestamp)
+    })),
+    [syncedMessages]
+  )
+
   const [isTyping, setIsTyping] = useState(false)
   const [agents, setAgents] = useState<Agent[]>([])
   const [isConnected, setIsConnected] = useState(false)
+  const [greetingSent, setGreetingSent] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
@@ -79,57 +89,64 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     return () => clearInterval(interval)
   }, [])
 
-  // 봇이 바뀌면 인사말 변경
+  // Add greeting message when session is created and has no messages
   useEffect(() => {
-    setMessages([{
-      id: '1',
-      content: bot.greeting,
-      sender: 'bot',
-      timestamp: new Date()
-    }])
+    if (!isSyncLoading && syncedMessages.length === 0 && !greetingSent) {
+      setGreetingSent(true)
+      addSyncedMessage({
+        content: bot.greeting,
+        sender: 'bot',
+        timestamp: new Date().toISOString()
+      })
+    }
+  }, [isSyncLoading, syncedMessages.length, greetingSent, bot.greeting, addSyncedMessage])
+
+  // Reset greeting sent flag when bot changes
+  useEffect(() => {
+    setGreetingSent(false)
   }, [bot.id])
 
-  const addBotMessage = (content: string, status?: Message['status'], jobId?: string) => {
-    const message: Message = {
-      id: Date.now().toString(),
+  const addBotMessage = async (content: string, status?: Message['status'], jobId?: string) => {
+    const result = await addSyncedMessage({
       content: transformMessage(content, bot.style),
       sender: 'bot',
-      timestamp: new Date(),
+      timestamp: new Date().toISOString(),
       status,
       jobId
-    }
-    setMessages(prev => [...prev, message])
-    return message.id
+    })
+    return result?.id || ''
   }
 
   const updateMessage = (id: string, updates: Partial<Message>) => {
-    setMessages(prev => prev.map(m =>
-      m.id === id ? { ...m, ...updates } : m
-    ))
+    // Convert timestamp to ISO string if it's a Date
+    const syncUpdates: Record<string, unknown> = { ...updates }
+    if (updates.timestamp instanceof Date) {
+      syncUpdates.timestamp = updates.timestamp.toISOString()
+    }
+    updateSyncedMessage(id, syncUpdates)
   }
 
   const handleSend = async (content: string) => {
-    const userMessage: Message = {
-      id: Date.now().toString(),
+    // Add user message via sync hook
+    await addSyncedMessage({
       content,
       sender: 'user',
-      timestamp: new Date()
-    }
+      timestamp: new Date().toISOString()
+    })
 
-    setMessages(prev => [...prev, userMessage])
     setIsTyping(true)
 
     // Check connection
     if (!isConnected) {
       setIsTyping(false)
-      addBotMessage('서버에 연결할 수 없어... 나중에 다시 시도해줘!', 'error')
+      await addBotMessage('서버에 연결할 수 없어... 나중에 다시 시도해줘!', 'error')
       return
     }
 
     // Check agents
     if (agents.length === 0) {
       setIsTyping(false)
-      addBotMessage('지금 일할 수 있는 에이전트가 없어... Agent를 먼저 실행해줘!', 'error')
+      await addBotMessage('지금 일할 수 있는 에이전트가 없어... Agent를 먼저 실행해줘!', 'error')
       return
     }
 
@@ -144,7 +161,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
         '도움이 필요하면 "빌드", "테스트", "린트" 같은 명령어를 입력해줘!',
         '뭘 해볼까? build, test, lint 중에 골라줘~',
       ]
-      addBotMessage(responses[Math.floor(Math.random() * responses.length)])
+      await addBotMessage(responses[Math.floor(Math.random() * responses.length)])
       return
     }
 
@@ -160,7 +177,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
       })
 
       setIsTyping(false)
-      const msgId = addBotMessage(
+      const msgId = await addBotMessage(
         `${command.commandId} 실행중...`,
         'running',
         job.id
@@ -186,7 +203,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
       }
     } catch (err) {
       setIsTyping(false)
-      addBotMessage(`에러가 발생했어: ${err instanceof Error ? err.message : '알 수 없는 오류'}`, 'error')
+      await addBotMessage(`에러가 발생했어: ${err instanceof Error ? err.message : '알 수 없는 오류'}`, 'error')
     }
   }
 
@@ -200,14 +217,21 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
 
       <div className="chat-messages">
         <div className="messages-container">
-          {messages.map((message, index) => (
-            <MessageBubble
-              key={message.id}
-              message={message}
-              showAvatar={message.sender === 'bot'}
-              isLast={index === messages.length - 1}
-            />
-          ))}
+          {isSyncLoading ? (
+            <div className="sync-loading">
+              <TypingIndicator />
+              <span className="sync-loading-text">Loading messages...</span>
+            </div>
+          ) : (
+            messages.map((message, index) => (
+              <MessageBubble
+                key={message.id}
+                message={message}
+                showAvatar={message.sender === 'bot'}
+                isLast={index === messages.length - 1}
+              />
+            ))
+          )}
 
           {isTyping && <TypingIndicator />}
 
@@ -215,7 +239,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
         </div>
       </div>
 
-      <ChatInput onSend={handleSend} disabled={isTyping} />
+      <ChatInput onSend={handleSend} disabled={isTyping || isSyncLoading} />
     </div>
   )
 }

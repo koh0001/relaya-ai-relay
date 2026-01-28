@@ -62,3 +62,28 @@
   font-size: 0.9rem;
   color: var(--text-medium);
 }
+
+/* Sync Loading State */
+.sync-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  gap: var(--space-md);
+}
+
+.sync-loading-text {
+  font-size: 0.9rem;
+  color: var(--text-medium);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
