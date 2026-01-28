@@ -1,9 +1,10 @@
-import { createContext, useContext, useState, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import type { Avatar } from '@relaya/shared'
 
 export interface BotPersonality {
   id: string
   name: string
-  avatar: string
+  avatar: Avatar
   color: string
   greeting: string
   style: 'cute' | 'formal' | 'friendly' | 'tsundere' | 'butler'
@@ -13,7 +14,7 @@ const DEFAULT_PERSONALITIES: BotPersonality[] = [
   {
     id: 'mochi',
     name: '모치',
-    avatar: '🐱',
+    avatar: { type: 'emoji', value: '🐱' },
     color: '#ff8a80',
     greeting: '안녕~ 오늘도 뭐든 도와줄게! 뭘 해볼까? ✨',
     style: 'cute'
@@ -21,7 +22,7 @@ const DEFAULT_PERSONALITIES: BotPersonality[] = [
   {
     id: 'luna',
     name: '루나',
-    avatar: '🌙',
+    avatar: { type: 'emoji', value: '🌙' },
     color: '#b39ddb',
     greeting: '어서오세요~ 루나가 도와드릴게요! 💫',
     style: 'friendly'
@@ -29,7 +30,7 @@ const DEFAULT_PERSONALITIES: BotPersonality[] = [
   {
     id: 'mint',
     name: '민트',
-    avatar: '🍃',
+    avatar: { type: 'emoji', value: '🍃' },
     color: '#80cbc4',
     greeting: '뭐...뭐야, 또 왔어? 어쩔 수 없지, 도와줄게... 흥!',
     style: 'tsundere'
@@ -37,7 +38,7 @@ const DEFAULT_PERSONALITIES: BotPersonality[] = [
   {
     id: 'alfred',
     name: '알프레드',
-    avatar: '🎩',
+    avatar: { type: 'emoji', value: '🎩' },
     color: '#90a4ae',
     greeting: '안녕하십니까, 주인님. 무엇을 도와드릴까요?',
     style: 'butler'
@@ -45,7 +46,7 @@ const DEFAULT_PERSONALITIES: BotPersonality[] = [
   {
     id: 'sunny',
     name: '써니',
-    avatar: '🌻',
+    avatar: { type: 'emoji', value: '🌻' },
     color: '#ffb74d',
     greeting: '하이하이~! 오늘 뭐 재밌는 거 해볼까? 🎉',
     style: 'cute'
@@ -62,9 +63,32 @@ interface BotContextType {
 
 const BotContext = createContext<BotContextType | null>(null)
 
+const STORAGE_KEY = 'relaya:custom-bot'
+
 export function BotProvider({ children }: { children: ReactNode }) {
   const [bot, setBot] = useState<BotPersonality>(DEFAULT_PERSONALITIES[0])
   const [customBot, setCustomBot] = useState<BotPersonality | null>(null)
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved) {
+      try {
+        setCustomBot(JSON.parse(saved))
+      } catch {
+        // Invalid JSON, ignore
+      }
+    }
+  }, [])
+
+  // Save to localStorage when customBot changes
+  useEffect(() => {
+    if (customBot) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customBot))
+    } else {
+      localStorage.removeItem(STORAGE_KEY)
+    }
+  }, [customBot])
 
   return (
     <BotContext.Provider value={{
