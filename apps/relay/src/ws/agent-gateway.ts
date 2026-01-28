@@ -1,0 +1,142 @@
+import type { FastifyInstance } from "fastify";
+import type { SocketStream } from "@fastify/websocket";
+import type { WebSocket } from "ws";
+import {
+  AgentHelloSchema,
+  parseWsMessage,
+  type JobRequestMessage,
+  type WsMessage,
+} from "@relaya/shared";
+import type { AgentRegistry } from "../store/agent-registry.js";
+import type { JobStore } from "../store/job-store.js";
+
+export function setupAgentGateway(
+  app: FastifyInstance,
+  agentRegistry: AgentRegistry,
+  jobStore: JobStore,
+  agentToken: string
+) {
+  app.get("/ws/agent", { websocket: true }, (connection: SocketStream, request) => {
+    const socket = connection.socket;
+    let agentId: string | null = null;
+
+    socket.on("message", (data: Buffer) => {
+      const message = data.toString();
+
+      // First message must be auth
+      if (!agentId) {
+        try {
+          const hello = JSON.parse(message);
+          const parsed = AgentHelloSchema.safeParse(hello);
+
+          if (!parsed.success) {
+            socket.send(JSON.stringify({ type: "error", code: "invalid_hello", message: "Invalid hello message" }));
+            socket.close();
+            return;
+          }
+
+          if (parsed.data.token !== agentToken) {
+            socket.send(JSON.stringify({ type: "error", code: "auth_failed", message: "Invalid token" }));
+            socket.close();
+            return;
+          }
+
+          agentId = parsed.data.agentId;
+          agentRegistry.register(agentId, socket, parsed.data.capabilities ?? []);
+
+          socket.send(JSON.stringify({ type: "auth_ok", agentId }));
+          app.log.info({ agentId }, "Agent connected");
+
+          // Check for pending jobs
+          dispatchPendingJob(socket, agentId, agentRegistry, jobStore);
+        } catch {
+          socket.send(JSON.stringify({ type: "error", code: "parse_error", message: "Invalid JSON" }));
+          socket.close();
+        }
+        return;
+      }
+
+      // Handle messages from authenticated agent
+      const parseResult = parseWsMessage(message);
+      if (!parseResult.success) {
+        socket.send(JSON.stringify({ type: "error", code: "invalid_message", message: "Invalid message format" }));
+        return;
+      }
+
+      handleAgentMessage(parseResult.data, agentId, agentRegistry, jobStore, app);
+    });
+
+    socket.on("close", () => {
+      if (agentId) {
+        agentRegistry.unregister(agentId);
+        app.log.info({ agentId }, "Agent disconnected");
+      }
+    });
+
+    socket.on("error", (err) => {
+      app.log.error({ err, agentId }, "WebSocket error");
+    });
+  });
+}
+
+function handleAgentMessage(
+  msg: WsMessage,
+  agentId: string,
+  agentRegistry: AgentRegistry,
+  jobStore: JobStore,
+  app: FastifyInstance
+) {
+  switch (msg.type) {
+    case "job_status":
+      jobStore.updateStatus(msg.jobId, msg.status);
+      app.log.info({ jobId: msg.jobId, status: msg.status }, "Job status updated");
+      break;
+
+    case "job_result":
+      jobStore.complete(msg.jobId, msg.exitCode, msg.error);
+      agentRegistry.setAvailable(agentId);
+      app.log.info({ jobId: msg.jobId, exitCode: msg.exitCode }, "Job completed");
+
+      // Dispatch next pending job
+      const socket = agentRegistry.getSocket(agentId);
+      if (socket) {
+        dispatchPendingJob(socket, agentId, agentRegistry, jobStore);
+      }
+      break;
+
+    case "log":
+      // TODO: Store logs and broadcast to clients
+      app.log.debug({ jobId: msg.jobId, stream: msg.stream }, msg.data);
+      break;
+
+    case "heartbeat":
+      app.log.debug({ agentId }, "Heartbeat received");
+      break;
+  }
+}
+
+function dispatchPendingJob(
+  socket: WebSocket,
+  agentId: string,
+  agentRegistry: AgentRegistry,
+  jobStore: JobStore
+) {
+  if (!agentRegistry.isAvailable(agentId)) return;
+
+  const pendingJob = jobStore.getPendingForAgent(agentId);
+  if (!pendingJob) return;
+
+  const workspaceRoot = process.env.WORKSPACE_ROOT || "/workspace";
+
+  const request: JobRequestMessage = {
+    type: "job_request",
+    jobId: pendingJob.id,
+    commandId: pendingJob.commandId,
+    args: pendingJob.args,
+    workspaceRoot: `${workspaceRoot}/${pendingJob.projectId}`,
+  };
+
+  socket.send(JSON.stringify(request));
+  jobStore.updateStatus(pendingJob.id, "running");
+  agentRegistry.setBusy(agentId, pendingJob.id);
+}
