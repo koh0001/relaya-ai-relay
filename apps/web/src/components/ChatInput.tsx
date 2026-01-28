@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import './ChatInput.css'
 
+const MAX_MESSAGE_LENGTH = 4000
+
 interface ChatInputProps {
   onSend: (message: string) => void
   disabled?: boolean
@@ -9,6 +11,14 @@ interface ChatInputProps {
 export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const [message, setMessage] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value
+    // Enforce max length
+    if (value.length <= MAX_MESSAGE_LENGTH) {
+      setMessage(value)
+    }
+  }
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -39,7 +49,8 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           className="chat-input"
           placeholder="메시지를 입력하세요..."
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          onChange={handleChange}
+          maxLength={MAX_MESSAGE_LENGTH}
           onKeyDown={handleKeyDown}
           disabled={disabled}
           rows={1}
