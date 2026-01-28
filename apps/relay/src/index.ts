@@ -2,8 +2,8 @@ import "dotenv/config";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import websocket from "@fastify/websocket";
-import { JobStore, AgentRegistry } from "./store/index.js";
-import { jobRoutes, agentRoutes } from "./routes/index.js";
+import { JobStore, AgentRegistry, MessageStore } from "./store/index.js";
+import { jobRoutes, agentRoutes, messageRoutes } from "./routes/index.js";
 import { setupAgentGateway } from "./ws/index.js";
 
 const PORT = parseInt(process.env.PORT || "3000", 10);
@@ -13,6 +13,7 @@ const AGENT_TOKEN = process.env.AGENT_TOKEN || "default-agent-token";
 const app = Fastify({ logger: true });
 const jobStore = new JobStore();
 const agentRegistry = new AgentRegistry();
+const messageStore = new MessageStore();
 
 await app.register(cors, { origin: true });
 await app.register(websocket);
@@ -23,6 +24,7 @@ app.get("/health", async () => {
 
 jobRoutes(app, jobStore, agentRegistry);
 agentRoutes(app, agentRegistry);
+messageRoutes(app, messageStore);
 setupAgentGateway(app, agentRegistry, jobStore, AGENT_TOKEN);
 
 async function start() {
