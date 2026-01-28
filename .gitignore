@@ -4,6 +4,7 @@ dist/
 .env.*
 data/
 .DS_Store
+prompts/
 
 # Claude Code (project-local)
 # - Keep these out of version control (per-user/private settings, local memory).
