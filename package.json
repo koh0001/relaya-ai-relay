@@ -12,6 +12,7 @@
     "agent:start": "pnpm --filter @relaya/agent start",
     "agent:dev": "pnpm --filter @relaya/agent dev",
     "agent:build": "pnpm --filter @relaya/agent build",
+    "agent:setup": "bash scripts/setup-agent.sh",
     "relay:start": "pnpm --filter @relaya/relay start",
     "relay:dev": "pnpm --filter @relaya/relay dev",
     "relay:build": "pnpm --filter @relaya/relay build",
