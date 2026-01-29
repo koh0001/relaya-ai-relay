@@ -1,6 +1,32 @@
 import type { ChatSession, ChatMessage, SyncResponse, Invite, User, JoinResponse, CreateInviteResponse, Choice, Project, PermissionConfig, ProjectSource, Team, TeamRole } from '@relaya/shared'
 
-const API_BASE = import.meta.env.VITE_RELAY_URL || 'http://localhost:3000'
+/**
+ * API 베이스 URL 결정
+ * - VITE_RELAY_URL 환경변수가 설정되면 사용
+ * - 개발 모드 (localhost:5173)이면 localhost:3000 사용
+ * - 그 외 (프로덕션)에서는 현재 origin 사용 (동일 서버 가정)
+ */
+function getApiBase(): string {
+  // 환경변수로 명시적 설정된 경우
+  if (import.meta.env.VITE_RELAY_URL) {
+    return import.meta.env.VITE_RELAY_URL
+  }
+
+  // 개발 모드 (Vite dev server)
+  if (typeof window !== 'undefined') {
+    const { hostname, port, origin } = window.location
+    if (hostname === 'localhost' && port === '5173') {
+      return 'http://localhost:3000'
+    }
+    // 프로덕션: 동일 origin 사용
+    return origin
+  }
+
+  // SSR 등 window 없는 환경
+  return 'http://localhost:3000'
+}
+
+const API_BASE = getApiBase()
 
 export interface ChatResponse {
   userMessage: ChatMessage
