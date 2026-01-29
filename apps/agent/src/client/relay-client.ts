@@ -1,5 +1,7 @@
 import WebSocket from "ws";
-import type { AgentHello, JobRequestMessage, LogMessage, WsMessage } from "@relaya/shared";
+import fs from "node:fs";
+import path from "node:path";
+import type { AgentHello, AgentProjectInfo, JobRequestMessage, LogMessage, WsMessage } from "@relaya/shared";
 import { parseWsMessage } from "@relaya/shared";
 import { CommandRunner, ClaudeCodeRunner, type AllowlistEntry } from "../runner/index.js";
 import { SkillsLoader } from "../skills/index.js";
@@ -82,11 +84,40 @@ export class RelayClient {
     });
   }
 
+  private readProjectInfo(): AgentProjectInfo | undefined {
+    try {
+      const packageJsonPath = path.join(this.config.workspaceRoot, "package.json");
+
+      if (!fs.existsSync(packageJsonPath)) {
+        console.log(`[${this.getTimestamp()}] No package.json found in workspace`);
+        return undefined;
+      }
+
+      const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
+
+      const projectInfo: AgentProjectInfo = {
+        name: packageJson.name || path.basename(this.config.workspaceRoot),
+        version: packageJson.version,
+        description: packageJson.description,
+        workspacePath: this.config.workspaceRoot,
+      };
+
+      console.log(`[${this.getTimestamp()}] Project detected: ${projectInfo.name}${projectInfo.version ? ` v${projectInfo.version}` : ""}`);
+      return projectInfo;
+    } catch (err) {
+      console.log(`[${this.getTimestamp()}] Could not read project info:`, err instanceof Error ? err.message : err);
+      return undefined;
+    }
+  }
+
   private sendHello(): void {
+    const projectInfo = this.readProjectInfo();
+
     const hello: AgentHello = {
       agentId: this.config.agentId,
       token: this.config.token,
       capabilities: this.config.capabilities,
+      projectInfo,
     };
     this.send(hello);
   }

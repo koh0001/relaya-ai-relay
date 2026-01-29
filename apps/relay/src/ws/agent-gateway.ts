@@ -6,16 +6,19 @@ import {
   parseWsMessage,
   type JobRequestMessage,
   type WsMessage,
+  type AgentProjectInfo,
 } from "@relaya/shared";
 import type { AgentRegistry } from "../store/agent-registry.js";
 import type { JobStore } from "../store/job-store.js";
 import type { TokenStore } from "../store/token-store.js";
+import type { ProjectStore } from "../store/project-store.js";
 
 export function setupAgentGateway(
   app: FastifyInstance,
   agentRegistry: AgentRegistry,
   jobStore: JobStore,
-  tokenStore: TokenStore
+  tokenStore: TokenStore,
+  projectStore?: ProjectStore
 ) {
   app.get("/ws/agent", { websocket: true }, (connection: SocketStream, request) => {
     const socket = connection.socket;
@@ -47,6 +50,11 @@ export function setupAgentGateway(
 
           // Record token usage
           tokenStore.recordUsage(parsed.data.token, agentId);
+
+          // 프로젝트 정보가 있으면 자동 등록/업데이트
+          if (parsed.data.projectInfo && projectStore) {
+            handleProjectInfo(parsed.data.projectInfo, agentId, projectStore, app);
+          }
 
           socket.send(JSON.stringify({ type: "auth_ok", agentId }));
           app.log.info({ agentId }, "Agent connected");
@@ -168,4 +176,46 @@ export function dispatchJobToAgent(
 
   dispatchPendingJob(socket, agentId, agentRegistry, jobStore);
   return true;
+}
+
+// 에이전트의 프로젝트 정보를 처리하여 프로젝트 자동 등록/업데이트
+function handleProjectInfo(
+  projectInfo: AgentProjectInfo,
+  agentId: string,
+  projectStore: ProjectStore,
+  app: FastifyInstance
+) {
+  try {
+    // 프로젝트 ID는 에이전트ID와 프로젝트명 조합으로 생성
+    const projectId = `${agentId}-${projectInfo.name}`.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+
+    const existingProject = projectStore.get(projectId);
+
+    if (existingProject) {
+      // 기존 프로젝트 업데이트
+      projectStore.update(projectId, {
+        name: projectInfo.name,
+        description: projectInfo.description || existingProject.description,
+      });
+      app.log.info({ projectId, agentId, projectName: projectInfo.name }, "Project updated from agent");
+    } else {
+      // 새 프로젝트 생성
+      projectStore.create({
+        id: projectId,
+        name: projectInfo.name,
+        source: {
+          type: "local",
+          path: projectInfo.workspacePath,
+        },
+        permissions: {
+          allowlist: ["echo", "build", "test"],
+          denylist: [".env", ".env.*", "**/*.key"],
+        },
+      });
+      app.log.info({ projectId, agentId, projectName: projectInfo.name }, "Project auto-registered from agent");
+      console.log(`✅ 프로젝트 자동 등록: ${projectInfo.name} (${projectId})`);
+    }
+  } catch (err) {
+    app.log.error({ agentId, projectName: projectInfo.name, err }, "Failed to auto-register project");
+  }
 }

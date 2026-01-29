@@ -2,10 +2,11 @@ import "dotenv/config";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import websocket from "@fastify/websocket";
-import { JobStore, AgentRegistry, MessageStore, AuthStore, ConfigStore, DevJobStore, ProjectStore, TeamStore, TokenStore } from "./store/index.js";
-import { jobRoutes, agentRoutes, messageRoutes, authRoutes, chatRoutes, setupRoutes, getOrCreateSetupKey, printSetupKey, devJobRoutes, projectRoutes, teamRoutes, masterRoutes, tokenRoutes } from "./routes/index.js";
+import { JobStore, AgentRegistry, MessageStore, AuthStore, ConfigStore, DevJobStore, ProjectStore, TeamStore, TokenStore, ServerSettingsStore } from "./store/index.js";
+import { jobRoutes, agentRoutes, messageRoutes, authRoutes, chatRoutes, setupRoutes, getOrCreateSetupKey, printSetupKey, devJobRoutes, projectRoutes, teamRoutes, masterRoutes, tokenRoutes, serverSettingsRoutes } from "./routes/index.js";
 import { setupAgentGateway } from "./ws/index.js";
 import { localhostOnly } from "./middleware/localhost-only.js";
+import { createInternalOnlyMiddleware } from "./middleware/internal-only.js";
 
 // 환경 변수 파싱 및 검증
 const PORT = parseInt(process.env.PORT || "3000", 10);
@@ -34,6 +35,7 @@ const devJobStore = new DevJobStore();
 const projectStore = new ProjectStore();
 const teamStore = new TeamStore(DATA_DIR, agentRegistry);
 const tokenStore = new TokenStore(DATA_DIR, AGENT_TOKENS);
+const serverSettingsStore = new ServerSettingsStore(DATA_DIR);
 
 // CORS 설정 - 환경변수로 허용 origin 지정 (기본값: localhost:5173)
 await app.register(cors, {
@@ -41,6 +43,16 @@ await app.register(cors, {
   credentials: true,
 });
 await app.register(websocket);
+
+// 마스터 설정 완료 전까지 내부망/VPN만 허용
+const internalOnlyMiddleware = createInternalOnlyMiddleware(authStore);
+app.addHook("preHandler", async (request, reply) => {
+  // 헬스체크, 에이전트 WebSocket은 항상 허용
+  if (request.url === "/health" || request.url.startsWith("/ws/")) {
+    return;
+  }
+  return internalOnlyMiddleware(request, reply);
+});
 
 app.get("/health", async () => {
   return { status: "ok", timestamp: new Date().toISOString() };
@@ -57,7 +69,8 @@ projectRoutes(app, projectStore);
 teamRoutes(app, teamStore, authStore, projectStore, agentRegistry);
 masterRoutes(app, teamStore, agentRegistry, projectStore);
 tokenRoutes(app, tokenStore);
-setupAgentGateway(app, agentRegistry, jobStore, tokenStore);
+serverSettingsRoutes(app, serverSettingsStore);
+setupAgentGateway(app, agentRegistry, jobStore, tokenStore, projectStore);
 
 async function start() {
   try {
