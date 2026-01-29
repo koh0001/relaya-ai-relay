@@ -3,8 +3,8 @@ import type { ChatSession, ChatMessage, SyncResponse, Invite, User, JoinResponse
 /**
  * API 베이스 URL 결정
  * - VITE_RELAY_URL 환경변수가 설정되면 사용
- * - 개발 모드 (localhost:5173)이면 localhost:3000 사용
- * - 그 외 (프로덕션)에서는 현재 origin 사용 (동일 서버 가정)
+ * - 프론트엔드 포트(5173, 4173)인 경우 포트 4000으로 변경
+ * - 그 외에는 현재 origin 사용 (백엔드가 같은 서버에서 서빙되는 경우)
  */
 function getApiBase(): string {
   // 환경변수로 명시적 설정된 경우
@@ -12,18 +12,22 @@ function getApiBase(): string {
     return import.meta.env.VITE_RELAY_URL
   }
 
-  // 개발 모드 (Vite dev server)
   if (typeof window !== 'undefined') {
-    const { hostname, port, origin } = window.location
-    if (hostname === 'localhost' && port === '5173') {
-      return 'http://localhost:3000'
+    const { protocol, hostname, port } = window.location
+
+    // 프론트엔드 dev server 포트인 경우 (5173: dev, 4173: preview)
+    // 백엔드 포트 4000으로 변경
+    if (port === '5173' || port === '4173') {
+      return `${protocol}//${hostname}:4000`
     }
-    // 프로덕션: 동일 origin 사용
-    return origin
+
+    // 포트가 없거나 80/443인 경우 origin 그대로 사용
+    // (nginx 등으로 프록시되어 있다고 가정)
+    return window.location.origin
   }
 
   // SSR 등 window 없는 환경
-  return 'http://localhost:3000'
+  return 'http://localhost:4000'
 }
 
 const API_BASE = getApiBase()

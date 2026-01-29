@@ -45,6 +45,36 @@ export function JoinPage() {
     inviteCode: code || 'N/A',
   })
 
+  // HTTP 사이트에서도 작동하는 클립보드 복사 함수
+  const copyToClipboard = async (text: string): Promise<boolean> => {
+    // 1. Modern Clipboard API 시도 (HTTPS 필요)
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text)
+        return true
+      } catch {
+        // fallback으로 진행
+      }
+    }
+
+    // 2. Legacy fallback (HTTP에서도 작동)
+    try {
+      const textArea = document.createElement('textarea')
+      textArea.value = text
+      textArea.style.position = 'fixed'
+      textArea.style.left = '-9999px'
+      textArea.style.top = '-9999px'
+      document.body.appendChild(textArea)
+      textArea.focus()
+      textArea.select()
+      const success = document.execCommand('copy')
+      document.body.removeChild(textArea)
+      return success
+    } catch {
+      return false
+    }
+  }
+
   const copyErrorLog = async () => {
     if (!errorDetails) return
     const logText = `Relaya 초대 링크 오류 로그
@@ -58,12 +88,13 @@ API 서버 URL: ${errorDetails.apiUrl}
 브라우저: ${errorDetails.userAgent}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
 
-    try {
-      await navigator.clipboard.writeText(logText)
+    const success = await copyToClipboard(logText)
+    if (success) {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error('Failed to copy:', err)
+    } else {
+      // 복사 실패 시 alert으로 표시
+      alert('복사에 실패했습니다. 아래 내용을 직접 복사해주세요:\n\n' + logText)
     }
   }
 
