@@ -115,6 +115,7 @@ function handleAgentMessage(
         dispatchPendingJob(socket, agentId, agentRegistry, jobStore);
       }
       break;
+    }
 
     case "log":
       // TODO: Store logs and broadcast to clients
