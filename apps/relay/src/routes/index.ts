@@ -9,3 +9,4 @@ export { teamRoutes } from "./teams.js";
 export { masterRoutes } from "./master.js";
 export { setupRoutes, getOrCreateSetupKey, printSetupKey } from "./setup.js";
 export { tokenRoutes } from "./token.js";
+export { serverSettingsRoutes } from "./server-settings.js";

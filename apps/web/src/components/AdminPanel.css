@@ -19,12 +19,13 @@
 }
 
 .admin-error {
-  background: #fee;
-  color: #c00;
+  background: var(--error-bg, rgba(239, 68, 68, 0.15));
+  color: var(--error, #ef4444);
   padding: 12px;
   border-radius: 8px;
   margin-bottom: 16px;
   font-size: 14px;
+  border: 1px solid var(--error, #ef4444);
 }
 
 /* Invite Form */
@@ -156,23 +157,25 @@
 }
 
 .copy-btn {
-  background: rgba(124, 92, 255, 0.15);
-  color: #a78bff;
-  border: 1px solid rgba(124, 92, 255, 0.3);
+  background: var(--admin-accent-bg, rgba(124, 92, 255, 0.15));
+  color: var(--admin-accent, #a78bff);
+  border: 1px solid var(--admin-accent-border, rgba(124, 92, 255, 0.3));
 }
 
 .copy-btn:hover {
-  background: rgba(124, 92, 255, 0.25);
+  background: var(--admin-accent-hover, rgba(124, 92, 255, 0.25));
+  transform: translateY(-1px);
 }
 
 .deactivate-btn {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ff8a80;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--admin-error-bg, rgba(239, 68, 68, 0.15));
+  color: var(--admin-error, #ff8a80);
+  border: 1px solid var(--admin-error-border, rgba(239, 68, 68, 0.3));
 }
 
 .deactivate-btn:hover {
-  background: rgba(239, 68, 68, 0.25);
+  background: var(--admin-error-hover, rgba(239, 68, 68, 0.25));
+  transform: translateY(-1px);
 }
 
 /* User List */
@@ -204,8 +207,9 @@
 }
 
 .user-role.admin {
-  background: #e3f2fd;
-  color: #1976d2;
+  background: var(--admin-accent-bg, rgba(124, 92, 255, 0.15));
+  color: var(--admin-accent, #a78bff);
+  border: 1px solid var(--admin-accent-border, rgba(124, 92, 255, 0.3));
 }
 
 .user-role.user {
@@ -304,7 +308,7 @@
 
 .save-success {
   font-size: 13px;
-  color: #22c55e;
+  color: var(--admin-success, #7dd3b0);
 }
 
 .api-key-help {
@@ -328,11 +332,11 @@
 }
 
 .api-key-input.valid {
-  border-color: #22c55e;
+  border-color: var(--admin-success, #7dd3b0);
 }
 
 .api-key-input.invalid {
-  border-color: #ef4444;
+  border-color: var(--admin-error, #ff8a80);
 }
 
 .api-key-validation {
@@ -344,39 +348,40 @@
 }
 
 .api-key-validation.valid {
-  color: #22c55e;
+  color: var(--admin-success, #7dd3b0);
 }
 
 .api-key-validation.invalid {
-  color: #ef4444;
+  color: var(--admin-error, #ff8a80);
 }
 
 /* User Role Management */
 .user-role-btn {
   padding: 4px 10px;
-  border: 1px solid rgba(124, 92, 255, 0.3);
+  border: 1px solid var(--admin-accent-border, rgba(124, 92, 255, 0.3));
   border-radius: 4px;
   font-size: 11px;
   cursor: pointer;
-  background: rgba(124, 92, 255, 0.15);
-  color: #a78bff;
+  background: var(--admin-accent-bg, rgba(124, 92, 255, 0.15));
+  color: var(--admin-accent, #a78bff);
   margin-left: 8px;
   transition: all 0.2s;
 }
 
 .user-role-btn:hover {
-  background: linear-gradient(135deg, #7c5cff 0%, #9d7cff 100%);
+  background: var(--admin-gradient, linear-gradient(135deg, #7c5cff 0%, #9d7cff 100%));
   color: white;
   border-color: transparent;
+  transform: translateY(-1px);
 }
 
 .user-role-btn.demote {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ff8a80;
-  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--admin-error-bg, rgba(239, 68, 68, 0.15));
+  color: var(--admin-error, #ff8a80);
+  border-color: var(--admin-error-border, rgba(239, 68, 68, 0.3));
 }
 
 .user-role-btn.demote:hover {
-  background: rgba(239, 68, 68, 0.3);
-  border-color: rgba(239, 68, 68, 0.5);
+  background: var(--admin-error-hover, rgba(239, 68, 68, 0.3));
+  border-color: var(--admin-error-border, rgba(239, 68, 68, 0.5));
 }

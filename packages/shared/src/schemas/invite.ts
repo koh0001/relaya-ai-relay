@@ -30,6 +30,7 @@ export const InviteSchema = z.object({
   maxUses: z.number().int().positive().optional(),
   uses: z.number().int().nonnegative().default(0),
   isActive: z.boolean().default(true),
+  targetRole: z.enum(["user", "admin"]).default("user"), // 초대받는 사용자의 역할
 });
 
 // Request schemas
@@ -46,6 +47,7 @@ export const AdminRegisterRequestSchema = z.object({
 export const CreateInviteRequestSchema = z.object({
   expiresInDays: z.number().int().positive().optional(),
   maxUses: z.number().int().positive().optional(),
+  targetRole: z.enum(["user", "admin"]).optional(), // 기본값: user
 });
 
 // Response schemas

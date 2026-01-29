@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { relayApi } from '../api'
+import { relayApi, getApiBaseUrl } from '../api'
 import { useAuth } from '../hooks/useAuth'
 import './JoinPage.css'
 
@@ -38,7 +38,7 @@ export function JoinPage() {
   const createErrorDetails = (message: string, errorCode?: string): ErrorDetails => ({
     message,
     code: errorCode,
-    apiUrl: import.meta.env.VITE_RELAY_URL || 'http://localhost:3000',
+    apiUrl: getApiBaseUrl(),
     currentUrl: window.location.href,
     timestamp: new Date().toISOString(),
     userAgent: navigator.userAgent,

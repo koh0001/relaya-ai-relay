@@ -28,6 +28,11 @@ function getApiBase(): string {
 
 const API_BASE = getApiBase()
 
+// Export for debugging purposes
+export function getApiBaseUrl(): string {
+  return API_BASE
+}
+
 export interface ChatResponse {
   userMessage: ChatMessage
   botMessage: ChatMessage

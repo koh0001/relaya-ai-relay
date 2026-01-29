@@ -68,6 +68,8 @@ export const MasterCredentialsSchema = z.object({
   userId: z.string(),
   createdAt: z.string().datetime(),
   lastLoginAt: z.string().datetime().optional(),
+  mustChangePassword: z.boolean().optional(), // true = 최초 로그인, 비밀번호 변경 필수
+  isDefault: z.boolean().optional(), // true = 기본 계정 (변경 후 삭제됨)
 });
 
 export const MasterLoginRequestSchema = z.object({
@@ -82,7 +84,15 @@ export const MasterRegisterRequestSchema = z.object({
   nickname: z.string().min(1).max(20),
 });
 
+export const MasterChangePasswordRequestSchema = z.object({
+  currentPassword: z.string().min(1),
+  newUsername: z.string().min(4).max(30),
+  newPassword: z.string().min(8),
+  newNickname: z.string().min(1).max(20).optional(),
+});
+
 export type MasterCredentials = z.infer<typeof MasterCredentialsSchema>;
+export type MasterChangePasswordRequest = z.infer<typeof MasterChangePasswordRequestSchema>;
 export type MasterLoginRequest = z.infer<typeof MasterLoginRequestSchema>;
 export type MasterRegisterRequest = z.infer<typeof MasterRegisterRequestSchema>;
 

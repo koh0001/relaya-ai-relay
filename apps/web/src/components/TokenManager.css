@@ -419,7 +419,8 @@
 .revoke-btn:hover {
   background: var(--admin-warning, #ffc97a);
   border-color: var(--admin-warning);
-  color: #1a1a2e;
+  color: var(--admin-bg, #1a1a2e);
+  transform: translateY(-1px);
 }
 
 .delete-btn {
@@ -431,6 +432,7 @@
   background: var(--admin-error, #ff8a80);
   border-color: var(--admin-error);
   color: white;
+  transform: translateY(-1px);
 }
 
 .no-items {

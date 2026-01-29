@@ -222,41 +222,35 @@ export function teamRoutes(
     return projects;
   });
 
-  // GET /user/agents - Get agents assigned to user's teams
+  // GET /user/agents - Get all online agents with team assignment info
   scopedApp.get("/user/agents", async (request) => {
     const userId = request.userId!;
     const userTeams = teamStore.listByUser(userId);
 
-    // Collect unique agents from all user's teams
-    const agentMap = new Map<string, { agentId: string; teams: Array<{ teamId: string; teamName: string }> }>();
-
+    // Build team-agent mapping for user's teams
+    const teamAgentMap = new Map<string, Array<{ teamId: string; teamName: string }>>();
     for (const team of userTeams) {
       const teamAgents = teamStore.getTeamAgents(team.id);
       for (const assignment of teamAgents) {
-        const existing = agentMap.get(assignment.agentId);
+        const existing = teamAgentMap.get(assignment.agentId);
         if (existing) {
-          existing.teams.push({ teamId: team.id, teamName: team.name });
+          existing.push({ teamId: team.id, teamName: team.name });
         } else {
-          agentMap.set(assignment.agentId, {
-            agentId: assignment.agentId,
-            teams: [{ teamId: team.id, teamName: team.name }]
-          });
+          teamAgentMap.set(assignment.agentId, [{ teamId: team.id, teamName: team.name }]);
         }
       }
     }
 
-    // Get online status from agent registry
-    const onlineAgents = agentRegistry.listOnline();
+    // Get ALL online/connected agents from registry
+    const allAgents = agentRegistry.listOnline();
 
-    return Array.from(agentMap.values()).map(agent => {
-      const liveAgent = onlineAgents.find(a => a.agentId === agent.agentId);
-      return {
-        agentId: agent.agentId,
-        name: agent.agentId,
-        status: liveAgent?.status || 'offline',
-        teams: agent.teams
-      };
-    });
+    // Return all agents with their team assignments (if any)
+    return allAgents.map(agent => ({
+      agentId: agent.agentId,
+      name: agent.agentId,
+      status: agent.status,
+      teams: teamAgentMap.get(agent.agentId) || []
+    }));
   });
   });
 }

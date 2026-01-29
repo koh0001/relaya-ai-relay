@@ -5,10 +5,11 @@ import { relayApi, AgentWithTeams } from '../api'
 import { AgentManager } from '../components/AgentManager'
 import { ProjectManager } from '../components/ProjectManager'
 import { TokenManager } from '../components/TokenManager'
+import { ServerSettings } from '../components/ServerSettings'
 import type { Invite, User } from '@relaya/shared'
 import './AdminDashboard.css'
 
-type DashboardTab = 'overview' | 'agents' | 'projects' | 'users' | 'invites' | 'ai' | 'tokens'
+type DashboardTab = 'overview' | 'agents' | 'projects' | 'users' | 'invites' | 'ai' | 'tokens' | 'server'
 
 interface DashboardStats {
   totalUsers: number
@@ -53,6 +54,9 @@ export function AdminDashboard() {
     message: string
   } | null>(null)
 
+  // Web base URL for invite links
+  const [webBaseUrl, setWebBaseUrl] = useState<string>('')
+
   // Redirect if not admin
   useEffect(() => {
     if (!isAdmin && !isLoading) {
@@ -65,11 +69,14 @@ export function AdminDashboard() {
 
     try {
       setIsLoading(true)
-      const [inviteData, userData, aiStatusData] = await Promise.all([
+      const [inviteData, userData, aiStatusData, webBaseUrlData] = await Promise.all([
         relayApi.getInvites(token),
         relayApi.getUsers(token),
         relayApi.getAIStatus(token),
+        relayApi.getWebBaseUrl(),
       ])
+
+      setWebBaseUrl(webBaseUrlData.webBaseUrl)
 
       setInvites(inviteData)
       setUsers(userData)
@@ -298,6 +305,14 @@ export function AdminDashboard() {
             토큰 관리
           </button>
         )}
+        {isMaster && (
+          <button
+            className={activeTab === 'server' ? 'active' : ''}
+            onClick={() => setActiveTab('server')}
+          >
+            서버 설정
+          </button>
+        )}
       </nav>
 
       {error && <div className="dashboard-error">{error}</div>}
@@ -498,7 +513,7 @@ export function AdminDashboard() {
                       <div className="invite-actions">
                         <button
                           className="copy-btn"
-                          onClick={() => handleCopyUrl(`${window.location.origin}/join/${invite.code}`)}
+                          onClick={() => handleCopyUrl(`${webBaseUrl || window.location.origin}/join/${invite.code}`)}
                         >
                           복사
                         </button>
@@ -589,6 +604,13 @@ export function AdminDashboard() {
           <div className="tokens-section">
             <h2>에이전트 토큰 관리</h2>
             <TokenManager />
+          </div>
+        )}
+
+        {activeTab === 'server' && isMaster && (
+          <div className="server-section">
+            <h2>서버 설정</h2>
+            <ServerSettings />
           </div>
         )}
       </main>

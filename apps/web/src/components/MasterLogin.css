@@ -209,7 +209,7 @@
 .change-password-notice p:first-child {
   font-size: 1rem;
   font-weight: 600;
-  color: #e65100;
+  color: var(--warning, #ffc97a);
 }
 
 .change-password-notice strong {
@@ -217,11 +217,12 @@
 }
 
 .login-btn.change-btn {
-  background: linear-gradient(135deg, #ff9800, #f57c00);
+  background: var(--warning-gradient, linear-gradient(135deg, #ffc97a, #ff9800));
 }
 
 .login-btn.change-btn:hover:not(:disabled) {
-  box-shadow: 0 4px 20px rgba(255, 152, 0, 0.4);
+  box-shadow: 0 4px 20px var(--warning-glow, rgba(255, 201, 122, 0.4));
+  transform: translateY(-1px);
 }
 
 /* Responsive adjustments */
