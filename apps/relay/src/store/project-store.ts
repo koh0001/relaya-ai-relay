@@ -106,6 +106,16 @@ export class ProjectStore {
     return Array.from(this.projects.values());
   }
 
+  getByAgentId(agentId: string): Project[] {
+    return Array.from(this.projects.values()).filter(p => p.agentId === agentId);
+  }
+
+  findByAgentAndName(agentId: string, name: string): Project | undefined {
+    return Array.from(this.projects.values()).find(
+      p => p.agentId === agentId && p.name === name
+    );
+  }
+
   getByTeam(teamId: string): Project[] {
     return Array.from(this.projects.values()).filter(p => p.teamId === teamId);
   }

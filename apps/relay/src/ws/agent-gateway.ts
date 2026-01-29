@@ -186,34 +186,32 @@ function handleProjectInfo(
   app: FastifyInstance
 ) {
   try {
-    // 프로젝트 ID는 에이전트ID와 프로젝트명 조합으로 생성
-    const projectId = `${agentId}-${projectInfo.name}`.toLowerCase().replace(/[^a-z0-9-]/g, "-");
-
-    const existingProject = projectStore.get(projectId);
+    // 에이전트ID + 프로젝트명으로 기존 프로젝트 조회
+    const existingProject = projectStore.findByAgentAndName(agentId, projectInfo.name);
 
     if (existingProject) {
       // 기존 프로젝트 업데이트
-      projectStore.update(projectId, {
-        name: projectInfo.name,
+      projectStore.update(existingProject.id, {
         description: projectInfo.description || existingProject.description,
       });
-      app.log.info({ projectId, agentId, projectName: projectInfo.name }, "Project updated from agent");
+      app.log.info({ projectId: existingProject.id, agentId, projectName: projectInfo.name }, "Project updated from agent");
     } else {
-      // 새 프로젝트 생성
-      projectStore.create({
-        id: projectId,
+      // 새 프로젝트 생성 (시스템/에이전트에 의한 자동 등록)
+      const newProject = projectStore.create({
         name: projectInfo.name,
+        description: projectInfo.description,
+        agentId: agentId,
         source: {
           type: "local",
           path: projectInfo.workspacePath,
         },
         permissions: {
-          allowlist: ["echo", "build", "test"],
-          denylist: [".env", ".env.*", "**/*.key"],
+          allowedTools: ["Read", "Edit", "Write"],
+          bashCommands: ["build", "test", "lint"],
         },
-      });
-      app.log.info({ projectId, agentId, projectName: projectInfo.name }, "Project auto-registered from agent");
-      console.log(`✅ 프로젝트 자동 등록: ${projectInfo.name} (${projectId})`);
+      }, `agent:${agentId}`);
+      app.log.info({ projectId: newProject.id, agentId, projectName: projectInfo.name }, "Project auto-registered from agent");
+      console.log(`✅ 프로젝트 자동 등록: ${projectInfo.name} (${newProject.id})`);
     }
   } catch (err) {
     app.log.error({ agentId, projectName: projectInfo.name, err }, "Failed to auto-register project");
