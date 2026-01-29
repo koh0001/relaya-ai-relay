@@ -8,3 +8,4 @@ export { ConfigStore } from "./config-store.js";
 export { TeamStore } from "./team-store.js";
 export { TokenStore } from "./token-store.js";
 export type { AiSource } from "./config-store.js";
+export type { AgentToken, AgentInvite } from "./token-store.js";

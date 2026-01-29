@@ -4,10 +4,11 @@ import { useAuth } from '../hooks/useAuth'
 import { relayApi, AgentWithTeams } from '../api'
 import { AgentManager } from '../components/AgentManager'
 import { ProjectManager } from '../components/ProjectManager'
+import { TokenManager } from '../components/TokenManager'
 import type { Invite, User } from '@relaya/shared'
 import './AdminDashboard.css'
 
-type DashboardTab = 'overview' | 'agents' | 'projects' | 'users' | 'invites' | 'ai'
+type DashboardTab = 'overview' | 'agents' | 'projects' | 'users' | 'invites' | 'ai' | 'tokens'
 
 interface DashboardStats {
   totalUsers: number
@@ -289,6 +290,14 @@ export function AdminDashboard() {
         >
           AI 설정
         </button>
+        {isMaster && (
+          <button
+            className={activeTab === 'tokens' ? 'active' : ''}
+            onClick={() => setActiveTab('tokens')}
+          >
+            토큰 관리
+          </button>
+        )}
       </nav>
 
       {error && <div className="dashboard-error">{error}</div>}
@@ -573,6 +582,13 @@ export function AdminDashboard() {
                 </p>
               </div>
             )}
+          </div>
+        )}
+
+        {activeTab === 'tokens' && isMaster && (
+          <div className="tokens-section">
+            <h2>에이전트 토큰 관리</h2>
+            <TokenManager />
           </div>
         )}
       </main>

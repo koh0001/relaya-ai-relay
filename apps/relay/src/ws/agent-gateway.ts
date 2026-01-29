@@ -45,6 +45,9 @@ export function setupAgentGateway(
           agentId = parsed.data.agentId;
           agentRegistry.register(agentId, socket, parsed.data.capabilities ?? []);
 
+          // Record token usage
+          tokenStore.recordUsage(parsed.data.token, agentId);
+
           socket.send(JSON.stringify({ type: "auth_ok", agentId }));
           app.log.info({ agentId }, "Agent connected");
 

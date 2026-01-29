@@ -1,0 +1,471 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Token Manager - Agent Token & Invite Management
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.token-manager {
+  padding: 0;
+}
+
+.token-loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--admin-text-secondary);
+}
+
+.token-error {
+  padding: 14px 18px;
+  background: rgba(255, 138, 128, 0.1);
+  border: 1px solid rgba(255, 138, 128, 0.25);
+  border-radius: 12px;
+  color: var(--admin-error, #ff8a80);
+  font-size: 0.875rem;
+  margin-bottom: 16px;
+}
+
+/* Sections */
+.token-section {
+  margin-bottom: 32px;
+}
+
+.token-section:last-child {
+  margin-bottom: 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.section-description {
+  font-size: 0.875rem;
+  color: var(--admin-text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.section-description code {
+  background: var(--admin-surface);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+}
+
+/* Create Buttons */
+.create-invite-btn,
+.create-token-btn {
+  padding: 8px 16px;
+  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.create-invite-btn:hover:not(:disabled),
+.create-token-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--admin-accent-glow);
+}
+
+.create-invite-btn:disabled,
+.create-token-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Invite Section */
+.invite-section {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+/* Created Invite Banner */
+.created-invite-banner {
+  background: linear-gradient(135deg, rgba(125, 211, 176, 0.1), rgba(157, 122, 255, 0.1));
+  border: 1px solid rgba(125, 211, 176, 0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.invite-code-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.invite-code-display .invite-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--admin-text-primary);
+  letter-spacing: 0.15em;
+}
+
+.invite-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: var(--admin-text-secondary);
+}
+
+.dismiss-btn {
+  padding: 4px 12px;
+  background: transparent;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  color: var(--admin-text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dismiss-btn:hover {
+  background: var(--admin-surface-elevated);
+  color: var(--admin-text-primary);
+}
+
+/* Invite List */
+.invite-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.invite-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--admin-surface-elevated, #2a2a3e);
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+}
+
+.invite-item .invite-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+  letter-spacing: 0.1em;
+}
+
+.invite-expiry {
+  font-size: 0.8rem;
+  color: var(--admin-text-tertiary);
+  flex: 1;
+}
+
+/* Copy Button */
+.copy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  color: var(--admin-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.copy-btn:hover {
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: white;
+}
+
+.copy-btn.small,
+.delete-btn.small {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  border-radius: 6px;
+}
+
+/* Create Token Form */
+.create-token-form {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.token-name-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  background: var(--admin-surface-elevated, #2a2a3e);
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  color: var(--admin-text-primary);
+  font-size: 0.9rem;
+}
+
+.token-name-input:focus {
+  outline: none;
+  border-color: var(--admin-accent);
+}
+
+.token-expiry-select {
+  padding: 10px 14px;
+  background: var(--admin-surface-elevated, #2a2a3e);
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  color: var(--admin-text-primary);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.create-btn {
+  padding: 10px 20px;
+  background: var(--admin-accent);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.create-btn:hover:not(:disabled) {
+  background: var(--admin-accent-hover, #6b4de0);
+}
+
+.create-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Created Token Banner */
+.created-token-banner {
+  background: rgba(255, 201, 122, 0.1);
+  border: 1px solid rgba(255, 201, 122, 0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.token-warning {
+  font-size: 0.85rem;
+  color: var(--admin-warning, #ffc97a);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.token-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.token-value {
+  flex: 1;
+  padding: 12px 14px;
+  background: var(--admin-surface);
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--admin-text-primary);
+  word-break: break-all;
+}
+
+/* Token List */
+.token-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.token-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.token-item:hover {
+  border-color: var(--admin-border-highlight, rgba(157, 122, 255, 0.3));
+}
+
+.token-item.inactive {
+  opacity: 0.6;
+}
+
+.token-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.token-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.token-name {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--admin-text-primary);
+}
+
+.token-status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.token-status.active {
+  background: rgba(125, 211, 176, 0.2);
+  color: #7dd3b0;
+}
+
+.token-status.revoked {
+  background: rgba(255, 138, 128, 0.2);
+  color: #ff8a80;
+}
+
+.token-preview {
+  margin-bottom: 8px;
+}
+
+.token-preview code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--admin-text-secondary);
+}
+
+.token-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: var(--admin-text-tertiary);
+}
+
+.token-meta .expired {
+  color: var(--admin-error, #ff8a80);
+}
+
+.token-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.revoke-btn,
+.delete-btn {
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.revoke-btn {
+  color: var(--admin-warning, #ffc97a);
+  border-color: rgba(255, 201, 122, 0.3);
+}
+
+.revoke-btn:hover {
+  background: var(--admin-warning, #ffc97a);
+  border-color: var(--admin-warning);
+  color: #1a1a2e;
+}
+
+.delete-btn {
+  color: var(--admin-error, #ff8a80);
+  border-color: rgba(255, 138, 128, 0.3);
+}
+
+.delete-btn:hover {
+  background: var(--admin-error, #ff8a80);
+  border-color: var(--admin-error);
+  color: white;
+}
+
+.no-items {
+  text-align: center;
+  padding: 20px;
+  color: var(--admin-text-tertiary);
+  font-size: 0.9rem;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .token-name-input {
+    min-width: 100%;
+  }
+
+  .token-item {
+    flex-direction: column;
+  }
+
+  .token-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .invite-code-display .invite-code {
+    font-size: 1.5rem;
+  }
+}

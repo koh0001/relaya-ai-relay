@@ -112,6 +112,29 @@ export interface KnownAgent {
   status: 'online' | 'offline'
 }
 
+export interface AgentToken {
+  token: string
+  tokenPreview: string
+  name: string
+  createdAt: string
+  createdBy: string
+  lastUsedAt?: string
+  lastUsedBy?: string
+  expiresAt?: string
+  revokedAt?: string
+  usageCount: number
+  isActive: boolean
+}
+
+export interface AgentInvite {
+  code: string
+  createdAt: string
+  createdBy: string
+  expiresAt?: string
+  usedAt?: string
+  usedBy?: string
+}
+
 export const relayApi = {
   // Health check
   async health(): Promise<{ status: string; timestamp: string }> {
@@ -785,6 +808,83 @@ export const relayApi = {
       headers: { 'Authorization': `Bearer ${token}` },
     })
     if (!res.ok) throw new Error('Failed to get user agents')
+    return res.json()
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // Master-only: Token management
+  // ─────────────────────────────────────────────────────────────
+
+  async getTokens(token: string): Promise<AgentToken[]> {
+    const res = await fetch(`${API_BASE}/master/tokens`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to get tokens')
+    return res.json()
+  },
+
+  async createToken(token: string, name: string, expiresInDays?: number): Promise<{ success: boolean; token: string; name: string; createdAt: string; expiresAt?: string }> {
+    const res = await fetch(`${API_BASE}/master/tokens`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ name, expiresInDays }),
+    })
+    if (!res.ok) throw new Error('Failed to create token')
+    return res.json()
+  },
+
+  async revokeToken(token: string, tokenPrefix: string): Promise<{ success: boolean; message: string }> {
+    const res = await fetch(`${API_BASE}/master/tokens/${encodeURIComponent(tokenPrefix)}/revoke`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to revoke token')
+    return res.json()
+  },
+
+  async deleteToken(token: string, tokenPrefix: string): Promise<{ success: boolean; message: string }> {
+    const res = await fetch(`${API_BASE}/master/tokens/${encodeURIComponent(tokenPrefix)}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to delete token')
+    return res.json()
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // Master-only: Agent invite management
+  // ─────────────────────────────────────────────────────────────
+
+  async getAgentInvites(token: string): Promise<AgentInvite[]> {
+    const res = await fetch(`${API_BASE}/master/invites`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to get agent invites')
+    return res.json()
+  },
+
+  async createAgentInvite(token: string, expiresInMinutes?: number): Promise<{ success: boolean; code: string; expiresAt: string; message: string }> {
+    const res = await fetch(`${API_BASE}/master/invites`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ expiresInMinutes }),
+    })
+    if (!res.ok) throw new Error('Failed to create invite')
+    return res.json()
+  },
+
+  async deleteAgentInvite(token: string, code: string): Promise<{ success: boolean; message: string }> {
+    const res = await fetch(`${API_BASE}/master/invites/${encodeURIComponent(code)}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to delete invite')
     return res.json()
   },
 }

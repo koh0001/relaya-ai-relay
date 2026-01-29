@@ -33,7 +33,7 @@ const configStore = new ConfigStore();
 const devJobStore = new DevJobStore();
 const projectStore = new ProjectStore();
 const teamStore = new TeamStore(DATA_DIR, agentRegistry);
-const tokenStore = new TokenStore(AGENT_TOKENS);
+const tokenStore = new TokenStore(DATA_DIR, AGENT_TOKENS);
 
 // CORS 설정 - 환경변수로 허용 origin 지정 (기본값: localhost:5173)
 await app.register(cors, {

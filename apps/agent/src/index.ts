@@ -4,8 +4,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { RelayClient } from "./client/index.js";
 import type { AllowlistEntry } from "./runner/index.js";
-import { runConfigWizard, configExists, type AgentConfig } from "./setup/index.js";
+import { runConfigWizard, configExists, runRegister, type AgentConfig } from "./setup/index.js";
 import { t } from "./i18n/messages.js";
+
+// CLI commands
+const command = process.argv[2];
+const inviteCode = process.argv[3];
 
 function loadConfigFromFile(configPath: string): AgentConfig {
   const configFile = fs.readFileSync(configPath, "utf-8");
@@ -58,7 +62,39 @@ function printBanner(config: AgentConfig, workspaceRoot: string): void {
   console.log("");
 }
 
+function printHelp(): void {
+  console.log("");
+  console.log("╔════════════════════════════════════════════════════╗");
+  console.log("║       🤖 Relaya Agent CLI                          ║");
+  console.log("╚════════════════════════════════════════════════════╝");
+  console.log("");
+  console.log("  Usage: relaya-agent [command] [options]");
+  console.log("");
+  console.log("  Commands:");
+  console.log("    (none)              Start the agent");
+  console.log("    register [code]     Register agent with invite code");
+  console.log("    help                Show this help message");
+  console.log("");
+  console.log("  Examples:");
+  console.log("    pnpm --filter agent start");
+  console.log("    pnpm --filter agent start register AB12CD");
+  console.log("");
+}
+
 async function main() {
+  const configPath = process.env.CONFIG_PATH || "./agent.config.json";
+
+  // Handle CLI commands
+  if (command === "help" || command === "--help" || command === "-h") {
+    printHelp();
+    process.exit(0);
+  }
+
+  if (command === "register") {
+    await runRegister(configPath, inviteCode);
+    process.exit(0);
+  }
+
   try {
     const config = await loadConfig();
     const workspaceRoot = path.resolve(config.workspaceRoot);
