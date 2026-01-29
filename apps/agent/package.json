@@ -17,7 +17,9 @@
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.2.22",
     "@relaya/shared": "workspace:*",
+    "chokidar": "^5.0.0",
     "dotenv": "^16.3.0",
+    "gray-matter": "^4.0.3",
     "ws": "^8.16.0"
   },
   "devDependencies": {
