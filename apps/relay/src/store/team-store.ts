@@ -2,14 +2,17 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { nanoid } from "nanoid";
 import type { Team, TeamMember, TeamRole, TeamAgent } from "@relaya/shared";
+import type { AgentRegistry } from "./agent-registry.js";
 
 export class TeamStore {
   private teams: Map<string, Team> = new Map();
   private teamAgents: Map<string, TeamAgent[]> = new Map(); // teamId -> agents
   private filePath: string;
+  private agentRegistry?: AgentRegistry;
 
-  constructor(dataDir: string = "./data") {
+  constructor(dataDir: string = "./data", agentRegistry?: AgentRegistry) {
     this.filePath = join(dataDir, "teams.json");
+    this.agentRegistry = agentRegistry;
     this.load();
   }
 
@@ -243,5 +246,33 @@ export class TeamStore {
       all.push(...agents);
     }
     return all;
+  }
+
+  cleanupStaleAgents(): { removed: number; details: string[] } {
+    if (!this.agentRegistry) {
+      return { removed: 0, details: [] };
+    }
+
+    const details: string[] = [];
+    let removed = 0;
+
+    for (const [teamId, assignments] of this.teamAgents) {
+      const validAssignments = assignments.filter((a) => {
+        const isKnown = this.agentRegistry!.isKnown(a.agentId);
+        if (!isKnown) {
+          const team = this.teams.get(teamId);
+          details.push(`Removed ${a.agentId} from team ${team?.name || teamId}`);
+          removed++;
+        }
+        return isKnown;
+      });
+      this.teamAgents.set(teamId, validAssignments);
+    }
+
+    if (removed > 0) {
+      this.save();
+    }
+
+    return { removed, details };
   }
 }

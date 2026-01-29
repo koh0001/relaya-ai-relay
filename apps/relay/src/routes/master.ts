@@ -346,5 +346,53 @@ export function masterRoutes(
         return { success: true, message: `Agent ${agentId} disconnected` };
       }
     );
+
+    // ========== Agent Registry Management ==========
+
+    // List all known agents (including offline)
+    masterApp.get("/master/agents/known", async () => {
+      const known = agentRegistry.listKnown();
+      const online = agentRegistry.listOnline();
+      const onlineIds = new Set(online.map((a) => a.agentId));
+
+      return known.map((agent) => ({
+        ...agent,
+        status: onlineIds.has(agent.agentId) ? "online" : "offline",
+      }));
+    });
+
+    // Cleanup stale agent references
+    masterApp.post("/master/agents/cleanup", async () => {
+      const result = teamStore.cleanupStaleAgents();
+      return {
+        success: true,
+        removed: result.removed,
+        details: result.details,
+      };
+    });
+
+    // Remove agent from registry completely
+    masterApp.delete<{ Params: { agentId: string } }>(
+      "/master/agents/:agentId",
+      async (request, reply) => {
+        const { agentId } = request.params;
+
+        // Remove from AgentRegistry
+        const removed = agentRegistry.removeAgent(agentId);
+
+        // Unassign from all teams
+        const teams = teamStore.list();
+        for (const team of teams) {
+          teamStore.unassignAgent(team.id, agentId);
+        }
+
+        return {
+          success: removed,
+          message: removed
+            ? `Agent ${agentId} removed`
+            : `Agent ${agentId} not found`,
+        };
+      }
+    );
   });
 }

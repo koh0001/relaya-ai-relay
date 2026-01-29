@@ -104,6 +104,14 @@ export interface UserAgent {
   teams: Array<{ teamId: string; teamName: string }>
 }
 
+export interface KnownAgent {
+  agentId: string
+  name: string
+  firstSeen: string
+  lastSeen: string
+  status: 'online' | 'offline'
+}
+
 export const relayApi = {
   // Health check
   async health(): Promise<{ status: string; timestamp: string }> {
@@ -741,6 +749,33 @@ export const relayApi = {
       const error = await res.json()
       throw new Error(error.error || 'Failed to kick agent')
     }
+    return res.json()
+  },
+
+  // Master-only: Known agents management
+  async getKnownAgents(token: string): Promise<KnownAgent[]> {
+    const res = await fetch(`${API_BASE}/master/agents/known`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to get known agents')
+    return res.json()
+  },
+
+  async cleanupAgents(token: string): Promise<{ removed: number; details: string[] }> {
+    const res = await fetch(`${API_BASE}/master/agents/cleanup`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to cleanup agents')
+    return res.json()
+  },
+
+  async removeAgent(token: string, agentId: string): Promise<{ success: boolean; message: string }> {
+    const res = await fetch(`${API_BASE}/master/agents/${encodeURIComponent(agentId)}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to remove agent')
     return res.json()
   },
 

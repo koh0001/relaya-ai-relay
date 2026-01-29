@@ -378,3 +378,120 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Known Agents Section */
+.known-agents-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.known-agents-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.known-agents-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.cleanup-btn {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  color: var(--admin-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cleanup-btn:hover:not(:disabled) {
+  background: var(--admin-surface);
+  border-color: var(--admin-accent);
+  color: var(--admin-text-primary);
+}
+
+.cleanup-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.no-known-agents {
+  text-align: center;
+  padding: 20px;
+  color: var(--admin-text-tertiary);
+  font-size: 0.9rem;
+}
+
+.known-agents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.known-agent-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.known-agent-item:hover {
+  border-color: var(--admin-border-highlight, rgba(157, 122, 255, 0.3));
+}
+
+.known-agent-item .status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.known-agent-item .status-dot.online {
+  background: var(--admin-success, #7dd3b0);
+}
+
+.known-agent-item .status-dot.offline {
+  background: var(--admin-text-tertiary, #888);
+}
+
+.known-agent-item .agent-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--admin-text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  flex: 1;
+}
+
+.known-agent-item .agent-meta {
+  font-size: 0.75rem;
+  color: var(--admin-text-tertiary);
+}
+
+.remove-btn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  background: rgba(255, 138, 128, 0.1);
+  border: 1px solid rgba(255, 138, 128, 0.3);
+  border-radius: 6px;
+  color: var(--admin-error, #ff8a80);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.remove-btn:hover {
+  background: var(--admin-error, #ff8a80);
+  border-color: var(--admin-error, #ff8a80);
+  color: white;
+}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { relayApi, AgentWithTeams, MasterTeam } from '../api'
+import { relayApi, AgentWithTeams, MasterTeam, KnownAgent } from '../api'
 import { useAuth } from '../hooks/useAuth'
 import './AgentManager.css'
 
@@ -7,6 +7,7 @@ export function AgentManager() {
   const { token } = useAuth()
   const [agents, setAgents] = useState<AgentWithTeams[]>([])
   const [teams, setTeams] = useState<MasterTeam[]>([])
+  const [knownAgents, setKnownAgents] = useState<KnownAgent[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedAgent, setSelectedAgent] = useState<AgentWithTeams | null>(null)
@@ -14,17 +15,20 @@ export function AgentManager() {
   const [saving, setSaving] = useState(false)
   const [pinging, setPinging] = useState<string | null>(null)
   const [pingResult, setPingResult] = useState<{ agentId: string; latency: number } | null>(null)
+  const [isCleaningUp, setIsCleaningUp] = useState(false)
 
   const loadData = async () => {
     if (!token) return
     try {
       setLoading(true)
-      const [agentsData, teamsData] = await Promise.all([
+      const [agentsData, teamsData, knownData] = await Promise.all([
         relayApi.getMasterAgents(token),
         relayApi.getMasterTeams(token),
+        relayApi.getKnownAgents(token),
       ])
       setAgents(agentsData)
       setTeams(teamsData)
+      setKnownAgents(knownData)
       setError(null)
     } catch (err) {
       setError('데이터를 불러오는데 실패했습니다')
@@ -119,6 +123,39 @@ export function AgentManager() {
     }
   }
 
+  const handleCleanup = async () => {
+    if (!token) return
+
+    setIsCleaningUp(true)
+    try {
+      const result = await relayApi.cleanupAgents(token)
+      if (result.removed > 0) {
+        alert(`${result.removed}개의 stale 에이전트가 정리되었습니다.`)
+        await loadData()
+      } else {
+        alert('정리할 stale 에이전트가 없습니다.')
+      }
+    } catch (err) {
+      setError('정리에 실패했습니다')
+      console.error(err)
+    } finally {
+      setIsCleaningUp(false)
+    }
+  }
+
+  const handleRemoveAgent = async (agentId: string) => {
+    if (!token) return
+    if (!confirm(`에이전트 "${agentId}"를 삭제하시겠습니까?\n\n삭제하면 모든 팀 할당도 해제됩니다.`)) return
+
+    try {
+      await relayApi.removeAgent(token, agentId)
+      await loadData()
+    } catch (err) {
+      setError('에이전트 삭제에 실패했습니다')
+      console.error(err)
+    }
+  }
+
   if (loading) {
     return (
       <div className="agent-manager">
@@ -199,6 +236,43 @@ export function AgentManager() {
           ))}
         </div>
       )}
+
+      {/* Known Agents Section */}
+      <div className="known-agents-section">
+        <div className="known-agents-header">
+          <h3>등록된 에이전트</h3>
+          <button
+            className="cleanup-btn"
+            onClick={handleCleanup}
+            disabled={isCleaningUp}
+          >
+            {isCleaningUp ? '정리 중...' : 'Stale 에이전트 정리'}
+          </button>
+        </div>
+
+        {knownAgents.length === 0 ? (
+          <p className="no-known-agents">등록된 에이전트가 없습니다</p>
+        ) : (
+          <div className="known-agents-list">
+            {knownAgents.map((agent) => (
+              <div key={agent.agentId} className="known-agent-item">
+                <span className={`status-dot ${agent.status}`} />
+                <span className="agent-name">{agent.name}</span>
+                <span className="agent-meta">
+                  마지막 접속: {new Date(agent.lastSeen).toLocaleString('ko-KR')}
+                </span>
+                <button
+                  className="remove-btn"
+                  onClick={() => handleRemoveAgent(agent.agentId)}
+                  title="에이전트 삭제"
+                >
+                  삭제
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Team Assignment Modal */}
       {selectedAgent && (

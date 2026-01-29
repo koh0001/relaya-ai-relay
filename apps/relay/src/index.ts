@@ -9,17 +9,18 @@ import { localhostOnly } from "./middleware/localhost-only.js";
 
 const PORT = parseInt(process.env.PORT || "3000", 10);
 const HOST = process.env.HOST || "0.0.0.0";
+const DATA_DIR = process.env.DATA_DIR || "./data";
 const AGENT_TOKENS = process.env.AGENT_TOKEN?.split(",").map(t => t.trim()).filter(Boolean) || ["default-agent-token"];
 
 const app = Fastify({ logger: true });
 const jobStore = new JobStore();
-const agentRegistry = new AgentRegistry();
+const agentRegistry = new AgentRegistry(DATA_DIR);
 const messageStore = new MessageStore();
 const authStore = new AuthStore();
 const configStore = new ConfigStore();
 const devJobStore = new DevJobStore();
 const projectStore = new ProjectStore();
-const teamStore = new TeamStore();
+const teamStore = new TeamStore(DATA_DIR, agentRegistry);
 const tokenStore = new TokenStore(AGENT_TOKENS);
 
 await app.register(cors, { origin: true });
