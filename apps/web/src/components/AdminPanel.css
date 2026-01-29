@@ -58,24 +58,28 @@
 
 .create-btn {
   margin-top: 8px;
-  padding: 12px;
-  background: var(--primary);
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #7c5cff 0%, #9d7cff 100%);
   color: white;
   border: none;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(124, 92, 255, 0.3);
 }
 
 .create-btn:hover:not(:disabled) {
-  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(124, 92, 255, 0.4);
 }
 
 .create-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .created-url {
@@ -148,16 +152,27 @@
   border-radius: 4px;
   font-size: 12px;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .copy-btn {
-  background: var(--secondary-pale);
-  color: var(--text-dark);
+  background: rgba(124, 92, 255, 0.15);
+  color: #a78bff;
+  border: 1px solid rgba(124, 92, 255, 0.3);
+}
+
+.copy-btn:hover {
+  background: rgba(124, 92, 255, 0.25);
 }
 
 .deactivate-btn {
-  background: #fee;
-  color: #c00;
+  background: rgba(239, 68, 68, 0.15);
+  color: #ff8a80;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.deactivate-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
 }
 
 /* User List */
@@ -338,27 +353,30 @@
 
 /* User Role Management */
 .user-role-btn {
-  padding: 4px 8px;
-  border: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(124, 92, 255, 0.3);
   border-radius: 4px;
   font-size: 11px;
   cursor: pointer;
-  background: var(--secondary-pale);
-  color: var(--text-dark);
+  background: rgba(124, 92, 255, 0.15);
+  color: #a78bff;
   margin-left: 8px;
-  transition: background-color 0.2s;
+  transition: all 0.2s;
 }
 
 .user-role-btn:hover {
-  background: var(--primary);
+  background: linear-gradient(135deg, #7c5cff 0%, #9d7cff 100%);
   color: white;
+  border-color: transparent;
 }
 
 .user-role-btn.demote {
-  background: #fee;
-  color: #c00;
+  background: rgba(239, 68, 68, 0.15);
+  color: #ff8a80;
+  border-color: rgba(239, 68, 68, 0.3);
 }
 
 .user-role-btn.demote:hover {
-  background: #fcc;
+  background: rgba(239, 68, 68, 0.3);
+  border-color: rgba(239, 68, 68, 0.5);
 }

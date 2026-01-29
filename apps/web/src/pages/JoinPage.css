@@ -16,7 +16,7 @@
   background: var(--bg-card);
   border-radius: var(--radius-xl);
   padding: var(--space-xl);
-  max-width: var(--container-xs);
+  max-width: var(--container-md);
   width: 100%;
   box-shadow: var(--shadow-lifted);
   border: 1px solid var(--border-soft);
@@ -118,6 +118,24 @@
 }
 
 /* Responsive adjustments */
+@media (min-width: 768px) {
+  .join-card {
+    max-width: var(--container-md);
+  }
+}
+
+@media (min-width: 1024px) {
+  .join-card {
+    max-width: 480px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .join-card {
+    max-width: 520px;
+  }
+}
+
 @media (max-width: 480px) {
   .join-page {
     padding: var(--space-sm);
@@ -127,5 +145,6 @@
 
   .join-card {
     padding: var(--space-lg);
+    max-width: 100%;
   }
 }

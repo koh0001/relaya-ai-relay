@@ -37,10 +37,18 @@ export function JoinPage() {
         setIsValid(result.valid)
         setExpiresAt(result.expiresAt ?? null)
         if (!result.valid) {
-          setError('유효하지 않은 초대 링크입니다')
+          // Handle specific error types
+          if (result.error === 'network_error' || result.error === 'connection_error') {
+            setError('서버에 연결할 수 없습니다. 네트워크 연결을 확인해주세요.')
+          } else if (result.error === 'setup_required') {
+            setError('서버 설정이 완료되지 않았습니다. 관리자에게 문의해주세요.')
+          } else {
+            setError('유효하지 않거나 만료된 초대 링크입니다')
+          }
         }
-      } catch {
-        setError('초대 링크를 확인하는 중 오류가 발생했습니다')
+      } catch (err) {
+        console.error('Invite validation error:', err)
+        setError('초대 링크를 확인하는 중 오류가 발생했습니다. 네트워크 연결을 확인해주세요.')
       } finally {
         setIsValidating(false)
       }

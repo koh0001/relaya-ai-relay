@@ -288,9 +288,24 @@ export const relayApi = {
   },
 
   // Auth methods
-  async validateInvite(code: string): Promise<{ valid: boolean; expiresAt?: string }> {
-    const res = await fetch(`${API_BASE}/invites/${code}`)
-    return res.json()
+  async validateInvite(code: string): Promise<{ valid: boolean; expiresAt?: string; error?: string }> {
+    try {
+      const res = await fetch(`${API_BASE}/invites/${code}`)
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({ error: 'unknown_error' }))
+        return { valid: false, error: error.error || error.message || 'server_error' }
+      }
+      return res.json()
+    } catch (err) {
+      // Network or CORS error
+      console.error('Invite validation error:', err)
+      return {
+        valid: false,
+        error: err instanceof Error && err.message.includes('fetch')
+          ? 'network_error'
+          : 'connection_error'
+      }
+    }
   },
 
   async joinWithInvite(inviteCode: string, nickname: string): Promise<JoinResponse> {
