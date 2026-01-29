@@ -46,25 +46,26 @@
   padding: 8px 16px;
   border: none;
   border-radius: 8px;
-  background: var(--admin-accent);
+  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
   color: white;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .project-manager .create-btn:hover {
-  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--admin-accent-glow);
 }
 
 .project-error {
-  padding: 12px 16px;
+  padding: 14px 18px;
   margin-bottom: 16px;
-  background: rgba(244, 67, 54, 0.1);
-  border: 1px solid rgba(244, 67, 54, 0.3);
-  border-radius: 8px;
-  color: #f44336;
+  background: rgba(255, 138, 128, 0.1);
+  border: 1px solid rgba(255, 138, 128, 0.25);
+  border-radius: 12px;
+  color: var(--admin-error, #ff8a80);
   font-size: 0.875rem;
 }
 
@@ -104,14 +105,15 @@
 .project-card {
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
-  border-radius: 12px;
-  padding: 16px;
-  transition: all 0.2s ease;
+  border-radius: 16px;
+  padding: 20px;
+  transition: all 0.25s ease;
 }
 
 .project-card:hover {
   border-color: var(--admin-accent);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transform: translateY(-2px);
 }
 
 .project-card-header {
@@ -207,12 +209,13 @@
 }
 
 .project-actions .delete-btn {
-  color: #f44336;
-  border-color: rgba(244, 67, 54, 0.3);
+  color: var(--admin-error, #ff8a80);
+  border-color: rgba(255, 138, 128, 0.3);
 }
 
 .project-actions .delete-btn:hover {
-  background: #f44336;
+  background: var(--admin-error, #ff8a80);
+  border-color: var(--admin-error, #ff8a80);
   color: white;
 }
 
@@ -371,12 +374,13 @@
 
 .project-manager .modal-footer .save-btn {
   border: none;
-  background: var(--admin-accent);
+  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
   color: white;
 }
 
 .project-manager .modal-footer .save-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px var(--admin-accent-glow);
 }
 
 .project-manager .modal-footer .save-btn:disabled {
