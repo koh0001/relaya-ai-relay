@@ -58,7 +58,7 @@ app.get("/health", async () => {
   return { status: "ok", timestamp: new Date().toISOString() };
 });
 
-jobRoutes(app, jobStore, agentRegistry);
+jobRoutes(app, jobStore, agentRegistry, projectStore);
 agentRoutes(app, agentRegistry);
 messageRoutes(app, messageStore);
 authRoutes(app, authStore, configStore);

@@ -1,10 +1,10 @@
 import { nanoid } from "nanoid";
-import type { Job, CreateJobRequest, JobStatus } from "@relaya/shared";
+import type { Job, CreateJobRequest, JobStatus, PermissionConfig } from "@relaya/shared";
 
 export class JobStore {
   private jobs: Map<string, Job> = new Map();
 
-  create(request: CreateJobRequest): Job {
+  create(request: CreateJobRequest, permissions?: PermissionConfig): Job {
     const job: Job = {
       id: `job-${nanoid(12)}`,
       agentId: request.agentId,
@@ -12,6 +12,7 @@ export class JobStore {
       commandId: request.commandId,
       args: request.args ?? [],
       status: "pending",
+      permissions, // 프로젝트 권한 정보
       createdAt: new Date().toISOString(),
     };
     this.jobs.set(job.id, job);

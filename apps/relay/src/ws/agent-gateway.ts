@@ -158,6 +158,7 @@ function dispatchPendingJob(
     commandId: pendingJob.commandId,
     args: pendingJob.args,
     workspaceRoot: `${workspaceRoot}/${pendingJob.projectId}`,
+    permissions: pendingJob.permissions, // 프로젝트 권한 정보 전달
   };
 
   socket.send(JSON.stringify(request));

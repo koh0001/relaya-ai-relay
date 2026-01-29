@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PermissionConfigSchema } from "./dev-job.js";
 
 export const JobStatusEnum = z.enum([
   "pending",
@@ -17,6 +18,7 @@ export const JobSchema = z.object({
   commandId: z.string().min(1),
   args: z.array(z.string()).default([]),
   status: JobStatusEnum,
+  permissions: PermissionConfigSchema.optional(), // 프로젝트 권한 정보
   createdAt: z.string().datetime(),
   startedAt: z.string().datetime().optional(),
   completedAt: z.string().datetime().optional(),
@@ -31,6 +33,7 @@ export const CreateJobRequestSchema = z.object({
   projectId: z.string().min(1),
   commandId: z.string().min(1),
   args: z.array(z.string()).default([]),
+  permissions: PermissionConfigSchema.optional(), // 권한 정보 (옵션)
 });
 
 export type CreateJobRequest = z.infer<typeof CreateJobRequestSchema>;

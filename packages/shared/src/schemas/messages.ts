@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { JobStatusEnum } from "./job.js";
+import { PermissionConfigSchema } from "./dev-job.js";
 
 // Relay -> Agent: Execute job
 export const JobRequestMessageSchema = z.object({
@@ -8,6 +9,7 @@ export const JobRequestMessageSchema = z.object({
   commandId: z.string().min(1),
   args: z.array(z.string()).default([]),
   workspaceRoot: z.string().min(1),
+  permissions: PermissionConfigSchema.optional(), // 프로젝트 권한 정보
 });
 
 export type JobRequestMessage = z.infer<typeof JobRequestMessageSchema>;
