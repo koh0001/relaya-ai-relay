@@ -7,10 +7,22 @@ import { jobRoutes, agentRoutes, messageRoutes, authRoutes, chatRoutes, setupRou
 import { setupAgentGateway } from "./ws/index.js";
 import { localhostOnly } from "./middleware/localhost-only.js";
 
+// 환경 변수 파싱 및 검증
 const PORT = parseInt(process.env.PORT || "3000", 10);
+if (isNaN(PORT) || PORT < 1 || PORT > 65535) {
+  console.error(`Invalid PORT: ${process.env.PORT}. Must be a number between 1 and 65535.`);
+  process.exit(1);
+}
+
 const HOST = process.env.HOST || "0.0.0.0";
 const DATA_DIR = process.env.DATA_DIR || "./data";
+
 const AGENT_TOKENS = process.env.AGENT_TOKEN?.split(",").map(t => t.trim()).filter(Boolean) || ["default-agent-token"];
+if (AGENT_TOKENS.includes("default-agent-token") && process.env.NODE_ENV === "production") {
+  console.warn("⚠️  WARNING: Using default agent token in production. Set AGENT_TOKEN environment variable.");
+}
+
+const CORS_ORIGINS = process.env.CORS_ORIGINS?.split(",").map(o => o.trim()).filter(Boolean) || ["http://localhost:5173"];
 
 const app = Fastify({ logger: true });
 const jobStore = new JobStore();
@@ -23,7 +35,11 @@ const projectStore = new ProjectStore();
 const teamStore = new TeamStore(DATA_DIR, agentRegistry);
 const tokenStore = new TokenStore(AGENT_TOKENS);
 
-await app.register(cors, { origin: true });
+// CORS 설정 - 환경변수로 허용 origin 지정 (기본값: localhost:5173)
+await app.register(cors, {
+  origin: CORS_ORIGINS,
+  credentials: true,
+});
 await app.register(websocket);
 
 app.get("/health", async () => {

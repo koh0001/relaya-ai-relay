@@ -108,9 +108,9 @@ export function chatRoutes(
       const aiEnabled = configStore?.hasApiKey() ?? false;
 
       if (aiEnabled) {
-        // Use Claude AI
-        const history = messageStore.getSessionMessages(sessionId);
-        const chatHistory = history.slice(-20).map((m) => ({
+        // Use Claude AI - 최근 20개 메시지만 조회
+        const history = messageStore.getRecentSessionMessages(sessionId, 20);
+        const chatHistory = history.map((m) => ({
           role: (m.sender === "user" ? "user" : "assistant") as "user" | "assistant",
           content: m.content,
         }));

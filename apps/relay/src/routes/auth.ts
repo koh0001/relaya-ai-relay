@@ -8,11 +8,12 @@ import {
   MasterRegisterRequestSchema,
   MasterLoginRequestSchema,
   generateAuthToken,
-  decodeAuthToken,
   extractBearerToken,
+  decodeAuthToken,
 } from "@relaya/shared";
 import { getOrCreateSetupKey } from "./setup.js";
 import { localhostOnly } from "../middleware/localhost-only.js";
+import { adminAuthMiddleware } from "../middleware/auth.js";
 
 const ADMIN_API_KEY = process.env.ADMIN_API_KEY || "admin-secret-key";
 
@@ -187,20 +188,7 @@ export function authRoutes(app: FastifyInstance, authStore: AuthStore, configSto
   // Admin routes (require admin or master token)
   app.register(async function (adminApp) {
     // Admin auth middleware - accepts both admin and master roles
-    adminApp.addHook("preHandler", async (request, reply) => {
-      const token = extractBearerToken(request.headers.authorization);
-      if (!token) {
-        return reply.status(401).send({ error: "missing_token" });
-      }
-
-      const payload = decodeAuthToken(token);
-      if (!payload || (payload.role !== "admin" && payload.role !== "master")) {
-        return reply.status(403).send({ error: "admin_required" });
-      }
-
-      (request as any).userId = payload.userId;
-      (request as any).userRole = payload.role;
-    });
+    adminApp.addHook("preHandler", adminAuthMiddleware);
 
     // Create invite link
     adminApp.post("/admin/invites", async (request, reply) => {
@@ -213,7 +201,7 @@ export function authRoutes(app: FastifyInstance, authStore: AuthStore, configSto
       }
 
       const { expiresInDays, maxUses } = parseResult.data;
-      const userId = (request as any).userId;
+      const userId = request.userId!;
 
       const invite = authStore.createInvite(userId, expiresInDays, maxUses);
 

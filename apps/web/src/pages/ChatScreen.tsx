@@ -114,7 +114,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     }
 
     checkConnection()
-    const interval = setInterval(checkConnection, 10000) // 10초마다 체크
+    const interval = setInterval(checkConnection, 30000) // 30초마다 체크
     return () => clearInterval(interval)
   }, [token])
 
@@ -136,7 +136,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     }
 
     fetchUserAgents()
-    const interval = setInterval(fetchUserAgents, 10000) // 10초마다 갱신
+    const interval = setInterval(fetchUserAgents, 30000) // 30초마다 갱신
     return () => clearInterval(interval)
   }, [token])
 

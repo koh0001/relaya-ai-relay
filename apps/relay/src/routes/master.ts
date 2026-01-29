@@ -2,8 +2,9 @@ import type { FastifyInstance } from "fastify";
 import type { TeamStore } from "../store/team-store.js";
 import type { AgentRegistry } from "../store/agent-registry.js";
 import type { ProjectStore } from "../store/project-store.js";
-import { decodeAuthToken, extractBearerToken, CreateProjectSchema, UpdateProjectSchema } from "@relaya/shared";
+import { CreateProjectSchema, UpdateProjectSchema } from "@relaya/shared";
 import type { CreateProjectInput, UpdateProjectInput } from "@relaya/shared";
+import { masterAuthMiddleware } from "../middleware/auth.js";
 
 export function masterRoutes(
   app: FastifyInstance,
@@ -14,20 +15,7 @@ export function masterRoutes(
   // Register all master routes in a scoped context
   app.register(async function (masterApp) {
     // Master-only middleware (scoped to this plugin)
-    masterApp.addHook("preHandler", async (request, reply) => {
-      const token = extractBearerToken(request.headers.authorization);
-      if (!token) {
-        return reply.status(401).send({ error: "missing_token" });
-      }
-
-      const payload = decodeAuthToken(token);
-      if (!payload || payload.role !== "master") {
-        return reply.status(403).send({ error: "master_required" });
-      }
-
-      (request as any).userId = payload.userId;
-      (request as any).userRole = payload.role;
-    });
+    masterApp.addHook("preHandler", masterAuthMiddleware);
 
     // List all agents with their team assignments
     masterApp.get("/master/agents", async () => {
@@ -94,7 +82,7 @@ export function masterRoutes(
       async (request, reply) => {
         const { teamId } = request.params;
         const { agentId } = request.body || {};
-        const userId = (request as any).userId;
+        const userId = request.userId!;
 
         if (!agentId) {
           return reply.status(400).send({ error: "missing_agent_id" });
@@ -140,7 +128,7 @@ export function masterRoutes(
       async (request, reply) => {
         const { agentId } = request.params;
         const { teamIds } = request.body || {};
-        const userId = (request as any).userId;
+        const userId = request.userId!;
 
         if (!Array.isArray(teamIds)) {
           return reply.status(400).send({ error: "invalid_team_ids" });
@@ -203,7 +191,7 @@ export function masterRoutes(
     masterApp.post<{ Body: CreateProjectInput }>(
       "/master/projects",
       async (request, reply) => {
-        const userId = (request as any).userId;
+        const userId = request.userId!;
         const parseResult = CreateProjectSchema.safeParse(request.body);
 
         if (!parseResult.success) {

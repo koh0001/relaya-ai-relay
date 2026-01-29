@@ -118,6 +118,15 @@ export class MessageStore {
     return msgIds.map(id => this.messages.get(id)!).filter(Boolean);
   }
 
+  /**
+   * 최근 N개의 메시지만 조회 (메모리 효율성 향상)
+   */
+  getRecentSessionMessages(sessionId: string, limit: number): ChatMessage[] {
+    const msgIds = this.sessionMessages.get(sessionId) ?? [];
+    const recentIds = msgIds.slice(-limit);
+    return recentIds.map(id => this.messages.get(id)!).filter(Boolean);
+  }
+
   syncMessages(sessionId: string, messages: ChatMessage[]): ChatMessage[] {
     let hasChanges = false;
 
