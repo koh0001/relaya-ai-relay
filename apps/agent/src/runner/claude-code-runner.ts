@@ -5,6 +5,7 @@ import type {
   PermissionConfig,
   ToolType,
 } from "@relaya/shared";
+import type { SkillsLoader, LoadedSkill } from "../skills/index.js";
 
 export interface DevJobRequest {
   prompt: string;
@@ -15,6 +16,35 @@ export interface DevJobRequest {
 type ProgressCallback = (event: DevJobProgress) => void;
 
 export class ClaudeCodeRunner {
+  private skillsLoader?: SkillsLoader;
+
+  constructor(skillsLoader?: SkillsLoader) {
+    this.skillsLoader = skillsLoader;
+  }
+
+  /**
+   * Skills 컨텍스트 문자열 생성
+   */
+  private buildSkillsContext(skills: LoadedSkill[]): string {
+    if (skills.length === 0) return "";
+
+    const skillsText = skills
+      .map((s) => {
+        const header = `### ${s.name}`;
+        const desc = s.frontmatter?.description
+          ? `\n${s.frontmatter.description}`
+          : "";
+        return `${header}${desc}\n\n${s.content}`;
+      })
+      .join("\n\n---\n\n");
+
+    return `## Relevant Skills & Guidelines
+
+The following skills and guidelines are available for this project. Use them to ensure code follows project conventions:
+
+${skillsText}`;
+  }
+
   async run(
     job: DevJobRequest,
     onProgress?: ProgressCallback
@@ -23,11 +53,27 @@ export class ClaudeCodeRunner {
     let summary = "";
 
     try {
+      // Skills 컨텍스트 준비
+      let enhancedPrompt = job.prompt;
+      if (this.skillsLoader) {
+        const keywords = this.skillsLoader.extractKeywords(job.prompt);
+        const relevantSkills = this.skillsLoader.findByKeyword(keywords);
+
+        if (relevantSkills.length > 0) {
+          const skillsContext = this.buildSkillsContext(relevantSkills);
+          enhancedPrompt = `${skillsContext}\n\n---\n\n${job.prompt}`;
+          onProgress?.({
+            type: "status",
+            message: `Found ${relevantSkills.length} relevant skill(s): ${relevantSkills.map((s) => s.name).join(", ")}`,
+          });
+        }
+      }
+
       // Map tool types to SDK format
       const allowedTools = job.permissions.allowedTools as ToolType[];
 
       for await (const message of query({
-        prompt: job.prompt,
+        prompt: enhancedPrompt,
         options: {
           cwd: job.workingDirectory,
           allowedTools,
