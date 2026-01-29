@@ -1,7 +1,8 @@
 import WebSocket from "ws";
 import type { AgentHello, JobRequestMessage, LogMessage, WsMessage } from "@relaya/shared";
 import { parseWsMessage } from "@relaya/shared";
-import { CommandRunner, type AllowlistEntry } from "../runner/index.js";
+import { CommandRunner, ClaudeCodeRunner, type AllowlistEntry } from "../runner/index.js";
+import { SkillsLoader } from "../skills/index.js";
 
 interface RelayClientConfig {
   agentId: string;
@@ -18,6 +19,8 @@ interface RelayClientConfig {
 export class RelayClient {
   private ws: WebSocket | null = null;
   private runner: CommandRunner;
+  private claudeCodeRunner: ClaudeCodeRunner;
+  private skillsLoader: SkillsLoader;
   private reconnectTimeout: NodeJS.Timeout | null = null;
   private heartbeatInterval: NodeJS.Timeout | null = null;
   private connected = false;
@@ -27,6 +30,8 @@ export class RelayClient {
 
   constructor(private config: RelayClientConfig) {
     this.runner = new CommandRunner(config.allowlist, config.workspaceRoot);
+    this.skillsLoader = new SkillsLoader(config.workspaceRoot);
+    this.claudeCodeRunner = new ClaudeCodeRunner(this.skillsLoader);
     this.maxReconnectAttempts = config.maxReconnectAttempts ?? 10;
     this.heartbeatMs = config.heartbeatInterval ?? 30000;
   }
@@ -35,7 +40,13 @@ export class RelayClient {
     return this.connected;
   }
 
-  connect(): void {
+  async connect(): Promise<void> {
+    // Scan skills on first connect
+    if (!this.connected) {
+      await this.skillsLoader.scanAll();
+      console.log(`[${this.getTimestamp()}] Loaded ${this.skillsLoader.size} skills`);
+    }
+
     console.log(`[${this.getTimestamp()}] Connecting to relay at ${this.config.relayUrl}...`);
 
     try {
