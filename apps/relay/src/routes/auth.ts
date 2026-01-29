@@ -50,11 +50,15 @@ export function authRoutes(app: FastifyInstance, authStore: AuthStore, configSto
       });
     }
 
+    // Get invite to check targetRole
+    const invite = authStore.getInvite(inviteCode);
+    const targetRole = invite?.targetRole || "user";
+
     // Use the invite
     authStore.useInvite(inviteCode);
 
-    // Create user
-    const user = authStore.createUser(nickname, "user", inviteCode);
+    // Create user with appropriate role
+    const user = authStore.createUser(nickname, targetRole, inviteCode);
 
     // Generate token
     const token = generateAuthToken(user.id, user.nickname, user.role);
@@ -150,15 +154,62 @@ export function authRoutes(app: FastifyInstance, authStore: AuthStore, configSto
 
     const { username, password } = parseResult.data;
 
-    const user = await authStore.validateMasterLogin(username, password);
-    if (!user) {
+    const result = await authStore.validateMasterLogin(username, password);
+    if (!result) {
       return reply.status(401).send({ error: "invalid_credentials" });
     }
+
+    const { user, mustChangePassword } = result;
 
     // Generate token
     const token = generateAuthToken(user.id, user.nickname, user.role);
 
     return {
+      token,
+      userId: user.id,
+      nickname: user.nickname,
+      role: user.role,
+      mustChangePassword,
+      currentUsername: username, // 비밀번호 변경 시 필요
+    };
+  });
+
+  // Master password change (required for default account)
+  app.post("/master/change-password", async (request, reply) => {
+    const { currentUsername, currentPassword, newUsername, newPassword, newNickname } = request.body as {
+      currentUsername: string;
+      currentPassword: string;
+      newUsername: string;
+      newPassword: string;
+      newNickname?: string;
+    };
+
+    if (!currentUsername || !currentPassword || !newUsername || !newPassword) {
+      return reply.status(400).send({ error: "missing_required_fields" });
+    }
+
+    if (newUsername.length < 4 || newPassword.length < 8) {
+      return reply.status(400).send({ error: "invalid_credentials_format" });
+    }
+
+    const result = await authStore.changeMasterPassword(
+      currentUsername,
+      currentPassword,
+      newUsername,
+      newPassword,
+      newNickname
+    );
+
+    if (!result.success) {
+      return reply.status(400).send({ error: result.error });
+    }
+
+    // Generate new token with updated info
+    const user = result.user!;
+    const token = generateAuthToken(user.id, user.nickname, user.role);
+
+    return {
+      success: true,
       token,
       userId: user.id,
       nickname: user.nickname,
@@ -169,6 +220,7 @@ export function authRoutes(app: FastifyInstance, authStore: AuthStore, configSto
   // Check if master exists (for UI to show login vs register vs waiting)
   app.get("/master/status", async (request) => {
     const hasMaster = authStore.hasMasterUser();
+    const isSetupComplete = authStore.isMasterSetupComplete();
 
     // Check if this is a localhost request
     const ip = request.ip;
@@ -180,6 +232,7 @@ export function authRoutes(app: FastifyInstance, authStore: AuthStore, configSto
 
     return {
       hasMaster,
+      isSetupComplete,
       canSetup: !hasMaster && isLocalhost,
       isLocalhost,
     };
@@ -200,10 +253,10 @@ export function authRoutes(app: FastifyInstance, authStore: AuthStore, configSto
         });
       }
 
-      const { expiresInDays, maxUses } = parseResult.data;
+      const { expiresInDays, maxUses, targetRole } = parseResult.data;
       const userId = request.userId!;
 
-      const invite = authStore.createInvite(userId, expiresInDays, maxUses);
+      const invite = authStore.createInvite(userId, expiresInDays, maxUses, targetRole || "user");
 
       // Generate URL (use environment variable for base URL in production)
       const baseUrl = process.env.WEB_BASE_URL || "http://localhost:5173";

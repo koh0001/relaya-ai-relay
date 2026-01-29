@@ -13,10 +13,10 @@
   z-index: 100;
 }
 
-/* Match app container widths for consistency */
+/* Match settings page container widths for consistency */
 @media (min-width: 768px) {
   .chat-input-container {
-    max-width: var(--container-sm);
+    max-width: var(--container-md);
     left: 50%;
     right: auto;
     transform: translateX(-50%);
@@ -25,7 +25,13 @@
 
 @media (min-width: 1024px) {
   .chat-input-container {
-    max-width: var(--container-md);
+    max-width: var(--container-lg);
+  }
+}
+
+@media (min-width: 1440px) {
+  .chat-input-container {
+    max-width: var(--container-xl);
   }
 }
 

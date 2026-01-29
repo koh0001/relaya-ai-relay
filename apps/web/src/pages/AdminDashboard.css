@@ -23,6 +23,11 @@
   --admin-warning: #ffc97a;
   --admin-error: #ff8a80;
 
+  /* Button colors - distinct from background */
+  --admin-btn-secondary: #3a3548;
+  --admin-btn-secondary-hover: #4a4558;
+  --admin-btn-secondary-border: rgba(255, 255, 255, 0.15);
+
   min-height: 100vh;
   background: var(--admin-bg);
   background-image:
@@ -79,18 +84,18 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  background: transparent;
-  border: 1px solid var(--admin-border);
+  background: var(--admin-btn-secondary);
+  border: 1px solid var(--admin-btn-secondary-border);
   border-radius: 10px;
-  color: var(--admin-text-secondary);
+  color: var(--admin-text-primary);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .dashboard-header .back-btn:hover {
-  background: var(--admin-surface);
+  background: var(--admin-btn-secondary-hover);
   border-color: var(--admin-accent);
-  color: var(--admin-text-primary);
+  color: var(--admin-accent);
 }
 
 .dashboard-header .back-btn svg {
@@ -383,8 +388,8 @@
 
 .action-btn {
   padding: 14px 22px;
-  background: var(--admin-surface-elevated);
-  border: 1px solid var(--admin-border);
+  background: var(--admin-btn-secondary);
+  border: 1px solid var(--admin-btn-secondary-border);
   border-radius: 12px;
   color: var(--admin-text-primary);
   font-size: 0.875rem;
@@ -487,10 +492,10 @@
 
 .user-role-btn {
   padding: 8px 14px;
-  background: transparent;
-  border: 1px solid var(--admin-border);
+  background: var(--admin-btn-secondary);
+  border: 1px solid var(--admin-btn-secondary-border);
   border-radius: 8px;
-  color: var(--admin-text-secondary);
+  color: var(--admin-text-primary);
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
@@ -547,8 +552,8 @@
 .form-row input {
   flex: 1;
   padding: 12px 16px;
-  background: var(--admin-surface-elevated);
-  border: 1px solid var(--admin-border);
+  background: var(--admin-bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
   color: var(--admin-text-primary);
   font-size: 0.9rem;
@@ -576,13 +581,14 @@
   margin-top: 10px;
   padding: 16px;
   background: linear-gradient(135deg, var(--admin-accent), #8866dd);
-  border: none;
+  border: 1px solid var(--admin-accent);
   border-radius: 12px;
   color: white;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.25s ease;
+  box-shadow: 0 2px 8px var(--admin-accent-glow);
 }
 
 .create-btn:hover:not(:disabled) {
@@ -651,13 +657,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 18px;
-  background: var(--admin-surface-elevated);
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
   transition: all 0.2s ease;
 }
 
 .invite-item:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--admin-surface-elevated);
+  border-color: var(--admin-accent);
 }
 
 .invite-info {
@@ -687,7 +695,6 @@
 .copy-btn,
 .deactivate-btn {
   padding: 8px 14px;
-  border: none;
   border-radius: 8px;
   font-size: 0.8rem;
   font-weight: 500;
@@ -696,20 +703,22 @@
 }
 
 .copy-btn {
-  background: var(--admin-accent-soft);
-  color: var(--admin-accent);
-  border: 1px solid rgba(157, 122, 255, 0.3);
+  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
+  color: white;
+  border: 1px solid var(--admin-accent);
+  box-shadow: 0 2px 6px var(--admin-accent-glow);
 }
 
 .copy-btn:hover {
-  background: var(--admin-accent);
-  color: white;
+  background: linear-gradient(135deg, #a88aff, #9977ee);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--admin-accent-glow);
 }
 
 .deactivate-btn {
-  background: transparent;
-  border: 1px solid var(--admin-border);
-  color: var(--admin-text-secondary);
+  background: rgba(255, 138, 128, 0.15);
+  border: 1px solid rgba(255, 138, 128, 0.4);
+  color: var(--admin-error);
 }
 
 .deactivate-btn:hover {

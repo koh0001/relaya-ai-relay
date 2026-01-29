@@ -135,6 +135,12 @@ export interface AgentInvite {
   usedBy?: string
 }
 
+export interface ServerSettings {
+  corsOrigins: string[]
+  webBaseUrl: string
+  allowedHosts: string[]
+}
+
 export const relayApi = {
   // Health check
   async health(): Promise<{ status: string; timestamp: string }> {
@@ -613,9 +619,9 @@ export const relayApi = {
   },
 
   // Master authentication
-  async getMasterStatus(): Promise<{ hasMaster: boolean; canSetup: boolean; isLocalhost: boolean }> {
+  async getMasterStatus(): Promise<{ hasMaster: boolean; isSetupComplete: boolean; canSetup: boolean; isLocalhost: boolean }> {
     const res = await fetch(`${API_BASE}/master/status`)
-    if (!res.ok) return { hasMaster: false, canSetup: false, isLocalhost: false }
+    if (!res.ok) return { hasMaster: false, isSetupComplete: false, canSetup: false, isLocalhost: false }
     return res.json()
   },
 
@@ -632,7 +638,7 @@ export const relayApi = {
     return res.json()
   },
 
-  async loginMaster(username: string, password: string): Promise<JoinResponse> {
+  async loginMaster(username: string, password: string): Promise<JoinResponse & { mustChangePassword?: boolean; currentUsername?: string }> {
     const res = await fetch(`${API_BASE}/master/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -641,6 +647,25 @@ export const relayApi = {
     if (!res.ok) {
       const error = await res.json()
       throw new Error(error.error || 'Failed to login')
+    }
+    return res.json()
+  },
+
+  async changeMasterPassword(
+    currentUsername: string,
+    currentPassword: string,
+    newUsername: string,
+    newPassword: string,
+    newNickname?: string
+  ): Promise<JoinResponse> {
+    const res = await fetch(`${API_BASE}/master/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentUsername, currentPassword, newUsername, newPassword, newNickname }),
+    })
+    if (!res.ok) {
+      const error = await res.json()
+      throw new Error(error.error || 'Failed to change password')
     }
     return res.json()
   },
@@ -885,6 +910,109 @@ export const relayApi = {
       headers: { 'Authorization': `Bearer ${token}` },
     })
     if (!res.ok) throw new Error('Failed to delete invite')
+    return res.json()
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // Server settings (public)
+  // ─────────────────────────────────────────────────────────────
+
+  async getWebBaseUrl(): Promise<{ webBaseUrl: string }> {
+    const res = await fetch(`${API_BASE}/server/web-base-url`)
+    if (!res.ok) throw new Error('Failed to get web base URL')
+    return res.json()
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // Master-only: Server settings management
+  // ─────────────────────────────────────────────────────────────
+
+  async getServerSettings(token: string): Promise<{
+    settings: ServerSettings
+    envOverrides: { corsOrigins: boolean; webBaseUrl: boolean }
+    message?: string
+  }> {
+    const res = await fetch(`${API_BASE}/server/settings`, {
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to get server settings')
+    return res.json()
+  },
+
+  async updateServerSettings(token: string, settings: Partial<ServerSettings>): Promise<{
+    settings: ServerSettings
+    envOverrides: { corsOrigins: boolean; webBaseUrl: boolean }
+    message?: string
+  }> {
+    const res = await fetch(`${API_BASE}/server/settings`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(settings),
+    })
+    if (!res.ok) throw new Error('Failed to update server settings')
+    return res.json()
+  },
+
+  async addCorsOrigin(token: string, origin: string): Promise<{ settings: ServerSettings }> {
+    const res = await fetch(`${API_BASE}/server/settings/cors`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ value: origin }),
+    })
+    if (!res.ok) throw new Error('Failed to add CORS origin')
+    return res.json()
+  },
+
+  async removeCorsOrigin(token: string, origin: string): Promise<{ settings: ServerSettings }> {
+    const res = await fetch(`${API_BASE}/server/settings/cors/${encodeURIComponent(origin)}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to remove CORS origin')
+    return res.json()
+  },
+
+  async addAllowedHost(token: string, host: string): Promise<{ settings: ServerSettings }> {
+    const res = await fetch(`${API_BASE}/server/settings/hosts`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ value: host }),
+    })
+    if (!res.ok) throw new Error('Failed to add allowed host')
+    return res.json()
+  },
+
+  async removeAllowedHost(token: string, host: string): Promise<{ settings: ServerSettings }> {
+    const res = await fetch(`${API_BASE}/server/settings/hosts/${encodeURIComponent(host)}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Failed to remove allowed host')
+    return res.json()
+  },
+
+  async updateWebBaseUrl(token: string, webBaseUrl: string): Promise<{
+    settings: ServerSettings
+    message?: string
+  }> {
+    const res = await fetch(`${API_BASE}/server/settings/webBaseUrl`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ webBaseUrl }),
+    })
+    if (!res.ok) throw new Error('Failed to update web base URL')
     return res.json()
   },
 }

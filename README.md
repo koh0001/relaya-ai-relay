@@ -22,9 +22,10 @@ A secure job relay with a LAN agent for remote dev tasks.
 
 **Relaya** is a remote dev execution system:
 
-- **Web UI** - Kawaii chat interface for sending commands
+- **Web UI** - Kawaii chat interface for sending commands with dark/light theme support
 - **Relay** - Server that authenticates, queues jobs, streams logs (Fastify + WebSocket)
 - **Agent** - Worker that executes safely in a sandbox with allowlisted commands
+- **Admin Dashboard** - Professional control center for managing teams, projects, and agents
 
 ```
 ┌─────────────┐     HTTP/WS      ┌─────────────┐      WS       ┌─────────────┐
@@ -33,24 +34,57 @@ A secure job relay with a LAN agent for remote dev tasks.
 └─────────────┘    logs/status   └─────────────┘   job/result  └─────────────┘
 ```
 
+## Features
+
+### Authentication & Security
+- **Master Account System** - Secure admin authentication with forced password change on first login
+- **Default Credentials** - Initial master account (`master` / `relaya123`) requires password change
+- **Internal Network Protection** - External access blocked until master setup is complete
+- **Invite System** - Create user or admin invite links with expiration dates
+- **JWT-based Auth** - Secure token-based authentication for all roles
+
+### User Interface
+- **Responsive Layout** - Dynamic container widths using CSS `clamp()` for all screen sizes
+- **Dark/Light Theme** - System preference detection with manual toggle
+- **Kawaii Chat Design** - Soft pastel theme with playful animations
+- **Admin Dashboard** - Professional dark theme with depth and hierarchy
+
+### Team & Project Management
+- **Multi-team Support** - Create and manage multiple teams
+- **Project Assignment** - Assign projects to teams with permission controls
+- **Agent Management** - Monitor agent status, assign to teams, ping/kick functionality
+
 ## Quick Start
 
+### 1. Install Dependencies
 ```bash
-# Install dependencies
 pnpm install
-
-# Build all packages
-pnpm build
-
-# Run integration test setup
-pwsh scripts/test-integration.ps1  # Windows
-./scripts/test-integration.sh      # Unix
-
-# Start services (in separate terminals)
-cd apps/relay && pnpm dev   # Terminal 1: Relay server
-cd apps/agent && pnpm dev   # Terminal 2: Agent
-cd apps/web && pnpm dev     # Terminal 3: Web UI
 ```
+
+### 2. Build All Packages
+```bash
+pnpm build
+```
+
+### 3. Start Services
+
+```bash
+# Terminal 1: Relay server
+pnpm --filter relay dev
+
+# Terminal 2: Agent (optional)
+pnpm --filter agent dev
+
+# Terminal 3: Web UI
+pnpm --filter web dev
+```
+
+### 4. Initial Setup
+
+1. Open http://localhost:5173
+2. Login with default credentials: `master` / `relaya123`
+3. You will be prompted to change your password (required)
+4. After password change, you'll have full access to the system
 
 ## Project Structure
 
@@ -58,8 +92,20 @@ cd apps/web && pnpm dev     # Terminal 3: Web UI
 relaya-ai-relay/
 ├── apps/
 │   ├── relay/        # Fastify server + WebSocket gateway
+│   │   ├── src/
+│   │   │   ├── routes/       # API endpoints
+│   │   │   ├── store/        # Data persistence
+│   │   │   ├── middleware/   # Auth & security
+│   │   │   └── ws/           # WebSocket handlers
+│   │   └── data/             # Runtime data (gitignored)
 │   ├── agent/        # Sandbox executor with allowlist
-│   └── web/          # React 18 chat UI (Kawaii theme)
+│   └── web/          # React 18 chat UI
+│       └── src/
+│           ├── components/   # UI components
+│           ├── context/      # React contexts (Theme, Bot, Toast)
+│           ├── hooks/        # Custom hooks
+│           ├── pages/        # Page components
+│           └── styles/       # Global CSS
 ├── packages/
 │   └── shared/       # Zod schemas & TypeScript types
 └── scripts/          # Integration test scripts
@@ -76,14 +122,75 @@ relaya-ai-relay/
 | **Web UI** | React 18 + Vite 5 |
 | **Validation** | Zod |
 | **Testing** | Vitest |
+| **Styling** | CSS with design tokens |
 
-## Documentation
+## Configuration
 
-- [Architecture](docs/i18n/ARCHITECTURE.en.md)
-- [Runbook](docs/i18n/RUNBOOK.en.md)
-- [Extensibility](docs/i18n/EXTENSIBILITY.en.md)
-- [Security](docs/i18n/SECURITY.en.md)
-- [Contributing](docs/i18n/CONTRIBUTING.en.md)
+### Environment Variables
+
+Create `.env` file in `apps/relay/`:
+
+```env
+PORT=3000
+HOST=0.0.0.0
+DATA_DIR=./data
+AGENT_TOKEN=your-agent-token
+CORS_ORIGINS=http://localhost:5173
+ADMIN_API_KEY=your-admin-key
+WEB_BASE_URL=http://localhost:5173
+```
+
+### Theming
+
+The app supports light and dark themes:
+
+- **System Default**: Follows OS preference
+- **Manual Toggle**: Available in settings page
+- **Persistent**: Theme preference saved to localStorage
+
+CSS variables are defined in `apps/web/src/styles/global.css`:
+
+```css
+:root {
+  /* Light theme variables */
+}
+
+[data-theme="dark"] {
+  /* Dark theme variables */
+}
+```
+
+## API Endpoints
+
+### Public Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/health` | Health check |
+| GET | `/master/status` | Check master setup status |
+| POST | `/master/login` | Master login |
+| POST | `/master/register` | Register master (localhost only) |
+| POST | `/master/change-password` | Change master password |
+| GET | `/invites/:code` | Validate invite code |
+| POST | `/auth/join` | Join with invite code |
+
+### Protected Endpoints (Require Auth)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/agents` | List online agents |
+| GET | `/user/agents` | Get user's team agents |
+| POST | `/jobs` | Create a new job |
+| GET | `/jobs` | List all jobs |
+| GET | `/jobs/:id` | Get job status |
+| GET | `/teams` | List user's teams |
+| POST | `/admin/invites` | Create invite link |
+
+### WebSocket Endpoints
+
+| Endpoint | Description |
+|----------|-------------|
+| `/ws/agent` | Agent connection |
 
 ## Development
 
@@ -96,19 +203,25 @@ pnpm dev
 
 # Build for production
 pnpm build
+
+# Lint check
+pnpm lint
 ```
 
-## API Endpoints
+## Documentation
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Health check |
-| GET | `/agents` | List online agents |
-| GET | `/agents/:id` | Get agent info |
-| POST | `/jobs` | Create a new job |
-| GET | `/jobs` | List all jobs |
-| GET | `/jobs/:id` | Get job status |
-| WS | `/ws/agent` | Agent WebSocket connection |
+- [Architecture](docs/i18n/ARCHITECTURE.en.md)
+- [Runbook](docs/i18n/RUNBOOK.en.md)
+- [Extensibility](docs/i18n/EXTENSIBILITY.en.md)
+- [Security](docs/i18n/SECURITY.en.md)
+- [Contributing](docs/i18n/CONTRIBUTING.en.md)
+
+## Security Notes
+
+- Default master password must be changed on first login
+- External access is blocked until master setup is complete (internal network/VPN only)
+- Sensitive files are gitignored: `.env`, `data/`, `agent.config.json`
+- Agent commands are allowlisted to prevent arbitrary execution
 
 ## License
 

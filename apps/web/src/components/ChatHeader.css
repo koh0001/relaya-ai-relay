@@ -101,3 +101,37 @@
 .header-settings-btn:active {
   transform: scale(0.95);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mobile Responsive
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+  .chat-header {
+    padding: var(--space-sm) var(--space-md);
+    padding-top: calc(var(--space-sm) + env(safe-area-inset-top));
+  }
+
+  .header-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .header-name {
+    font-size: 0.95rem;
+  }
+
+  .header-status {
+    font-size: 0.7rem;
+  }
+
+  .header-settings-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+}

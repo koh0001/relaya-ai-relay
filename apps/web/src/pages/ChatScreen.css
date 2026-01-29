@@ -11,6 +11,29 @@
   overflow: hidden;
 }
 
+/* Tablet and up: centered layout matching settings */
+@media (min-width: 768px) {
+  .chat-screen {
+    max-width: var(--container-md);
+    margin: 0 auto;
+    box-shadow: var(--shadow-lifted);
+  }
+}
+
+/* Large desktop: slightly wider */
+@media (min-width: 1024px) {
+  .chat-screen {
+    max-width: var(--container-lg);
+  }
+}
+
+/* Extra large desktop */
+@media (min-width: 1440px) {
+  .chat-screen {
+    max-width: var(--container-xl);
+  }
+}
+
 /* Messages Area */
 .chat-messages {
   flex: 1;

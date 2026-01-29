@@ -190,6 +190,40 @@
   margin-bottom: var(--space-sm);
 }
 
+/* Change password notice */
+.change-password-notice {
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 152, 0, 0.1));
+  border: 1px solid rgba(255, 152, 0, 0.3);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  text-align: center;
+}
+
+.change-password-notice p {
+  margin: var(--space-xs) 0;
+  color: var(--text-dark);
+  font-size: 0.9rem;
+}
+
+.change-password-notice p:first-child {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e65100;
+}
+
+.change-password-notice strong {
+  color: var(--error);
+}
+
+.login-btn.change-btn {
+  background: linear-gradient(135deg, #ff9800, #f57c00);
+}
+
+.login-btn.change-btn:hover:not(:disabled) {
+  box-shadow: 0 4px 20px rgba(255, 152, 0, 0.4);
+}
+
 /* Responsive adjustments */
 @media (max-width: 480px) {
   .master-login {
