@@ -4,6 +4,16 @@ import { relayApi } from '../api'
 import { useAuth } from '../hooks/useAuth'
 import './JoinPage.css'
 
+interface ErrorDetails {
+  message: string
+  code?: string
+  apiUrl: string
+  currentUrl: string
+  timestamp: string
+  userAgent: string
+  inviteCode: string
+}
+
 export function JoinPage() {
   const { code } = useParams<{ code: string }>()
   const navigate = useNavigate()
@@ -14,7 +24,9 @@ export function JoinPage() {
   const [isValid, setIsValid] = useState(false)
   const [expiresAt, setExpiresAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [errorDetails, setErrorDetails] = useState<ErrorDetails | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -23,11 +35,45 @@ export function JoinPage() {
     }
   }, [isAuthenticated, navigate])
 
+  const createErrorDetails = (message: string, errorCode?: string): ErrorDetails => ({
+    message,
+    code: errorCode,
+    apiUrl: import.meta.env.VITE_RELAY_URL || 'http://localhost:3000',
+    currentUrl: window.location.href,
+    timestamp: new Date().toISOString(),
+    userAgent: navigator.userAgent,
+    inviteCode: code || 'N/A',
+  })
+
+  const copyErrorLog = async () => {
+    if (!errorDetails) return
+    const logText = `Relaya 초대 링크 오류 로그
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+오류 메시지: ${errorDetails.message}
+오류 코드: ${errorDetails.code || 'N/A'}
+API 서버 URL: ${errorDetails.apiUrl}
+현재 페이지 URL: ${errorDetails.currentUrl}
+초대 코드: ${errorDetails.inviteCode}
+발생 시간: ${errorDetails.timestamp}
+브라우저: ${errorDetails.userAgent}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+
+    try {
+      await navigator.clipboard.writeText(logText)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (err) {
+      console.error('Failed to copy:', err)
+    }
+  }
+
   // Validate invite code
   useEffect(() => {
     if (!code) {
       setIsValidating(false)
-      setError('초대 코드가 없습니다')
+      const errMsg = '초대 코드가 없습니다'
+      setError(errMsg)
+      setErrorDetails(createErrorDetails(errMsg, 'NO_CODE'))
       return
     }
 
@@ -38,17 +84,25 @@ export function JoinPage() {
         setExpiresAt(result.expiresAt ?? null)
         if (!result.valid) {
           // Handle specific error types
+          let errMsg: string
           if (result.error === 'network_error' || result.error === 'connection_error') {
-            setError('서버에 연결할 수 없습니다. 네트워크 연결을 확인해주세요.')
+            errMsg = '서버에 연결할 수 없습니다. 네트워크 연결을 확인해주세요.'
           } else if (result.error === 'setup_required') {
-            setError('서버 설정이 완료되지 않았습니다. 관리자에게 문의해주세요.')
+            errMsg = '서버 설정이 완료되지 않았습니다. 관리자에게 문의해주세요.'
           } else {
-            setError('유효하지 않거나 만료된 초대 링크입니다')
+            errMsg = '유효하지 않거나 만료된 초대 링크입니다'
           }
+          setError(errMsg)
+          setErrorDetails(createErrorDetails(errMsg, result.error))
         }
       } catch (err) {
         console.error('Invite validation error:', err)
-        setError('초대 링크를 확인하는 중 오류가 발생했습니다. 네트워크 연결을 확인해주세요.')
+        const errMsg = '초대 링크를 확인하는 중 오류가 발생했습니다. 네트워크 연결을 확인해주세요.'
+        setError(errMsg)
+        setErrorDetails(createErrorDetails(
+          errMsg,
+          err instanceof Error ? err.message : 'UNKNOWN_ERROR'
+        ))
       } finally {
         setIsValidating(false)
       }
@@ -92,6 +146,37 @@ export function JoinPage() {
           <h1>초대 링크 오류</h1>
           <p className="error-message">{error}</p>
           <p className="hint">관리자에게 새로운 초대 링크를 요청해주세요.</p>
+
+          {errorDetails && (
+            <div className="error-details">
+              <div className="error-details-header">
+                <span className="error-details-title">오류 상세 정보</span>
+                <button
+                  type="button"
+                  className="copy-error-btn"
+                  onClick={copyErrorLog}
+                >
+                  {copied ? '✓ 복사됨' : '📋 오류 로그 복사'}
+                </button>
+              </div>
+              <div className="error-details-content">
+                <div className="error-detail-row">
+                  <span className="error-detail-label">API 서버:</span>
+                  <span className="error-detail-value">{errorDetails.apiUrl}</span>
+                </div>
+                <div className="error-detail-row">
+                  <span className="error-detail-label">오류 코드:</span>
+                  <span className="error-detail-value">{errorDetails.code || 'N/A'}</span>
+                </div>
+                <div className="error-detail-row">
+                  <span className="error-detail-label">발생 시간:</span>
+                  <span className="error-detail-value">
+                    {new Date(errorDetails.timestamp).toLocaleString('ko-KR')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     )
