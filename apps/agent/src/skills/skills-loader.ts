@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as os from 'node:os'
 import matter from 'gray-matter'
+import chokidar, { type FSWatcher } from 'chokidar'
 import type {
   LoadedSkill,
   SkillSource,
@@ -34,6 +35,8 @@ export class SkillsLoader {
   private skills: Map<string, LoadedSkill> = new Map()
   private config: SkillsConfig
   private workspaceRoot: string
+  private watcher: FSWatcher | null = null
+  private onChangeCallbacks: Array<(skill: LoadedSkill) => void> = []
 
   constructor(workspaceRoot: string, config: Partial<SkillsConfig> = {}) {
     this.workspaceRoot = workspaceRoot
@@ -208,5 +211,86 @@ export class SkillsLoader {
       .filter(word => word.length >= 2)
       .filter(word => !STOP_WORDS.has(word))
       .slice(0, 20)  // 최대 20개 키워드
+  }
+
+  /**
+   * 파일 감시 시작 (이벤트 기반 + debounce)
+   */
+  startWatching(): void {
+    if (!this.config.watchEnabled || this.watcher) return
+
+    const watchPaths = this.collectSources()
+      .map(s => path.join(s.path, '*.md'))
+      .filter(p => fs.existsSync(path.dirname(p)))
+
+    if (watchPaths.length === 0) {
+      console.log('[SkillsLoader] No skill directories to watch')
+      return
+    }
+
+    this.watcher = chokidar.watch(watchPaths, {
+      persistent: true,
+      ignoreInitial: true,
+      awaitWriteFinish: {
+        stabilityThreshold: 1000,
+        pollInterval: 100,
+      },
+    })
+
+    this.watcher
+      .on('add', (filePath) => this.handleFileChange(filePath, 'add'))
+      .on('change', (filePath) => this.handleFileChange(filePath, 'change'))
+      .on('unlink', (filePath) => this.handleFileRemove(filePath))
+
+    console.log(`[SkillsLoader] Watching ${watchPaths.length} skill directories`)
+  }
+
+  /**
+   * 파일 변경 처리
+   */
+  private async handleFileChange(filePath: string, event: 'add' | 'change'): Promise<void> {
+    const source = this.findSourceForPath(filePath)
+    if (!source) return
+
+    await this.loadSkillFile(filePath, source)
+    const skill = this.skills.get(path.basename(filePath, '.md'))
+
+    if (skill) {
+      console.log(`[SkillsLoader] Skill ${event}: ${skill.name}`)
+      this.onChangeCallbacks.forEach(cb => cb(skill))
+    }
+  }
+
+  /**
+   * 파일 삭제 처리
+   */
+  private handleFileRemove(filePath: string): void {
+    const name = path.basename(filePath, '.md')
+    if (this.skills.has(name)) {
+      this.skills.delete(name)
+      console.log(`[SkillsLoader] Skill removed: ${name}`)
+    }
+  }
+
+  /**
+   * 파일 경로에 해당하는 소스 찾기
+   */
+  private findSourceForPath(filePath: string): SkillSource | undefined {
+    return this.collectSources().find(s => filePath.startsWith(s.path))
+  }
+
+  /**
+   * 파일 감시 중지
+   */
+  stopWatching(): void {
+    this.watcher?.close()
+    this.watcher = null
+  }
+
+  /**
+   * 스킬 변경 이벤트 구독
+   */
+  onSkillChanged(callback: (skill: LoadedSkill) => void): void {
+    this.onChangeCallbacks.push(callback)
   }
 }

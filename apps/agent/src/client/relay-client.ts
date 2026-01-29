@@ -44,6 +44,7 @@ export class RelayClient {
     // Scan skills on first connect
     if (!this.connected) {
       await this.skillsLoader.scanAll();
+      this.skillsLoader.startWatching();
       console.log(`[${this.getTimestamp()}] Loaded ${this.skillsLoader.size} skills`);
     }
 
@@ -208,6 +209,7 @@ export class RelayClient {
 
   disconnect(): void {
     this.stopHeartbeat();
+    this.skillsLoader.stopWatching();
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout);
       this.reconnectTimeout = null;
