@@ -80,7 +80,31 @@ export class SkillsLoader {
       })
     }
 
-    // 플러그인 skills는 Task 9에서 구현
+    // 플러그인 skills
+    if (this.config.sources.plugins) {
+      const pluginsDir = path.join(this.workspaceRoot, '.claude', 'plugins')
+
+      if (fs.existsSync(pluginsDir)) {
+        try {
+          const plugins = fs.readdirSync(pluginsDir, { withFileTypes: true })
+
+          for (const plugin of plugins) {
+            if (plugin.isDirectory()) {
+              const skillsPath = path.join(pluginsDir, plugin.name, 'skills')
+              if (fs.existsSync(skillsPath)) {
+                sources.push({
+                  type: 'plugin',
+                  path: skillsPath,
+                  pluginName: plugin.name,
+                })
+              }
+            }
+          }
+        } catch (error) {
+          console.warn('[SkillsLoader] Failed to scan plugins directory:', error)
+        }
+      }
+    }
 
     return sources
   }
