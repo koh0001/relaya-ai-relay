@@ -74,6 +74,42 @@ export const FileReadRequestMessageSchema = z.object({
 
 export type FileReadRequestMessage = z.infer<typeof FileReadRequestMessageSchema>;
 
+// Relay -> Agent: Dev job request (Claude Code execution)
+export const DevJobRequestMessageSchema = z.object({
+  type: z.literal("dev_job_request"),
+  jobId: z.string().min(1),
+  prompt: z.string().min(1),
+  workspaceRoot: z.string().min(1),
+  permissions: PermissionConfigSchema.optional(),
+  skillName: z.string().optional(), // 명시적으로 지정된 스킬
+});
+
+export type DevJobRequestMessage = z.infer<typeof DevJobRequestMessageSchema>;
+
+// Agent -> Relay: Dev job progress
+export const DevJobProgressMessageSchema = z.object({
+  type: z.literal("dev_job_progress"),
+  jobId: z.string().min(1),
+  progressType: z.enum(["status", "text", "file_changed"]),
+  message: z.string().optional(),
+  content: z.string().optional(),
+  filePath: z.string().optional(),
+});
+
+export type DevJobProgressMessage = z.infer<typeof DevJobProgressMessageSchema>;
+
+// Agent -> Relay: Dev job result
+export const DevJobResultMessageSchema = z.object({
+  type: z.literal("dev_job_result"),
+  jobId: z.string().min(1),
+  success: z.boolean(),
+  filesChanged: z.array(z.string()).default([]),
+  summary: z.string(),
+  error: z.string().optional(),
+});
+
+export type DevJobResultMessage = z.infer<typeof DevJobResultMessageSchema>;
+
 // Agent -> Relay: File read response
 export const FileReadResponseMessageSchema = z.object({
   type: z.literal("file_read_response"),
@@ -97,6 +133,9 @@ export const WsMessageSchema = z.discriminatedUnion("type", [
   ErrorMessageSchema,
   FileReadRequestMessageSchema,
   FileReadResponseMessageSchema,
+  DevJobRequestMessageSchema,
+  DevJobProgressMessageSchema,
+  DevJobResultMessageSchema,
 ]);
 
 export type WsMessage = z.infer<typeof WsMessageSchema>;

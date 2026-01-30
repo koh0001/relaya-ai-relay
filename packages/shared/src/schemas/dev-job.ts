@@ -146,6 +146,7 @@ export const ClassifiedMessageSchema = z.object({
   type: MessageTypeEnum,
   commandId: z.string().optional(), // For simple_command
   prompt: z.string().optional(), // For dev_request
+  skillName: z.string().optional(), // For dev_request with explicit skill
   originalMessage: z.string(),
 });
 

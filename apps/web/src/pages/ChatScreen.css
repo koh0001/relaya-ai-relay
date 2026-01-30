@@ -1,36 +1,38 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Chat Screen
+   Chat Screen - Full width responsive layout
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .chat-screen {
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  width: 100%;
   background: var(--bg-cream);
   position: relative;
   overflow: hidden;
 }
 
-/* Tablet and up: centered layout matching settings */
+/* Tablet and up: centered layout */
 @media (min-width: 768px) {
   .chat-screen {
-    max-width: var(--container-md);
+    width: var(--container-md);
+    max-width: 100%;
     margin: 0 auto;
     box-shadow: var(--shadow-lifted);
   }
 }
 
-/* Large desktop: slightly wider */
+/* Large desktop: wider */
 @media (min-width: 1024px) {
   .chat-screen {
-    max-width: var(--container-lg);
+    width: var(--container-lg);
   }
 }
 
 /* Extra large desktop */
 @media (min-width: 1440px) {
   .chat-screen {
-    max-width: var(--container-xl);
+    width: var(--container-xl);
   }
 }
 
@@ -40,14 +42,14 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: var(--space-md);
-  padding-bottom: calc(80px + var(--space-md));
+  padding-bottom: calc(100px + var(--space-md));
 }
 
 .messages-container {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  max-width: 100%;
+  width: 100%;
 }
 
 /* Welcome Card - shows when no messages */
@@ -118,7 +120,7 @@
 @media (max-width: 480px) {
   .chat-messages {
     padding: var(--space-sm);
-    padding-bottom: calc(70px + var(--space-sm));
+    padding-bottom: calc(90px + var(--space-sm));
   }
 
   .messages-container {

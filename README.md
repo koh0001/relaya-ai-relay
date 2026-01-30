@@ -12,7 +12,7 @@ A secure job relay with a LAN agent for remote dev tasks.
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3+-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](LICENSE)
 
 </div>
 
@@ -225,7 +225,13 @@ pnpm lint
 
 ## License
 
-MIT
+**CC BY-NC 4.0** (Creative Commons Attribution-NonCommercial 4.0)
+
+- Free for personal and non-commercial use
+- Commercial use requires separate license
+- Contact: [GitHub Issues](https://github.com/koh001/relaya-ai-relay/issues)
+
+© 2024-2026 Kim Ock Hyun (koh001)
 
 ---
 

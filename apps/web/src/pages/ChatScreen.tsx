@@ -50,6 +50,15 @@ function parseCommand(input: string): { commandId: string; args: string[] } | nu
 export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
   const { bot } = useBot()
   const { token } = useAuth()
+
+  // Agent selection state (must be before useMessageSync)
+  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(SELECTED_AGENT_KEY)
+    }
+    return null
+  })
+
   const {
     messages: syncedMessages,
     addMessage: addSyncedMessage,
@@ -61,7 +70,8 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
   } = useMessageSync({
     botId: bot.id,
     style: bot.style,
-    customName: bot.id === 'custom' ? bot.name : undefined
+    customName: bot.id === 'custom' ? bot.name : undefined,
+    selectedAgentId
   })
 
   // Convert ChatMessage (timestamp as string) to local Message (timestamp as Date) for display
@@ -77,12 +87,6 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
   const [isTyping, setIsTyping] = useState(false)
   const [agents, setAgents] = useState<Agent[]>([])
   const [userAgents, setUserAgents] = useState<UserAgent[]>([])
-  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem(SELECTED_AGENT_KEY)
-    }
-    return null
-  })
   const [isConnected, setIsConnected] = useState(false)
   const [aiEnabled, setAiEnabled] = useState(false)
   const [greetingSent, setGreetingSent] = useState(false)

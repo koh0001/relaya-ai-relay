@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Chat Input
+   Chat Input - Responsive layout with slash command autocomplete
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .chat-input-container {
@@ -7,33 +7,124 @@
   bottom: 0;
   left: 0;
   right: 0;
+  width: 100%;
   padding: var(--space-sm) var(--space-md);
   padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, transparent 0%, var(--bg-cream) 20%);
   z-index: 100;
 }
 
-/* Match settings page container widths for consistency */
+/* Tablet: wider layout */
 @media (min-width: 768px) {
   .chat-input-container {
-    max-width: var(--container-md);
+    width: var(--container-md);
+    max-width: 100%;
     left: 50%;
     right: auto;
     transform: translateX(-50%);
+    padding: var(--space-sm) var(--space-lg);
   }
 }
 
+/* Desktop: match chat screen width */
 @media (min-width: 1024px) {
   .chat-input-container {
-    max-width: var(--container-lg);
+    width: var(--container-lg);
   }
 }
 
+/* Large desktop */
 @media (min-width: 1440px) {
   .chat-input-container {
-    max-width: var(--container-xl);
+    width: var(--container-xl);
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Autocomplete Dropdown
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.autocomplete-dropdown {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: var(--space-md);
+  right: var(--space-md);
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lifted);
+  z-index: 110;
+  animation: autocomplete-slide-up 0.15s ease-out;
+}
+
+@keyframes autocomplete-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 768px) {
+  .autocomplete-dropdown {
+    left: var(--space-lg);
+    right: var(--space-lg);
+  }
+}
+
+.autocomplete-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  transition: background var(--duration-fast) ease;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.autocomplete-item:last-child {
+  border-bottom: none;
+}
+
+.autocomplete-item:hover,
+.autocomplete-item.selected {
+  background: var(--primary-pale);
+}
+
+.autocomplete-command {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary);
+  min-width: 90px;
+}
+
+.autocomplete-desc {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--text-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.autocomplete-category {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  background: var(--bg-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Input Wrapper
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 .chat-input-wrapper {
   display: flex;
@@ -45,6 +136,7 @@
   box-shadow: var(--shadow-medium);
   border: 1px solid var(--border-soft);
   transition: all var(--duration-fast) ease;
+  width: 100%;
 }
 
 .chat-input-wrapper:focus-within {
@@ -52,8 +144,13 @@
   box-shadow: var(--shadow-medium), 0 0 0 3px var(--primary-pale);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   Textarea
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .chat-input {
   flex: 1;
+  min-width: 0; /* Allow shrinking */
   border: none;
   background: transparent;
   font-family: var(--font-body);
@@ -74,11 +171,15 @@
   opacity: 0.6;
 }
 
-/* Send Button */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Send Button
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .send-btn {
   width: 44px;
   height: 44px;
   min-width: 44px;
+  flex-shrink: 0;
   border-radius: var(--radius-lg);
   border: none;
   background: var(--bg-soft);
@@ -108,7 +209,10 @@
   cursor: not-allowed;
 }
 
-/* Input hint */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Input hint
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 .input-hint {
   text-align: center;
   padding-top: var(--space-xs);
@@ -117,4 +221,58 @@
 .input-hint span {
   font-size: 0.7rem;
   color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mobile Responsive
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+  .chat-input-container {
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .autocomplete-dropdown {
+    left: var(--space-sm);
+    right: var(--space-sm);
+    max-height: 200px;
+  }
+
+  .autocomplete-item {
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .autocomplete-command {
+    font-size: 0.85rem;
+    min-width: 80px;
+  }
+
+  .autocomplete-desc {
+    font-size: 0.8rem;
+  }
+
+  .autocomplete-category {
+    display: none; /* Hide on mobile to save space */
+  }
+
+  .chat-input-wrapper {
+    padding: var(--space-xs);
+    padding-left: var(--space-sm);
+    border-radius: var(--radius-lg);
+  }
+
+  .chat-input {
+    font-size: 0.95rem;
+    padding: var(--space-xs) 0;
+  }
+
+  .send-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .input-hint span {
+    font-size: 0.65rem;
+  }
 }

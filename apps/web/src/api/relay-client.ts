@@ -438,7 +438,8 @@ export const relayApi = {
     message: string,
     botId?: string,
     style?: string,
-    customName?: string
+    customName?: string,
+    agentId?: string | null
   ): Promise<ChatResponse> {
     const res = await fetch(`${API_BASE}/chat`, {
       method: 'POST',
@@ -446,7 +447,7 @@ export const relayApi = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({ sessionId, message, botId, style, customName }),
+      body: JSON.stringify({ sessionId, message, botId, style, customName, agentId }),
     })
     if (!res.ok) {
       const error = await res.json()

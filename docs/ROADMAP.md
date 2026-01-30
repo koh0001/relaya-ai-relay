@@ -1,30 +1,68 @@
-# Roadmap (phased)
+# Relaya Roadmap
 
-## Phase 0: Pipeline ✅
-- Relay <-> Agent connectivity (WS)
-- Job lifecycle + log streaming
-- Allowlist commands, workspace sandbox
-- **[NEW]** Dynamic token registration
-- **[NEW]** Agent i18n support (en, ko, ja)
+## v1.0 (Current Release) ✅
 
-## Phase 0.5: Admin Dashboard ✅
-- **[NEW]** Role-based access (master/admin/member)
-- **[NEW]** Project management (CRUD, Git repos)
-- **[NEW]** Team-project-agent linking
-- **[NEW]** Permission configuration
-- **[NEW]** Agent monitoring & remote control (ping/kick)
+### Core Features
+- ✅ Web chat interface (React 18)
+- ✅ Relay server (Fastify + WebSocket)
+- ✅ Agent sandbox execution
+- ✅ Real-time log streaming
 
-## Phase 1: Claude plan + summary
-- plan(JSON) with strict schema + validation
-- summary(JSON) from logs + exit code
+### Security & Auth
+- ✅ Master account system
+- ✅ JWT authentication
+- ✅ Role-based access (master/admin/member)
+- ✅ Invite code system
 
-## Phase 2: Patch automation (limited)
-- patch(unified diff) generation
-- strict path/size validation
-- mandatory tests after patch
+### Admin Dashboard
+- ✅ Project management (CRUD)
+- ✅ Team management & permissions
+- ✅ Agent monitoring (ping/kick)
+- ✅ API key configuration
 
-## Phase 3: Ecosystem
-- Webhooks/events
-- Multi-agent routing
-- Bot integrations (e.g., Moltbot) via Relay API
-- Optional PR workflow
+### UI/UX
+- ✅ Dark/Light theme support
+- ✅ Responsive design (mobile-friendly)
+- ✅ i18n support (EN, KO, JA, ZH)
+
+---
+
+## v1.1 (Next)
+
+### Claude Code Integration
+- [ ] Slash command expansion (`/format`, `/typecheck`, `/status`)
+- [ ] Message classification (command vs AI task)
+- [ ] Claude Code SDK integration
+
+### Quality
+- [ ] E2E tests (Playwright)
+- [ ] Web app unit tests
+- [ ] OpenAPI documentation
+
+---
+
+## v1.2 (Future)
+
+### AI Features
+- [ ] Plan generation (JSON schema)
+- [ ] Summary from logs
+- [ ] Patch automation (limited)
+
+### Ecosystem
+- [ ] Webhooks/events
+- [ ] Multi-agent routing
+- [ ] Bot integrations
+
+---
+
+## v2.0 (Vision)
+
+### Enterprise
+- [ ] SSO integration
+- [ ] Audit logging
+- [ ] Advanced analytics
+
+### Platform
+- [ ] Plugin system
+- [ ] Marketplace
+- [ ] Cloud hosting option

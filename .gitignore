@@ -1,12 +1,30 @@
 node_modules/
 dist/
+.DS_Store
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Environment & Secrets (NEVER commit these!)
+# ═══════════════════════════════════════════════════════════════════════════
 .env
 .env.local
 .env.*.local
 !.env.example
+
+# API keys, certificates, and credentials
+*.key
+*.pem
+*.p12
+*.pfx
+**/secrets/
+**/credentials/
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Runtime Data (contains user data, sessions, configs)
+# ═══════════════════════════════════════════════════════════════════════════
 data/
-.DS_Store
 prompts/
+*.log
+logs/
 
 # Claude Code (project-local)
 # - Keep these out of version control (per-user/private settings, local memory).

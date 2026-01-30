@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import type { ChatMessage, ChatSession } from '@relaya/shared'
 import { relayApi } from '../api'
 import { useAuth } from './useAuth'
@@ -7,9 +7,12 @@ interface UseMessageSyncOptions {
   botId: string
   style?: string
   customName?: string
+  selectedAgentId?: string | null
 }
 
-export function useMessageSync({ botId, style, customName }: UseMessageSyncOptions) {
+const POLL_INTERVAL = 2000 // Poll every 2 seconds for running jobs
+
+export function useMessageSync({ botId, style, customName, selectedAgentId }: UseMessageSyncOptions) {
   const { token } = useAuth()
   const [session, setSession] = useState<ChatSession | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -110,7 +113,7 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
 
     // 2. 봇 응답 대기 (typing indicator가 이미 표시됨)
     try {
-      const response = await relayApi.sendChat(token, session.id, content, botId, style, customName)
+      const response = await relayApi.sendChat(token, session.id, content, botId, style, customName, selectedAgentId)
       // 서버에서 받은 메시지로 교체 (사용자 메시지 ID가 다를 수 있음)
       setMessages(prev => {
         // 임시 사용자 메시지 제거하고 서버 응답으로 교체
@@ -124,7 +127,7 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
       // 에러 시 사용자 메시지는 유지
       return null
     }
-  }, [session, token, botId, style, customName])
+  }, [session, token, botId, style, customName, selectedAgentId])
 
   // 새 대화 시작 (세션 초기화)
   const clearSession = useCallback(async () => {
@@ -143,6 +146,48 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
       setIsLoading(false)
     }
   }, [token, botId])
+
+  // Poll for updates when there are running jobs
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    const hasRunningJob = messages.some(m => m.status === 'running')
+
+    if (hasRunningJob && session && token) {
+      // Start polling
+      if (!pollingRef.current) {
+        pollingRef.current = setInterval(async () => {
+          try {
+            const updatedMessages = await relayApi.getMessages(token, session.id)
+            // Only update if there are changes
+            const stillRunning = updatedMessages.some(m => m.status === 'running')
+            setMessages(updatedMessages)
+
+            // Stop polling if no more running jobs
+            if (!stillRunning && pollingRef.current) {
+              clearInterval(pollingRef.current)
+              pollingRef.current = null
+            }
+          } catch (err) {
+            console.error('Failed to poll messages:', err)
+          }
+        }, POLL_INTERVAL)
+      }
+    } else {
+      // Stop polling
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current)
+        pollingRef.current = null
+      }
+    }
+
+    return () => {
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current)
+        pollingRef.current = null
+      }
+    }
+  }, [messages, session, token])
 
   return {
     messages,

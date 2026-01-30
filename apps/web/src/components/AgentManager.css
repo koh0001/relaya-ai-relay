@@ -433,7 +433,7 @@
 
 .agent-manager .save-btn {
   padding: 10px 24px;
-  background: linear-gradient(135deg, var(--agent-accent), #8866dd);
+  background: linear-gradient(135deg, var(--agent-accent), var(--admin-accent-hover, #8866dd));
   border: none;
   border-radius: 10px;
   color: white;

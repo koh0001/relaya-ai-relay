@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     host: '0.0.0.0', // Allow external access
-    allowedHosts: ['localhost', 'koh8006.iptime.org'], // Allow DDNS domain
+    allowedHosts: ['localhost'], // Add your domain here if needed
     proxy: {
       '/api': {
         target: 'http://localhost:3000',

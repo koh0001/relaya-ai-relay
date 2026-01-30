@@ -50,12 +50,48 @@ export class SkillsLoader {
     if (!this.config.enabled) return
 
     const sources = this.collectSources()
+    const countBySource: Record<string, number> = {}
+
+    console.log(`[SkillsLoader] Scanning skill directories:`)
 
     for (const source of sources) {
+      const sourceLabel = source.type === 'plugin'
+        ? `plugin:${source.pluginName}`
+        : source.type
+
+      const exists = await this.existsDirectory(source.path)
+      if (!exists) {
+        console.log(`  ${sourceLabel}: (not found) ${source.path}`)
+        continue
+      }
+
+      const beforeCount = this.skills.size
       await this.scanDirectory(source)
+      const loadedCount = this.skills.size - beforeCount
+
+      countBySource[sourceLabel] = (countBySource[sourceLabel] || 0) + loadedCount
+      console.log(`  ${sourceLabel}: ${loadedCount} skills - ${source.path}`)
     }
 
-    console.log(`[SkillsLoader] Loaded ${this.skills.size} skills`)
+    // 소스별 요약 로그
+    const summary = Object.entries(countBySource)
+      .filter(([, count]) => count > 0)
+      .map(([source, count]) => `${source}(${count})`)
+      .join(', ')
+
+    console.log(`[SkillsLoader] Total: ${this.skills.size} skills ${summary ? `[${summary}]` : ''}`)
+  }
+
+  /**
+   * 디렉토리 존재 여부 확인
+   */
+  private async existsDirectory(dirPath: string): Promise<boolean> {
+    try {
+      const stat = fs.statSync(dirPath)
+      return stat.isDirectory()
+    } catch {
+      return false
+    }
   }
 
   /**
@@ -111,31 +147,49 @@ export class SkillsLoader {
 
   /**
    * 단일 디렉토리 스캔
+   * - .md 파일: 바로 로드
+   * - 폴더: SKILL.md 또는 <folder-name>.md 찾아서 로드
    */
   private async scanDirectory(source: SkillSource): Promise<void> {
     if (!fs.existsSync(source.path)) {
       return
     }
 
-    const files = fs.readdirSync(source.path)
+    const entries = fs.readdirSync(source.path, { withFileTypes: true })
 
-    for (const file of files) {
-      if (!file.endsWith('.md')) continue
+    for (const entry of entries) {
+      const entryPath = path.join(source.path, entry.name)
 
-      const filePath = path.join(source.path, file)
-      await this.loadSkillFile(filePath, source)
+      if (entry.isFile() && entry.name.endsWith('.md')) {
+        // 직접 .md 파일
+        await this.loadSkillFile(entryPath, source)
+      } else if (entry.isDirectory()) {
+        // 폴더 내 스킬 파일 찾기 (SKILL.md 또는 <folder>.md)
+        const skillMdPath = path.join(entryPath, 'SKILL.md')
+        const namedMdPath = path.join(entryPath, `${entry.name}.md`)
+        const indexMdPath = path.join(entryPath, 'index.md')
+
+        if (fs.existsSync(skillMdPath)) {
+          await this.loadSkillFile(skillMdPath, source, entry.name)
+        } else if (fs.existsSync(namedMdPath)) {
+          await this.loadSkillFile(namedMdPath, source, entry.name)
+        } else if (fs.existsSync(indexMdPath)) {
+          await this.loadSkillFile(indexMdPath, source, entry.name)
+        }
+      }
     }
   }
 
   /**
    * 단일 Skill 파일 로드
+   * @param skillName 폴더 기반 스킬의 경우 폴더명을 스킬 이름으로 사용
    */
-  private async loadSkillFile(filePath: string, source: SkillSource): Promise<void> {
+  private async loadSkillFile(filePath: string, source: SkillSource, skillName?: string): Promise<void> {
     try {
       const fileContent = fs.readFileSync(filePath, 'utf-8')
       const { data: frontmatter, content } = matter(fileContent)
 
-      const name = path.basename(filePath, '.md')
+      const name = skillName || path.basename(filePath, '.md')
 
       // 우선순위에 따라 기존 스킬 덮어쓰기 여부 결정
       const existing = this.skills.get(name)

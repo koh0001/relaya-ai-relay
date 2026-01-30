@@ -2,8 +2,15 @@ import WebSocket from "ws";
 import fs from "node:fs";
 import path from "node:path";
 import { minimatch } from "minimatch";
-import type { AgentHello, AgentProjectInfo, JobRequestMessage, LogMessage, FileReadRequestMessage, WsMessage } from "@relaya/shared";
-import { parseWsMessage } from "@relaya/shared";
+import type {
+  AgentHello,
+  AgentProjectInfo,
+  JobRequestMessage,
+  LogMessage,
+  DevJobRequestMessage,
+  DevJobProgressMessage,
+  DevJobResultMessage,
+} from "@relaya/shared";
 import { CommandRunner, ClaudeCodeRunner, type AllowlistEntry } from "../runner/index.js";
 import { SkillsLoader } from "../skills/index.js";
 
@@ -155,9 +162,15 @@ export class RelayClient {
         return;
       }
 
-      // Handle job request
+      // Handle job request (simple commands)
       if (json.type === "job_request") {
         this.executeJob(json as JobRequestMessage);
+        return;
+      }
+
+      // Handle dev job request (Claude Code execution)
+      if (json.type === "dev_job_request") {
+        this.executeDevJob(json as DevJobRequestMessage);
         return;
       }
     } catch (err) {
@@ -200,6 +213,81 @@ export class RelayClient {
     });
 
     console.log(`[${this.getTimestamp()}] Job ${request.jobId} completed with exit code ${result.exitCode}`);
+  }
+
+  private async executeDevJob(request: DevJobRequestMessage): Promise<void> {
+    console.log(`[${this.getTimestamp()}] 🤖 Executing dev job ${request.jobId}`);
+    console.log(`[${this.getTimestamp()}]    Prompt: ${request.prompt.slice(0, 100)}${request.prompt.length > 100 ? '...' : ''}`);
+
+    // Send progress callback
+    const onProgress = (event: { type: string; message?: string; content?: string; filePath?: string }) => {
+      const progressMsg: DevJobProgressMessage = {
+        type: "dev_job_progress",
+        jobId: request.jobId,
+        progressType: event.type as "status" | "text" | "file_changed",
+        message: event.message,
+        content: event.content,
+        filePath: event.filePath,
+      };
+      this.send(progressMsg);
+    };
+
+    try {
+      // 스킬 이름이 지정된 경우 해당 스킬 강제 적용
+      let enhancedPrompt = request.prompt;
+      if (request.skillName) {
+        const skill = this.skillsLoader.getSkill(request.skillName);
+        if (skill) {
+          console.log(`[${this.getTimestamp()}]    Skill: ${request.skillName}`);
+          enhancedPrompt = `## Skill: ${skill.name}\n\n${skill.content}\n\n---\n\n${request.prompt}`;
+        }
+      }
+
+      // Always use agent's configured workspace (agent knows its own valid path)
+      const workingDirectory = this.config.workspaceRoot;
+      console.log(`[${this.getTimestamp()}]    Workspace: ${workingDirectory}`);
+
+      const result = await this.claudeCodeRunner.run(
+        {
+          prompt: enhancedPrompt,
+          workingDirectory,
+          permissions: request.permissions || {
+            allowedTools: ["Read", "Edit", "Write", "Bash", "Glob", "Grep"],
+            bashCommands: [],
+          },
+        },
+        onProgress
+      );
+
+      // Send result
+      const resultMsg: DevJobResultMessage = {
+        type: "dev_job_result",
+        jobId: request.jobId,
+        success: result.success,
+        filesChanged: result.filesChanged,
+        summary: result.summary,
+        error: result.success ? undefined : result.summary,
+      };
+      this.send(resultMsg);
+
+      console.log(`[${this.getTimestamp()}] ✓ Dev job ${request.jobId} completed: ${result.success ? 'success' : 'failed'}`);
+      if (result.filesChanged.length > 0) {
+        console.log(`[${this.getTimestamp()}]    Files changed: ${result.filesChanged.join(', ')}`);
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Unknown error";
+      console.error(`[${this.getTimestamp()}] ✗ Dev job ${request.jobId} failed:`, errorMessage);
+
+      const resultMsg: DevJobResultMessage = {
+        type: "dev_job_result",
+        jobId: request.jobId,
+        success: false,
+        filesChanged: [],
+        summary: `Error: ${errorMessage}`,
+        error: errorMessage,
+      };
+      this.send(resultMsg);
+    }
   }
 
   private send(msg: object): void {

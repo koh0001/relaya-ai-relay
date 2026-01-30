@@ -46,7 +46,7 @@
   padding: 8px 16px;
   border: none;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
+  background: linear-gradient(135deg, var(--admin-accent), var(--admin-accent-hover, #8866dd));
   color: white;
   font-size: 0.875rem;
   font-weight: 600;
@@ -62,10 +62,10 @@
 .project-error {
   padding: 14px 18px;
   margin-bottom: 16px;
-  background: rgba(255, 138, 128, 0.1);
-  border: 1px solid rgba(255, 138, 128, 0.25);
+  background: var(--admin-error-soft);
+  border: 1px solid var(--admin-error-border);
   border-radius: 12px;
-  color: var(--admin-error, #ff8a80);
+  color: var(--admin-error);
   font-size: 0.875rem;
 }
 
@@ -112,7 +112,7 @@
 
 .project-card:hover {
   border-color: var(--admin-accent);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--admin-shadow-medium);
   transform: translateY(-2px);
 }
 
@@ -209,13 +209,13 @@
 }
 
 .project-actions .delete-btn {
-  color: var(--admin-error, #ff8a80);
-  border-color: rgba(255, 138, 128, 0.3);
+  color: var(--admin-error);
+  border-color: var(--admin-error-border);
 }
 
 .project-actions .delete-btn:hover {
-  background: var(--admin-error, #ff8a80);
-  border-color: var(--admin-error, #ff8a80);
+  background: var(--admin-error);
+  border-color: var(--admin-error);
   color: white;
 }
 
@@ -223,7 +223,7 @@
 .project-manager .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay-bg, rgba(0, 0, 0, 0.6));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -374,7 +374,7 @@
 
 .project-manager .modal-footer .save-btn {
   border: none;
-  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
+  background: linear-gradient(135deg, var(--admin-accent), var(--admin-accent-hover, #8866dd));
   color: white;
 }
 

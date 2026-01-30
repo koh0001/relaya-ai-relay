@@ -134,3 +134,109 @@
 .reaction-btn:hover {
   transform: scale(1.1);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Agent Response Block (에이전트 작업 결과)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.message-bubble.agent-response-block {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--success);
+}
+
+.agent-response-header {
+  margin-bottom: var(--space-xs);
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px dashed var(--border-soft);
+}
+
+.agent-response-header.running {
+  border-bottom-color: var(--warning-border, var(--border-soft));
+}
+
+.agent-response-header.error {
+  border-bottom-color: var(--error-border);
+}
+
+.agent-response-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.agent-response-header.running .agent-response-label {
+  color: var(--warning, var(--running));
+}
+
+.agent-response-header.error .agent-response-label {
+  color: var(--error);
+}
+
+/* Running state border */
+.message-bubble.agent-response-block:has(.agent-response-header.running) {
+  border-left-color: var(--warning, var(--running));
+}
+
+/* Error state border */
+.message-bubble.agent-response-block:has(.agent-response-header.error) {
+  border-left-color: var(--error);
+}
+
+/* Command result styling */
+.message-bubble.command-result {
+  border-left-color: var(--secondary, var(--primary));
+}
+
+.agent-response-header.command .agent-response-label {
+  color: var(--secondary, var(--primary));
+}
+
+.message-bubble.agent-response-block .message-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--text-medium);
+  background: var(--bg-card);
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  margin: 0;
+}
+
+.agent-response-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-sm);
+}
+
+.truncated-indicator {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.detail-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--primary-pale);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+.detail-btn:hover {
+  background: var(--primary);
+  color: var(--text-on-primary, #fff);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+}

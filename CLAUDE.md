@@ -70,22 +70,24 @@ pnpm relay:dev    # 릴레이 서버 (포트 4000)
 pnpm web:dev      # 웹 서버 (포트 5173)
 pnpm agent:dev    # 에이전트
 
-# 에이전트 등록 (처음 실행 시)
-pnpm agent:dev register <초대코드>
+# 에이전트 설정
+pnpm agent:setup  # 에이전트 초기 설정 스크립트
+pnpm agent:dev register <초대코드>  # 에이전트 등록
 
 # 빌드
 pnpm build        # 전체 빌드
-pnpm --filter web build    # 웹만 빌드
+pnpm web:build    # 웹만 빌드
 
 # 테스트
 pnpm test         # 전체 테스트 실행
 pnpm --filter relay test:watch  # 릴레이 테스트 감시 모드
 
+# 타입 체크
+pnpm typecheck    # 전체 타입 체크
+pnpm lint         # typecheck alias
+
 # 포맷팅
 pnpm format       # 코드 포맷팅 (Prettier)
-
-# 린트
-pnpm lint
 
 # 프리뷰
 pnpm --filter web preview  # 프로덕션 빌드 미리보기
@@ -120,6 +122,23 @@ DATA_DIR=./data              # 데이터 저장 디렉토리
 - `POST /invite/validate` - 초대 코드 검증
 - `WS /ws/agent` - 에이전트 WebSocket 연결
 
+## CSS 디자인 시스템
+
+`apps/web/src/styles/global.css`에 3단계 토큰 계층 구조 사용:
+
+| Layer | 용도 | 예시 |
+|-------|------|------|
+| Primitive | 원시 값 | `--color-coral-400`, `--space-4` |
+| Semantic | 의미적 토큰 | `--primary`, `--text-dark`, `--bg-card` |
+| Component | 컴포넌트별 | `--btn-primary-bg`, `--ai-bubble` |
+
+### 테마 토큰 (Semantic)
+- **배경**: `--bg-cream`, `--bg-soft`, `--bg-card`, `--bg-input`
+- **텍스트**: `--text-dark`, `--text-medium`, `--text-light`, `--text-muted`
+- **브랜드**: `--primary`, `--secondary`, `--mint`
+- **상태**: `--success`, `--warning`, `--error`, `--info`
+- **테두리**: `--border-soft`, `--border-medium`
+
 ## 보안
 
 ### Denylist (파일 접근 제한)
@@ -138,3 +157,6 @@ DATA_DIR=./data              # 데이터 저장 디렉토리
 - **Windows**: `tree` 명령은 플랫폼별로 다르게 동작 (Windows: `tree /F /A`, Unix: `tree -L 2`)
 - **pnpm 필수**: npm/yarn 대신 pnpm 사용 (모노레포 워크스페이스 기능)
 - **포트 충돌**: 릴레이(4000), 웹(5173) 포트가 사용 중이면 실행 실패
+- **첫 실행**: 마스터 계정은 localhost에서만 생성 가능 (보안)
+- **CSS 토큰**: 스타일은 `global.css`의 3단계 토큰 계층 사용 (Primitive → Semantic → Component)
+- **테마**: 라이트 모드가 기본, 다크 모드는 `[data-theme="dark"]` 또는 시스템 설정 자동 감지

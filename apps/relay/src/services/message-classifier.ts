@@ -208,6 +208,26 @@ export function classifyMessage(input: string): ClassifiedMessage {
     };
   }
 
+  // Skills commands
+  if (trimmed === "/skills" || trimmed.startsWith("/skills ")) {
+    return {
+      type: "simple_command",
+      commandId: "skills",
+      originalMessage: input,
+    };
+  }
+
+  // /skill <name> <prompt> - 특정 스킬로 dev_request 실행
+  const skillMatch = trimmed.match(/^\/skill\s+(\S+)\s+(.+)$/s);
+  if (skillMatch) {
+    return {
+      type: "dev_request",
+      skillName: skillMatch[1],
+      prompt: skillMatch[2].trim(),
+      originalMessage: input,
+    };
+  }
+
   // 2. Check for simple command keywords (exact match priority)
   for (const [commandId, keywords] of Object.entries(SIMPLE_COMMAND_KEYWORDS)) {
     // Check if the message is primarily about this command

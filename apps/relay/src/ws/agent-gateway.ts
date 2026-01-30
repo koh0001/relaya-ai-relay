@@ -5,20 +5,24 @@ import {
   AgentHelloSchema,
   parseWsMessage,
   type JobRequestMessage,
+  type DevJobRequestMessage,
   type WsMessage,
   type AgentProjectInfo,
+  type PermissionConfig,
 } from "@relaya/shared";
 import type { AgentRegistry } from "../store/agent-registry.js";
 import type { JobStore } from "../store/job-store.js";
 import type { TokenStore } from "../store/token-store.js";
 import type { ProjectStore } from "../store/project-store.js";
+import type { MessageStore } from "../store/message-store.js";
 
 export function setupAgentGateway(
   app: FastifyInstance,
   agentRegistry: AgentRegistry,
   jobStore: JobStore,
   tokenStore: TokenStore,
-  projectStore?: ProjectStore
+  projectStore?: ProjectStore,
+  messageStore?: MessageStore
 ) {
   app.get("/ws/agent", { websocket: true }, (connection: SocketStream, request) => {
     const socket = connection.socket;
@@ -75,7 +79,7 @@ export function setupAgentGateway(
         return;
       }
 
-      handleAgentMessage(parseResult.data, agentId, agentRegistry, jobStore, app);
+      handleAgentMessage(parseResult.data, agentId, agentRegistry, jobStore, app, messageStore);
     });
 
     socket.on("close", () => {
@@ -96,7 +100,8 @@ function handleAgentMessage(
   agentId: string,
   agentRegistry: AgentRegistry,
   jobStore: JobStore,
-  app: FastifyInstance
+  app: FastifyInstance,
+  messageStore?: MessageStore
 ) {
   switch (msg.type) {
     case "job_status": {
@@ -135,6 +140,32 @@ function handleAgentMessage(
 
     case "heartbeat":
       app.log.debug({ agentId }, "Heartbeat received");
+      break;
+
+    case "dev_job_progress":
+      // Dev job 진행 상황 - 클라이언트로 브로드캐스트 예정
+      app.log.info({ jobId: msg.jobId, progressType: msg.progressType }, "Dev job progress");
+      break;
+
+    case "dev_job_result":
+      // Dev job 완료 - 메시지 업데이트
+      agentRegistry.setAvailable(agentId);
+      app.log.info({ jobId: msg.jobId, success: msg.success }, "Dev job completed");
+
+      if (messageStore) {
+        const status = msg.success ? "success" : "error";
+        let content = msg.summary || (msg.success ? "작업이 완료되었습니다." : "작업 중 오류가 발생했습니다.");
+
+        // 파일 변경 내역 추가
+        if (msg.filesChanged && msg.filesChanged.length > 0) {
+          content += `\n\n📁 변경된 파일:\n${msg.filesChanged.map(f => `- ${f}`).join("\n")}`;
+        }
+
+        const updated = messageStore.updateMessageByJobId(msg.jobId, { content, status });
+        if (updated) {
+          app.log.info({ jobId: msg.jobId, messageId: updated.id }, "Message updated with dev job result");
+        }
+      }
       break;
   }
 }
@@ -176,6 +207,35 @@ export function dispatchJobToAgent(
   if (!socket) return false;
 
   dispatchPendingJob(socket, agentId, agentRegistry, jobStore);
+  return true;
+}
+
+// Dev job을 에이전트에 디스패치
+export function dispatchDevJobToAgent(
+  agentId: string,
+  agentRegistry: AgentRegistry,
+  jobId: string,
+  prompt: string,
+  workspaceRoot: string,
+  permissions?: PermissionConfig,
+  skillName?: string
+): boolean {
+  const socket = agentRegistry.getSocket(agentId);
+  if (!socket) return false;
+
+  if (!agentRegistry.isAvailable(agentId)) return false;
+
+  const request: DevJobRequestMessage = {
+    type: "dev_job_request",
+    jobId,
+    prompt,
+    workspaceRoot,
+    permissions,
+    skillName,
+  };
+
+  socket.send(JSON.stringify(request));
+  agentRegistry.setBusy(agentId, jobId);
   return true;
 }
 

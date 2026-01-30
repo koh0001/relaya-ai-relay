@@ -8,7 +8,7 @@ export type CommandId =
   | "build" | "test" | "lint" | "format" | "typecheck"  // 빌드/테스트
   | "status" | "diff"                                    // Git (읽기 전용)
   | "files" | "tree" | "info"                            // 프로젝트 정보
-  | "agents" | "health" | "help" | "menu";               // 시스템
+  | "agents" | "health" | "help" | "menu" | "skills";    // 시스템
 
 export type BotStyle = "cute" | "formal" | "friendly" | "tsundere" | "butler";
 
@@ -429,6 +429,38 @@ ${Object.keys(pkg.scripts || {}).map(s => `- ${s}`).join("\n")}
     action: async (style: BotStyle): Promise<CommandResult> => {
       return {
         content: getMessage(style, "helpTitle"),
+        choices: MAIN_MENU_CHOICES,
+      };
+    },
+  },
+  {
+    id: "skills",
+    keywords: ["스킬", "skills", "skill"],
+    action: async (style: BotStyle): Promise<CommandResult> => {
+      const skillsInfo = style === "cute"
+        ? `📚 사용 가능한 스킬 목록이야~!
+
+스킬은 에이전트에서 로드돼요!
+**/skill <이름> <프롬프트>** 형식으로 사용할 수 있어~
+
+예시:
+- \`/skill review 이 코드 리뷰해줘\`
+- \`/skill refactor 이 함수 리팩토링해줘\`
+
+에이전트가 연결되면 스킬 목록을 확인할 수 있어냥~ 🐱`
+        : `📚 사용 가능한 스킬 목록
+
+스킬은 에이전트에서 로드됩니다.
+**/skill <이름> <프롬프트>** 형식으로 사용할 수 있습니다.
+
+예시:
+- \`/skill review 이 코드 리뷰해줘\`
+- \`/skill refactor 이 함수 리팩토링해줘\`
+
+에이전트가 연결되면 스킬 목록을 확인할 수 있습니다.`;
+
+      return {
+        content: skillsInfo,
         choices: MAIN_MENU_CHOICES,
       };
     },

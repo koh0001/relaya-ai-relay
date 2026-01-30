@@ -155,4 +155,31 @@ export class MessageStore {
 
     return this.getSessionMessages(sessionId);
   }
+
+  /**
+   * Find message by jobId and update its content and status
+   */
+  updateMessageByJobId(jobId: string, updates: { content?: string; status?: "pending" | "running" | "success" | "error" }): ChatMessage | null {
+    for (const [id, msg] of this.messages) {
+      if (msg.jobId === jobId) {
+        const updatedMsg: ChatMessage = { ...msg, ...updates };
+        this.messages.set(id, updatedMsg);
+        this.scheduleSave();
+        return updatedMsg;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Get message by jobId
+   */
+  getMessageByJobId(jobId: string): ChatMessage | null {
+    for (const msg of this.messages.values()) {
+      if (msg.jobId === jobId) {
+        return msg;
+      }
+    }
+    return null;
+  }
 }

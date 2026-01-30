@@ -64,12 +64,27 @@ interface BotContextType {
 const BotContext = createContext<BotContextType | null>(null)
 
 const STORAGE_KEY = 'relaya:custom-bot'
+const SELECTED_BOT_KEY = 'relaya:selected-bot-id'
 
 export function BotProvider({ children }: { children: ReactNode }) {
-  const [bot, setBot] = useState<BotPersonality>(DEFAULT_PERSONALITIES[0])
+  const [selectedBotId, setSelectedBotId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(SELECTED_BOT_KEY) || DEFAULT_PERSONALITIES[0].id
+    }
+    return DEFAULT_PERSONALITIES[0].id
+  })
   const [customBot, setCustomBot] = useState<BotPersonality | null>(null)
 
-  // Load from localStorage on mount
+  // Get the current bot based on selectedBotId or customBot
+  const bot = customBot || DEFAULT_PERSONALITIES.find(b => b.id === selectedBotId) || DEFAULT_PERSONALITIES[0]
+
+  // Wrapper to update selectedBotId and persist
+  const setBot = (newBot: BotPersonality) => {
+    setSelectedBotId(newBot.id)
+    localStorage.setItem(SELECTED_BOT_KEY, newBot.id)
+  }
+
+  // Load customBot from localStorage on mount
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved) {
@@ -92,7 +107,7 @@ export function BotProvider({ children }: { children: ReactNode }) {
 
   return (
     <BotContext.Provider value={{
-      bot: customBot || bot,
+      bot,
       setBot,
       availableBots: DEFAULT_PERSONALITIES,
       customBot,

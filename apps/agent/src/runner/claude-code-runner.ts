@@ -72,6 +72,11 @@ ${skillsText}`;
       // Map tool types to SDK format
       const allowedTools = job.permissions.allowedTools as ToolType[];
 
+      console.log("[ClaudeCodeRunner] Starting query with:");
+      console.log("  - cwd:", job.workingDirectory);
+      console.log("  - allowedTools:", allowedTools);
+      console.log("  - prompt:", enhancedPrompt.slice(0, 100) + "...");
+
       for await (const message of query({
         prompt: enhancedPrompt,
         options: {
@@ -127,6 +132,10 @@ ${skillsText}`;
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
+      console.error("[ClaudeCodeRunner] Error:", errorMessage);
+      if (error instanceof Error && error.stack) {
+        console.error("[ClaudeCodeRunner] Stack:", error.stack);
+      }
       return {
         success: false,
         filesChanged,

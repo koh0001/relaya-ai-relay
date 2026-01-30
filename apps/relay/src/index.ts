@@ -70,7 +70,7 @@ teamRoutes(app, teamStore, authStore, projectStore, agentRegistry);
 masterRoutes(app, teamStore, agentRegistry, projectStore);
 tokenRoutes(app, tokenStore);
 serverSettingsRoutes(app, serverSettingsStore);
-setupAgentGateway(app, agentRegistry, jobStore, tokenStore, projectStore);
+setupAgentGateway(app, agentRegistry, jobStore, tokenStore, projectStore, messageStore);
 setupAdminGateway(app, agentRegistry, authStore);
 
 async function start() {
