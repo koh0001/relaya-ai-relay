@@ -9,6 +9,8 @@ import { useMessageSync } from '../hooks/useMessageSync'
 import { useAuth } from '../hooks/useAuth'
 import './ChatScreen.css'
 
+const SELECTED_AGENT_KEY = 'relaya:selectedAgentId'
+
 interface Choice {
   label: string
   command: string
@@ -53,6 +55,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     addMessage: addSyncedMessage,
     updateMessage: updateSyncedMessage,
     sendMessage: sendChatMessage,
+    clearSession,
     isLoading: isSyncLoading,
     session
   } = useMessageSync({
@@ -74,11 +77,34 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
   const [isTyping, setIsTyping] = useState(false)
   const [agents, setAgents] = useState<Agent[]>([])
   const [userAgents, setUserAgents] = useState<UserAgent[]>([])
-  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null)
+  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(SELECTED_AGENT_KEY)
+    }
+    return null
+  })
   const [isConnected, setIsConnected] = useState(false)
   const [aiEnabled, setAiEnabled] = useState(false)
   const [greetingSent, setGreetingSent] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  // 에이전트 선택 핸들러 (localStorage 저장)
+  const handleAgentSelect = useCallback((agentId: string | null) => {
+    setSelectedAgentId(agentId)
+    if (agentId) {
+      localStorage.setItem(SELECTED_AGENT_KEY, agentId)
+    } else {
+      localStorage.removeItem(SELECTED_AGENT_KEY)
+    }
+  }, [])
+
+  // 새 대화 시작 핸들러
+  const handleNewChat = useCallback(async () => {
+    if (confirm('새 대화를 시작하시겠습니까?')) {
+      await clearSession()
+      setGreetingSent(false)
+    }
+  }, [clearSession])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -218,11 +244,12 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
   }, [token, session, bot.id, isTyping, addSyncedMessage, addBotMessage])
 
   const handleSend = async (content: string) => {
+    console.log('[Chat] handleSend:', { content, isConnected, hasSession: !!session, hasToken: !!token })
     setIsTyping(true)
 
     // Check connection
     if (!isConnected) {
-      // Add user message first
+      console.log('[Chat] Not connected, showing offline error')
       await addSyncedMessage({
         content,
         sender: 'user',
@@ -233,23 +260,39 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
       return
     }
 
+    // Check session validity
+    if (!session) {
+      console.log('[Chat] No session available')
+      await addSyncedMessage({
+        content,
+        sender: 'user',
+        timestamp: new Date().toISOString()
+      })
+      setIsTyping(false)
+      await addBotMessage('세션을 불러오는 중이야... 잠시 후 다시 시도해줘!', 'error')
+      return
+    }
+
     // Parse command
     const command = parseCommand(content)
+    console.log('[Chat] Parsed command:', command)
 
     if (!command) {
       // No command found - use Claude AI for conversational response
-      // sendChatMessage handles both user message and bot response
+      console.log('[Chat] No command, using AI response')
       try {
-        await sendChatMessage(content)
+        const response = await sendChatMessage(content)
+        console.log('[Chat] AI response received:', !!response)
       } catch (err) {
-        console.error('Chat error:', err)
+        console.error('[Chat] AI error:', err)
         // Fallback: add user message and error
         await addSyncedMessage({
           content,
           sender: 'user',
           timestamp: new Date().toISOString()
         })
-        await addBotMessage('AI 응답을 생성하는 데 문제가 발생했어...', 'error')
+        const errorMessage = err instanceof Error ? err.message : '알 수 없는 오류'
+        await addBotMessage(`응답 생성 중 문제가 발생했어: ${errorMessage}`, 'error')
       }
       setIsTyping(false)
       return
@@ -339,12 +382,13 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     <div className="chat-screen">
       <ChatHeader
         onOpenSettings={onOpenSettings}
+        onNewChat={handleNewChat}
         isConnected={isConnected}
         agentCount={agents.length}
         aiEnabled={aiEnabled}
         userAgents={userAgents}
         selectedAgentId={selectedAgentId}
-        onAgentSelect={setSelectedAgentId}
+        onAgentSelect={handleAgentSelect}
       />
 
       <div className="chat-messages">

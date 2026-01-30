@@ -6,6 +6,7 @@ import './ChatHeader.css'
 
 interface ChatHeaderProps {
   onOpenSettings: () => void
+  onNewChat?: () => void
   isConnected?: boolean
   agentCount?: number
   aiEnabled?: boolean
@@ -16,6 +17,7 @@ interface ChatHeaderProps {
 
 export function ChatHeader({
   onOpenSettings,
+  onNewChat,
   isConnected = false,
   agentCount = 0,
   aiEnabled = false,
@@ -62,6 +64,19 @@ export function ChatHeader({
             onSelect={onAgentSelect}
             disabled={!isConnected}
           />
+        )}
+
+        {onNewChat && (
+          <button
+            className="header-new-chat-btn"
+            onClick={onNewChat}
+            aria-label="새 대화"
+            title="새 대화 시작"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
         )}
 
         <button

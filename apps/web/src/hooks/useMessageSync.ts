@@ -16,7 +16,7 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Initialize or load session
+  // Initialize or load session (단일 세션 - botId와 무관하게 첫 번째 세션 사용)
   useEffect(() => {
     if (!token) return
 
@@ -26,7 +26,8 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
 
       try {
         const sessions = await relayApi.getSessions(token)
-        const existing = sessions.find(s => s.botId === botId)
+        // 사용자의 첫 번째 세션 사용 (봇 변경과 무관하게 대화 유지)
+        const existing = sessions[0]
 
         if (existing) {
           setSession(existing)
@@ -46,7 +47,7 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
     }
 
     init()
-  }, [token, botId])
+  }, [token]) // botId 제거 - 봇 변경해도 세션 유지
 
   const addMessage = useCallback(async (message: Omit<ChatMessage, 'id' | 'sessionId' | 'userId'>) => {
     if (!session || !token) return null
@@ -125,12 +126,31 @@ export function useMessageSync({ botId, style, customName }: UseMessageSyncOptio
     }
   }, [session, token, botId, style, customName])
 
+  // 새 대화 시작 (세션 초기화)
+  const clearSession = useCallback(async () => {
+    if (!token) return
+
+    setIsLoading(true)
+    try {
+      // 새 세션 생성
+      const newSession = await relayApi.createSession(token, botId)
+      setSession(newSession)
+      setMessages([])
+    } catch (err) {
+      console.error('Failed to create new session:', err)
+      setError(err instanceof Error ? err.message : 'Failed to clear session')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token, botId])
+
   return {
     messages,
     addMessage,
     updateMessage,
     syncToServer,
     sendMessage,
+    clearSession,
     isLoading,
     error,
     session

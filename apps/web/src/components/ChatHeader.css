@@ -102,6 +102,30 @@
   transform: scale(0.95);
 }
 
+.header-new-chat-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--bg-soft);
+  color: var(--text-medium);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-fast) ease;
+  flex-shrink: 0;
+}
+
+.header-new-chat-btn:hover {
+  background: var(--primary-pale);
+  color: var(--primary);
+}
+
+.header-new-chat-btn:active {
+  transform: scale(0.95);
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    Mobile Responsive
    ═══════════════════════════════════════════════════════════════════════════ */
