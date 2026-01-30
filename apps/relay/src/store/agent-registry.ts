@@ -1,3 +1,4 @@
+import { EventEmitter } from "node:events";
 import type { WebSocket } from "ws";
 import type { AgentInfo } from "@relaya/shared";
 import * as fs from "node:fs";
@@ -19,12 +20,22 @@ interface AgentRegistryData {
   agents: Record<string, PersistedAgent>;
 }
 
-export class AgentRegistry {
+export type AgentEventType = "agent:connected" | "agent:disconnected" | "agent:status_changed";
+
+export interface AgentEvent {
+  type: AgentEventType;
+  agentId: string;
+  status: "online" | "offline" | "busy";
+  timestamp: string;
+}
+
+export class AgentRegistry extends EventEmitter {
   private agents: Map<string, AgentEntry> = new Map();
   private persistedAgents: Map<string, PersistedAgent> = new Map();
   private filePath: string;
 
   constructor(dataDir: string = "./data") {
+    super();
     this.filePath = path.join(dataDir, "agents.json");
     this.load();
   }
@@ -72,6 +83,9 @@ export class AgentRegistry {
     });
     this.save();
 
+    // 연결 이벤트 발생
+    this.emitAgentEvent("agent:connected", agentId, "online");
+
     return info;
   }
 
@@ -84,6 +98,19 @@ export class AgentRegistry {
       existing.lastSeen = new Date().toISOString();
       this.save();
     }
+
+    // 연결 해제 이벤트 발생
+    this.emitAgentEvent("agent:disconnected", agentId, "offline");
+  }
+
+  private emitAgentEvent(type: AgentEventType, agentId: string, status: "online" | "offline" | "busy"): void {
+    const event: AgentEvent = {
+      type,
+      agentId,
+      status,
+      timestamp: new Date().toISOString(),
+    };
+    this.emit("agentEvent", event);
   }
 
   get(agentId: string): AgentInfo | undefined {
@@ -99,6 +126,7 @@ export class AgentRegistry {
     if (entry) {
       entry.info.status = "busy";
       entry.info.currentJobId = jobId;
+      this.emitAgentEvent("agent:status_changed", agentId, "busy");
     }
   }
 
@@ -107,6 +135,7 @@ export class AgentRegistry {
     if (entry) {
       entry.info.status = "online";
       entry.info.currentJobId = undefined;
+      this.emitAgentEvent("agent:status_changed", agentId, "online");
     }
   }
 

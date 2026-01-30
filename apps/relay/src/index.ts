@@ -4,7 +4,7 @@ import cors from "@fastify/cors";
 import websocket from "@fastify/websocket";
 import { JobStore, AgentRegistry, MessageStore, AuthStore, ConfigStore, DevJobStore, ProjectStore, TeamStore, TokenStore, ServerSettingsStore } from "./store/index.js";
 import { jobRoutes, agentRoutes, messageRoutes, authRoutes, chatRoutes, setupRoutes, getOrCreateSetupKey, printSetupKey, devJobRoutes, projectRoutes, teamRoutes, masterRoutes, tokenRoutes, serverSettingsRoutes } from "./routes/index.js";
-import { setupAgentGateway } from "./ws/index.js";
+import { setupAgentGateway, setupAdminGateway } from "./ws/index.js";
 import { localhostOnly } from "./middleware/localhost-only.js";
 import { createInternalOnlyMiddleware } from "./middleware/internal-only.js";
 
@@ -71,6 +71,7 @@ masterRoutes(app, teamStore, agentRegistry, projectStore);
 tokenRoutes(app, tokenStore);
 serverSettingsRoutes(app, serverSettingsStore);
 setupAgentGateway(app, agentRegistry, jobStore, tokenStore, projectStore);
+setupAdminGateway(app, agentRegistry, authStore);
 
 async function start() {
   try {
