@@ -44,17 +44,17 @@
   flex-shrink: 0;
 }
 
-.toast-success { border-left: 3px solid #7dd3b0; }
-.toast-success .toast-icon { color: #7dd3b0; }
+.toast-success { border-left: 3px solid var(--success); }
+.toast-success .toast-icon { color: var(--success); }
 
-.toast-error { border-left: 3px solid #ff8a80; }
-.toast-error .toast-icon { color: #ff8a80; }
+.toast-error { border-left: 3px solid var(--error); }
+.toast-error .toast-icon { color: var(--error); }
 
-.toast-info { border-left: 3px solid #82b1ff; }
-.toast-info .toast-icon { color: #82b1ff; }
+.toast-info { border-left: 3px solid var(--info); }
+.toast-info .toast-icon { color: var(--info); }
 
-.toast-warning { border-left: 3px solid #ffc97a; }
-.toast-warning .toast-icon { color: #ffc97a; }
+.toast-warning { border-left: 3px solid var(--warning); }
+.toast-warning .toast-icon { color: var(--warning); }
 
 .toast-message {
   flex: 1;

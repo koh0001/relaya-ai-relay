@@ -46,8 +46,12 @@
 
   /* Status */
   --success: #81c784;
+  --success-hover: #6ab56a;
   --warning: #ffb74d;
   --error: #e57373;
+  --error-bg: rgba(229, 115, 115, 0.1);
+  --error-border: rgba(229, 115, 115, 0.3);
+  --error-hover: rgba(229, 115, 115, 0.2);
   --info: #64b5f6;
   --running: #ba68c8;
 
@@ -163,8 +167,12 @@
 
   /* Status */
   --success: #7dd3b0;
+  --success-hover: #5bb98a;
   --warning: #ffc97a;
   --error: #ff8a80;
+  --error-bg: rgba(255, 138, 128, 0.1);
+  --error-border: rgba(255, 138, 128, 0.3);
+  --error-hover: rgba(255, 138, 128, 0.2);
   --info: #7cc4f6;
   --running: #d4a5ff;
 
@@ -235,8 +243,12 @@
 
     /* Status */
     --success: #7dd3b0;
+    --success-hover: #5bb98a;
     --warning: #ffc97a;
     --error: #ff8a80;
+    --error-bg: rgba(255, 138, 128, 0.1);
+    --error-border: rgba(255, 138, 128, 0.3);
+    --error-hover: rgba(255, 138, 128, 0.2);
     --info: #7cc4f6;
     --running: #d4a5ff;
 

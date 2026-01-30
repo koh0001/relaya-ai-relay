@@ -9,8 +9,8 @@
 }
 
 .project-error {
-  background: #fee;
-  color: #c00;
+  background: var(--error-bg, rgba(255, 138, 128, 0.1));
+  color: var(--error);
   padding: 12px;
   border-radius: 8px;
   margin-bottom: 16px;
@@ -174,12 +174,12 @@
 }
 
 .delete-btn {
-  background: #fee;
-  color: #c00;
+  background: var(--error-bg, rgba(255, 138, 128, 0.1));
+  color: var(--error);
 }
 
 .delete-btn:hover {
-  background: #fcc;
+  background: var(--error-hover, rgba(255, 138, 128, 0.2));
 }
 
 /* Permissions Preview */
@@ -279,7 +279,7 @@
 .bash-tag button {
   background: none;
   border: none;
-  color: #c00;
+  color: var(--error);
   font-size: 14px;
   cursor: pointer;
   padding: 0 2px;
@@ -340,12 +340,12 @@
 }
 
 .save-btn {
-  background: #22c55e;
+  background: var(--success);
   color: white;
 }
 
 .save-btn:hover {
-  background: #16a34a;
+  background: var(--success-hover, #5bb98a);
 }
 
 .empty-message {

@@ -110,7 +110,7 @@
 }
 
 .message-status.error {
-  background: #ffebee;
+  background: var(--error-bg, rgba(255, 138, 128, 0.1));
   color: var(--error);
 }
 

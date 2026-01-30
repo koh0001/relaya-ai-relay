@@ -130,6 +130,83 @@
   letter-spacing: 0.15em;
 }
 
+/* Invite Command Section */
+.invite-command-section {
+  margin: 16px 0;
+  padding: 12px 16px;
+  background: var(--admin-surface, #1e1e32);
+  border-radius: 10px;
+  border: 1px solid var(--admin-border);
+}
+
+.invite-command-section label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--admin-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.invite-command-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.invite-command {
+  flex: 1;
+  padding: 10px 14px;
+  background: var(--admin-surface-elevated, #2a2a3e);
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--admin-accent-soft, #b39dff);
+  word-break: break-all;
+}
+
+.copy-command-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.copy-command-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--admin-accent-glow, rgba(124, 92, 255, 0.3));
+}
+
+.copy-command-btn.copied {
+  background: linear-gradient(135deg, var(--admin-success, #7dd3b0), #5cb59d);
+}
+
+.command-help {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--admin-text-tertiary);
+  line-height: 1.5;
+}
+
+.command-help code {
+  background: var(--admin-surface-elevated, #2a2a3e);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  color: var(--admin-text-secondary);
+}
+
 .invite-meta {
   display: flex;
   align-items: center;
@@ -206,10 +283,40 @@
 }
 
 .copy-btn.small,
+.copy-cmd-btn.small,
 .delete-btn.small {
   padding: 4px 10px;
   font-size: 0.75rem;
   border-radius: 6px;
+}
+
+.copy-cmd-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.copy-cmd-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--admin-accent-glow, rgba(124, 92, 255, 0.3));
+}
+
+.copy-cmd-btn.small {
+  background: transparent;
+  border: 1px solid var(--admin-accent);
+  color: var(--admin-accent);
+}
+
+.copy-cmd-btn.small:hover {
+  background: var(--admin-accent);
+  color: white;
 }
 
 /* Create Token Form */
@@ -363,12 +470,12 @@
 
 .token-status.active {
   background: rgba(125, 211, 176, 0.2);
-  color: #7dd3b0;
+  color: var(--admin-success, #7dd3b0);
 }
 
 .token-status.revoked {
   background: rgba(255, 138, 128, 0.2);
-  color: #ff8a80;
+  color: var(--admin-error, #ff8a80);
 }
 
 .token-preview {
