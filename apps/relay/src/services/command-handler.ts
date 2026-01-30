@@ -310,7 +310,10 @@ const commands: Command[] = [
     id: "files",
     keywords: ["파일목록", "files", "ls", "리스트"],
     action: async (style: BotStyle): Promise<CommandResult> => {
-      const result = await runCommand("ls -la");
+      // Windows에서는 dir, Unix에서는 ls -la
+      const isWindows = process.platform === "win32";
+      const cmd = isWindows ? "dir /a" : "ls -la";
+      const result = await runCommand(cmd);
       const content = `${getMessage(style, "filesResult")}\n\n\`\`\`\n${truncateOutput(result.output)}\n\`\`\``;
       return {
         content,
@@ -379,7 +382,7 @@ ${Object.keys(pkg.scripts || {}).map(s => `- ${s}`).join("\n")}
   },
   {
     id: "health",
-    keywords: ["상태", "health", "헬스", "서버", "server", "status"],
+    keywords: ["헬스", "health", "서버상태", "서버", "server"],
     action: async (style: BotStyle): Promise<CommandResult> => {
       const content = getMessage(style, "healthOk");
       return {

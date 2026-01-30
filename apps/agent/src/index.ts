@@ -7,9 +7,62 @@ import type { AllowlistEntry } from "./runner/index.js";
 import { runConfigWizard, configExists, runRegister, type AgentConfig } from "./setup/index.js";
 import { t } from "./i18n/messages.js";
 
-// CLI commands
-const command = process.argv[2];
-const inviteCode = process.argv[3];
+// Parse CLI arguments
+function parseArgs(): { command?: string; positional: string[]; args: Record<string, string> } {
+  const args: Record<string, string> = {};
+  const positional: string[] = [];
+  let command: string | undefined;
+
+  for (let i = 2; i < process.argv.length; i++) {
+    const arg = process.argv[i];
+
+    if (arg.startsWith('--')) {
+      const key = arg.slice(2);
+      const nextArg = process.argv[i + 1];
+      if (nextArg && !nextArg.startsWith('-')) {
+        args[key] = nextArg;
+        i++;
+      } else {
+        args[key] = 'true';
+      }
+    } else if (arg.startsWith('-') && arg.length === 2) {
+      const key = arg.slice(1);
+      const nextArg = process.argv[i + 1];
+      if (nextArg && !nextArg.startsWith('-')) {
+        args[key] = nextArg;
+        i++;
+      } else {
+        args[key] = 'true';
+      }
+    } else if (!command) {
+      command = arg;
+    } else {
+      positional.push(arg);
+    }
+  }
+
+  return { command, positional, args };
+}
+
+const { command, positional, args: cliArgs } = parseArgs();
+
+// Default allowlist for quick start (pnpm 프로젝트 기준)
+const DEFAULT_ALLOWLIST: Record<string, AllowlistEntry> = {
+  // 빌드/테스트
+  build: { command: "pnpm", args: ["build"], timeout: 300000 },
+  test: { command: "pnpm", args: ["test"], timeout: 120000 },
+  lint: { command: "pnpm", args: ["lint"], timeout: 60000 },
+  format: { command: "pnpm", args: ["format"], timeout: 60000 },
+  typecheck: { command: "pnpm", args: ["typecheck"], timeout: 120000 },
+
+  // Git (읽기 전용)
+  status: { command: "git", args: ["status"], timeout: 10000 },
+  diff: { command: "git", args: ["diff"], timeout: 30000 },
+
+  // 프로젝트 정보 (플랫폼별 명령은 에이전트에서 처리)
+  files: { command: "ls", args: ["-la"], timeout: 10000 },
+  tree: { command: "tree", args: ["-L", "2"], timeout: 10000 },
+};
 
 function loadConfigFromFile(configPath: string): AgentConfig {
   const configFile = fs.readFileSync(configPath, "utf-8");
@@ -32,16 +85,45 @@ function loadConfigFromFile(configPath: string): AgentConfig {
   return config;
 }
 
-async function loadConfig(): Promise<AgentConfig> {
-  const configPath = process.env.CONFIG_PATH || "./agent.config.json";
+function loadConfigFromCliArgs(): AgentConfig | null {
+  // Support: --url, --id, --token, --workspace (or short: -u, -i, -t, -w)
+  const url = cliArgs['url'] || cliArgs['u'] || cliArgs['relay-url'] || process.env.RELAY_URL;
+  const id = cliArgs['id'] || cliArgs['i'] || cliArgs['agent-id'] || process.env.AGENT_ID;
+  const token = cliArgs['token'] || cliArgs['t'] || cliArgs['agent-token'] || process.env.AGENT_TOKEN;
+  const workspace = cliArgs['workspace'] || cliArgs['w'] || process.env.WORKSPACE_ROOT || './workspace';
 
-  // Check if config file exists
-  if (!configExists(configPath)) {
-    // Run interactive setup wizard
-    return await runConfigWizard(configPath);
+  // If essential args are provided via CLI, create config
+  if (url && id && token) {
+    return {
+      agentId: id,
+      relayUrl: url,
+      token: token,
+      workspaceRoot: workspace,
+      capabilities: ['shell', 'file'],
+      allowlist: DEFAULT_ALLOWLIST,
+      denylist: ['.env', '.env.*', '**/*.key', '**/*.pem', '**/secrets/**'],
+    };
   }
 
-  return loadConfigFromFile(configPath);
+  return null;
+}
+
+async function loadConfig(): Promise<AgentConfig> {
+  // Priority 1: CLI arguments (for quick one-liner execution)
+  const cliConfig = loadConfigFromCliArgs();
+  if (cliConfig) {
+    return cliConfig;
+  }
+
+  const configPath = process.env.CONFIG_PATH || "./agent.config.json";
+
+  // Priority 2: Config file
+  if (configExists(configPath)) {
+    return loadConfigFromFile(configPath);
+  }
+
+  // Priority 3: Interactive setup wizard
+  return await runConfigWizard(configPath);
 }
 
 function printBanner(config: AgentConfig, workspaceRoot: string): void {
@@ -75,9 +157,24 @@ function printHelp(): void {
   console.log("    register [code]     Register agent with invite code");
   console.log("    help                Show this help message");
   console.log("");
+  console.log("  Options (for quick start without config file):");
+  console.log("    --url, -u           Relay WebSocket URL");
+  console.log("    --id, -i            Agent ID");
+  console.log("    --token, -t         Agent token");
+  console.log("    --workspace, -w     Workspace root directory (default: ./workspace)");
+  console.log("");
   console.log("  Examples:");
-  console.log("    pnpm --filter agent start");
-  console.log("    pnpm --filter agent start register AB12CD");
+  console.log("    # With config file (interactive setup):");
+  console.log("    pnpm agent:dev");
+  console.log("");
+  console.log("    # Quick start with CLI args:");
+  console.log("    pnpm agent:dev -- --url ws://localhost:4000/ws/agent --id my-agent --token secret");
+  console.log("");
+  console.log("    # Using environment variables:");
+  console.log("    RELAY_URL=ws://localhost:4000/ws/agent AGENT_ID=my-agent AGENT_TOKEN=secret pnpm agent:dev");
+  console.log("");
+  console.log("    # Register with invite code:");
+  console.log("    pnpm agent:dev register AB12CD");
   console.log("");
 }
 
@@ -85,12 +182,14 @@ async function main() {
   const configPath = process.env.CONFIG_PATH || "./agent.config.json";
 
   // Handle CLI commands
-  if (command === "help" || command === "--help" || command === "-h") {
+  if (command === "help" || cliArgs['help'] || cliArgs['h']) {
     printHelp();
     process.exit(0);
   }
 
   if (command === "register") {
+    // Get invite code from CLI args or positional argument
+    const inviteCode = cliArgs['code'] || cliArgs['c'] || positional[0];
     await runRegister(configPath, inviteCode);
     process.exit(0);
   }
