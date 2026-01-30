@@ -22,11 +22,25 @@
   --admin-success: #7dd3b0;
   --admin-warning: #ffc97a;
   --admin-error: #ff8a80;
+  --admin-info: #64b5f6;
+  --admin-info-soft: rgba(100, 181, 246, 0.15);
+  --admin-accent-border: rgba(157, 122, 255, 0.3);
+  --admin-error-soft: rgba(255, 138, 128, 0.1);
+  --admin-error-border: rgba(255, 138, 128, 0.25);
+  --admin-warning-soft: rgba(255, 201, 122, 0.15);
+  --admin-warning-border: rgba(255, 201, 122, 0.3);
+  --admin-success-soft: rgba(125, 211, 176, 0.15);
+  --admin-success-border: rgba(125, 211, 176, 0.3);
+  --admin-shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.25);
 
   /* Button colors - distinct from background */
   --admin-btn-secondary: #3a3548;
   --admin-btn-secondary-hover: #4a4558;
   --admin-btn-secondary-border: rgba(255, 255, 255, 0.15);
+
+  /* Header */
+  --admin-header-bg: rgba(30, 27, 38, 0.8);
+  --admin-nav-hover: rgba(255, 255, 255, 0.03);
 
   min-height: 100vh;
   background: var(--admin-bg);
@@ -37,6 +51,101 @@
   flex-direction: column;
   position: relative;
   isolation: isolate;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Light Mode - Clean, Professional Admin
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-theme="light"] .admin-dashboard,
+:root:not([data-theme="dark"]) .admin-dashboard {
+  --admin-bg: #f8f7fc;
+  --admin-surface: #ffffff;
+  --admin-surface-elevated: #ffffff;
+  --admin-border: rgba(0, 0, 0, 0.08);
+  --admin-border-subtle: rgba(0, 0, 0, 0.04);
+  --admin-text-primary: #2d2a3e;
+  --admin-text-secondary: #6b6478;
+  --admin-text-tertiary: #9993a8;
+  --admin-accent: #7c5cff;
+  --admin-accent-soft: rgba(124, 92, 255, 0.12);
+  --admin-accent-glow: rgba(124, 92, 255, 0.25);
+  --admin-coral: #e57373;
+  --admin-coral-soft: rgba(229, 115, 115, 0.12);
+  --admin-mint: #4db6ac;
+  --admin-mint-soft: rgba(77, 182, 172, 0.12);
+  --admin-success: #66bb6a;
+  --admin-warning: #ffa726;
+  --admin-error: #ef5350;
+  --admin-info: #42a5f5;
+  --admin-info-soft: rgba(66, 165, 245, 0.12);
+  --admin-accent-border: rgba(124, 92, 255, 0.3);
+  --admin-error-soft: rgba(229, 115, 115, 0.1);
+  --admin-error-border: rgba(229, 115, 115, 0.25);
+  --admin-warning-soft: rgba(255, 152, 0, 0.15);
+  --admin-warning-border: rgba(255, 152, 0, 0.3);
+  --admin-success-soft: rgba(102, 187, 106, 0.15);
+  --admin-success-border: rgba(102, 187, 106, 0.3);
+  --admin-shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.15);
+
+  /* Button colors - distinct from background (light mode) */
+  --admin-btn-secondary: #f0eef5;
+  --admin-btn-secondary-hover: #e8e5f0;
+  --admin-btn-secondary-border: rgba(0, 0, 0, 0.12);
+
+  /* Header */
+  --admin-header-bg: rgba(255, 255, 255, 0.85);
+  --admin-nav-hover: rgba(0, 0, 0, 0.03);
+
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(124, 92, 255, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(77, 182, 172, 0.04) 0%, transparent 40%);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .admin-dashboard {
+    --admin-bg: #f8f7fc;
+    --admin-surface: #ffffff;
+    --admin-surface-elevated: #ffffff;
+    --admin-border: rgba(0, 0, 0, 0.08);
+    --admin-border-subtle: rgba(0, 0, 0, 0.04);
+    --admin-text-primary: #2d2a3e;
+    --admin-text-secondary: #6b6478;
+    --admin-text-tertiary: #9993a8;
+    --admin-accent: #7c5cff;
+    --admin-accent-soft: rgba(124, 92, 255, 0.12);
+    --admin-accent-glow: rgba(124, 92, 255, 0.25);
+    --admin-coral: #e57373;
+    --admin-coral-soft: rgba(229, 115, 115, 0.12);
+    --admin-mint: #4db6ac;
+    --admin-mint-soft: rgba(77, 182, 172, 0.12);
+    --admin-success: #66bb6a;
+    --admin-warning: #ffa726;
+    --admin-error: #ef5350;
+    --admin-info: #42a5f5;
+    --admin-info-soft: rgba(66, 165, 245, 0.12);
+    --admin-accent-border: rgba(124, 92, 255, 0.3);
+    --admin-error-soft: rgba(229, 115, 115, 0.1);
+    --admin-error-border: rgba(229, 115, 115, 0.25);
+    --admin-warning-soft: rgba(255, 152, 0, 0.15);
+    --admin-warning-border: rgba(255, 152, 0, 0.3);
+    --admin-success-soft: rgba(102, 187, 106, 0.15);
+    --admin-success-border: rgba(102, 187, 106, 0.3);
+    --admin-shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.15);
+
+    /* Button colors - distinct from background (light mode) */
+    --admin-btn-secondary: #f0eef5;
+    --admin-btn-secondary-hover: #e8e5f0;
+    --admin-btn-secondary-border: rgba(0, 0, 0, 0.12);
+
+    /* Header */
+    --admin-header-bg: rgba(255, 255, 255, 0.85);
+    --admin-nav-hover: rgba(0, 0, 0, 0.03);
+
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(124, 92, 255, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(77, 182, 172, 0.04) 0%, transparent 40%);
+  }
 }
 
 /* Subtle noise texture overlay */
@@ -69,7 +178,7 @@
   align-items: center;
   gap: 16px;
   padding: 16px 24px;
-  background: rgba(30, 27, 38, 0.8);
+  background: var(--admin-header-bg, rgba(30, 27, 38, 0.8));
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--admin-border);
   position: sticky;
@@ -135,7 +244,7 @@
 .role-badge.admin {
   background: var(--admin-accent-soft);
   color: var(--admin-accent);
-  border: 1px solid rgba(157, 122, 255, 0.3);
+  border: 1px solid var(--admin-accent-border);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -185,7 +294,7 @@
 
 .dashboard-nav button:hover {
   color: var(--admin-text-primary);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--admin-nav-hover);
 }
 
 .dashboard-nav button.active {
@@ -204,8 +313,8 @@
 .dashboard-error {
   margin: 20px 24px;
   padding: 14px 18px;
-  background: rgba(255, 138, 128, 0.1);
-  border: 1px solid rgba(255, 138, 128, 0.25);
+  background: var(--admin-error-soft);
+  border: 1px solid var(--admin-error-border);
   border-radius: 12px;
   color: var(--admin-error);
   font-size: 0.875rem;
@@ -286,8 +395,8 @@
 
 .stat-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-color: var(--admin-btn-secondary-border);
+  box-shadow: var(--admin-shadow-medium);
 }
 
 .stat-card:hover::before {
@@ -310,8 +419,8 @@
 }
 
 .stat-icon.users {
-  background: rgba(100, 181, 246, 0.15);
-  color: #64b5f6;
+  background: var(--admin-info-soft, rgba(100, 181, 246, 0.15));
+  color: var(--admin-info, #64b5f6);
 }
 
 .stat-icon.invites {
@@ -325,12 +434,12 @@
 }
 
 .stat-icon.ai {
-  background: rgba(255, 201, 122, 0.15);
+  background: var(--admin-warning-soft);
   color: var(--admin-warning);
 }
 
 .stat-icon.ai.enabled {
-  background: rgba(125, 211, 176, 0.15);
+  background: var(--admin-success-soft);
   color: var(--admin-success);
 }
 
@@ -716,8 +825,8 @@
 }
 
 .deactivate-btn {
-  background: rgba(255, 138, 128, 0.15);
-  border: 1px solid rgba(255, 138, 128, 0.4);
+  background: var(--admin-error-soft);
+  border: 1px solid var(--admin-error-border);
   color: var(--admin-error);
 }
 
@@ -751,16 +860,16 @@
 }
 
 .ai-status-indicator.enabled {
-  background: linear-gradient(135deg, rgba(125, 211, 176, 0.2), rgba(125, 211, 176, 0.05));
+  background: linear-gradient(135deg, var(--admin-success-soft), transparent);
   color: var(--admin-success);
-  border: 1px solid rgba(125, 211, 176, 0.3);
-  box-shadow: 0 0 16px rgba(125, 211, 176, 0.15);
+  border: 1px solid var(--admin-success-border);
+  box-shadow: 0 0 16px var(--admin-success-soft);
 }
 
 .ai-status-indicator.disabled {
-  background: linear-gradient(135deg, rgba(255, 201, 122, 0.2), rgba(255, 201, 122, 0.05));
+  background: linear-gradient(135deg, var(--admin-warning-soft), transparent);
   color: var(--admin-warning);
-  border: 1px solid rgba(255, 201, 122, 0.3);
+  border: 1px solid var(--admin-warning-border);
 }
 
 .ai-status-text {
@@ -796,12 +905,12 @@
 
 .api-key-row input.valid {
   border-color: var(--admin-success);
-  box-shadow: 0 0 0 3px rgba(125, 211, 176, 0.15);
+  box-shadow: 0 0 0 3px var(--admin-success-soft);
 }
 
 .api-key-row input.invalid {
   border-color: var(--admin-error);
-  box-shadow: 0 0 0 3px rgba(255, 138, 128, 0.15);
+  box-shadow: 0 0 0 3px var(--admin-error-soft);
 }
 
 .api-key-row .save-btn {

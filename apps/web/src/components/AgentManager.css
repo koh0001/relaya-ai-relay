@@ -1,15 +1,41 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Agent Manager - Consistent with Admin Dashboard
+   Supports both admin dashboard context and standalone (BotSettings) context
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .agent-manager {
+  /* Fallback to global theme variables when not inside admin-dashboard */
+  --agent-bg: var(--admin-bg, var(--bg-cream));
+  --agent-surface: var(--admin-surface, var(--bg-card));
+  --agent-surface-elevated: var(--admin-surface-elevated, var(--bg-card));
+  --agent-border: var(--admin-border, var(--border-soft));
+  --agent-text-primary: var(--admin-text-primary, var(--text-dark));
+  --agent-text-secondary: var(--admin-text-secondary, var(--text-medium));
+  --agent-text-tertiary: var(--admin-text-tertiary, var(--text-muted));
+  --agent-accent: var(--admin-accent, var(--primary));
+  --agent-accent-soft: var(--admin-accent-soft, var(--primary-pale));
+  --agent-accent-glow: var(--admin-accent-glow, rgba(255, 138, 128, 0.3));
+  --agent-success: var(--admin-success, var(--success));
+  --agent-warning: var(--admin-warning, var(--warning));
+  --agent-error: var(--admin-error, var(--error));
+  --agent-btn-secondary: var(--admin-btn-secondary, var(--btn-secondary-bg));
+  --agent-btn-secondary-hover: var(--admin-btn-secondary-hover, var(--btn-secondary-hover));
+  --agent-btn-secondary-border: var(--admin-btn-secondary-border, var(--btn-secondary-border));
+  --agent-success-soft: var(--admin-success-soft, rgba(125, 211, 176, 0.15));
+  --agent-warning-soft: var(--admin-warning-soft, rgba(255, 201, 122, 0.15));
+  --agent-error-soft: var(--admin-error-soft, var(--error-bg));
+  --agent-error-border: var(--admin-error-border, var(--error-border));
+  --agent-muted-soft: rgba(136, 136, 136, 0.15);
+  --agent-shadow-medium: var(--admin-shadow-medium, 0 8px 24px rgba(0, 0, 0, 0.25));
+  --agent-accent-border: var(--admin-accent-border, rgba(157, 122, 255, 0.3));
+
   padding: 0;
 }
 
 .agent-loading {
   text-align: center;
   padding: 40px;
-  color: var(--admin-text-secondary);
+  color: var(--agent-text-secondary);
 }
 
 .agent-header {
@@ -23,7 +49,7 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--admin-text-primary);
+  color: var(--agent-text-primary);
 }
 
 .refresh-btn {
@@ -33,25 +59,73 @@
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid var(--admin-border);
+  border: 1px solid var(--agent-border);
   border-radius: 10px;
-  color: var(--admin-text-secondary);
+  color: var(--agent-text-secondary);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .refresh-btn:hover {
-  background: var(--admin-surface);
-  border-color: var(--admin-accent);
-  color: var(--admin-text-primary);
+  background: var(--agent-surface);
+  border-color: var(--agent-accent);
+  color: var(--agent-text-primary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ws-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.ws-status.connected {
+  background: var(--agent-success-soft);
+  color: var(--agent-success, #7dd3b0);
+}
+
+.ws-status.disconnected {
+  background: var(--agent-muted-soft);
+  color: var(--agent-text-tertiary, #888);
+}
+
+.ws-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.ws-status.connected .ws-dot {
+  background: var(--agent-success, #7dd3b0);
+}
+
+.ws-status.disconnected .ws-dot {
+  background: var(--agent-text-tertiary, #888);
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 .agent-error {
   padding: 14px 18px;
-  background: rgba(255, 138, 128, 0.1);
-  border: 1px solid rgba(255, 138, 128, 0.25);
+  background: var(--agent-error-soft);
+  border: 1px solid var(--agent-error-border);
   border-radius: 12px;
-  color: var(--admin-error, #ff8a80);
+  color: var(--agent-error, var(--error));
   font-size: 0.875rem;
   margin-bottom: 16px;
 }
@@ -59,7 +133,7 @@
 .empty-agents {
   text-align: center;
   padding: 60px 20px;
-  color: var(--admin-text-secondary);
+  color: var(--agent-text-secondary);
 }
 
 .empty-icon {
@@ -73,7 +147,7 @@
 
 .empty-hint {
   font-size: 0.875rem;
-  color: var(--admin-text-tertiary);
+  color: var(--agent-text-tertiary);
   margin-top: 8px !important;
 }
 
@@ -85,8 +159,8 @@
 
 .agent-card {
   width: 100%;
-  background: var(--admin-surface);
-  border: 1px solid var(--admin-border);
+  background: var(--agent-surface);
+  border: 1px solid var(--agent-border);
   border-radius: 16px;
   padding: 20px;
   text-align: left;
@@ -95,14 +169,14 @@
 }
 
 .agent-card:hover {
-  border-color: var(--admin-accent);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-color: var(--agent-accent);
+  box-shadow: var(--agent-shadow-medium);
   transform: translateY(-2px);
 }
 
 .agent-card.selected {
-  border-color: var(--admin-accent);
-  background: var(--admin-accent-soft);
+  border-color: var(--agent-accent);
+  background: var(--agent-accent-soft);
 }
 
 .agent-card-header {
@@ -115,7 +189,7 @@
 .agent-name {
   font-weight: 600;
   font-size: 1rem;
-  color: var(--admin-text-primary);
+  color: var(--agent-text-primary);
   font-family: 'JetBrains Mono', monospace;
 }
 
@@ -129,18 +203,18 @@
 }
 
 .agent-status.online {
-  background: rgba(125, 211, 176, 0.15);
-  color: var(--admin-success, #7dd3b0);
+  background: var(--agent-success-soft);
+  color: var(--agent-success, var(--success));
 }
 
 .agent-status.offline {
-  background: rgba(107, 100, 120, 0.2);
-  color: var(--admin-text-tertiary);
+  background: var(--agent-muted-soft);
+  color: var(--agent-text-tertiary);
 }
 
 .agent-status.busy {
-  background: rgba(255, 201, 122, 0.15);
-  color: var(--admin-warning, #ffc97a);
+  background: var(--agent-warning-soft);
+  color: var(--agent-warning, var(--warning));
 }
 
 .agent-teams {
@@ -151,17 +225,17 @@
 
 .team-badge {
   padding: 4px 12px;
-  background: var(--admin-accent-soft);
-  color: var(--admin-accent);
+  background: var(--agent-accent-soft);
+  color: var(--agent-accent);
   border-radius: 16px;
   font-size: 0.75rem;
   font-weight: 500;
-  border: 1px solid rgba(157, 122, 255, 0.3);
+  border: 1px solid var(--agent-accent-border);
 }
 
 .no-teams {
   font-size: 0.8rem;
-  color: var(--admin-text-tertiary);
+  color: var(--agent-text-tertiary);
 }
 
 /* Agent Controls */
@@ -170,13 +244,13 @@
   gap: 10px;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid var(--admin-border);
+  border-top: 1px solid var(--agent-border);
 }
 
 .control-btn {
   flex: 1;
   padding: 8px 14px;
-  border: 1px solid var(--admin-border);
+  border: 1px solid var(--agent-border);
   border-radius: 8px;
   background: transparent;
   font-size: 0.8rem;
@@ -191,25 +265,25 @@
 }
 
 .ping-btn {
-  color: var(--admin-accent);
-  border-color: rgba(157, 122, 255, 0.3);
+  color: var(--agent-accent);
+  border-color: var(--agent-accent-border);
 }
 
 .ping-btn:hover:not(:disabled) {
-  background: var(--admin-accent);
-  border-color: var(--admin-accent);
+  background: var(--agent-accent);
+  border-color: var(--agent-accent);
   color: white;
-  box-shadow: 0 4px 12px var(--admin-accent-glow);
+  box-shadow: 0 4px 12px var(--agent-accent-glow);
 }
 
 .kick-btn {
-  color: var(--admin-error, #ff8a80);
-  border-color: rgba(255, 138, 128, 0.3);
+  color: var(--agent-error, var(--error));
+  border-color: var(--agent-error-border);
 }
 
 .kick-btn:hover:not(:disabled) {
-  background: var(--admin-error, #ff8a80);
-  border-color: var(--admin-error, #ff8a80);
+  background: var(--agent-error, var(--error));
+  border-color: var(--agent-error, var(--error));
   color: white;
 }
 
@@ -217,7 +291,7 @@
 .agent-manager .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--overlay-bg, rgba(0, 0, 0, 0.6));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -228,11 +302,11 @@
 .agent-manager .modal-content {
   width: 100%;
   max-width: 480px;
-  background: var(--admin-bg);
-  border: 1px solid var(--admin-border);
+  background: var(--agent-bg);
+  border: 1px solid var(--agent-border);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-lifted, 0 20px 60px rgba(0, 0, 0, 0.4));
 }
 
 .agent-manager .modal-header {
@@ -240,14 +314,14 @@
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid var(--admin-border);
+  border-bottom: 1px solid var(--agent-border);
 }
 
 .agent-manager .modal-header h3 {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--admin-text-primary);
+  color: var(--agent-text-primary);
 }
 
 .agent-manager .close-btn {
@@ -258,15 +332,15 @@
   justify-content: center;
   background: transparent;
   border: none;
-  color: var(--admin-text-secondary);
+  color: var(--agent-text-secondary);
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.2s ease;
 }
 
 .agent-manager .close-btn:hover {
-  background: var(--admin-surface);
-  color: var(--admin-text-primary);
+  background: var(--agent-surface);
+  color: var(--agent-text-primary);
 }
 
 .agent-manager .modal-body {
@@ -277,7 +351,7 @@
 
 .no-teams-message {
   text-align: center;
-  color: var(--admin-text-secondary);
+  color: var(--agent-text-secondary);
   padding: 20px 0;
 }
 
@@ -292,23 +366,23 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px;
-  background: var(--admin-surface);
-  border: 1px solid var(--admin-border);
+  background: var(--agent-surface);
+  border: 1px solid var(--agent-border);
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .team-checkbox:hover {
-  border-color: var(--admin-accent);
-  background: var(--admin-surface-elevated);
+  border-color: var(--agent-accent);
+  background: var(--agent-surface-elevated);
 }
 
 .team-checkbox input {
   margin-top: 4px;
   width: 18px;
   height: 18px;
-  accent-color: var(--admin-accent);
+  accent-color: var(--agent-accent);
 }
 
 .team-checkbox-info {
@@ -319,17 +393,17 @@
 
 .team-checkbox-name {
   font-weight: 500;
-  color: var(--admin-text-primary);
+  color: var(--agent-text-primary);
 }
 
 .team-checkbox-desc {
   font-size: 0.8rem;
-  color: var(--admin-text-secondary);
+  color: var(--agent-text-secondary);
 }
 
 .team-checkbox-meta {
   font-size: 0.75rem;
-  color: var(--admin-text-tertiary);
+  color: var(--agent-text-tertiary);
 }
 
 .agent-manager .modal-footer {
@@ -337,15 +411,15 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 16px 24px;
-  border-top: 1px solid var(--admin-border);
+  border-top: 1px solid var(--agent-border);
 }
 
 .agent-manager .cancel-btn {
   padding: 10px 20px;
   background: transparent;
-  border: 1px solid var(--admin-border);
+  border: 1px solid var(--agent-border);
   border-radius: 10px;
-  color: var(--admin-text-secondary);
+  color: var(--agent-text-secondary);
   cursor: pointer;
   font-size: 0.9rem;
   font-weight: 500;
@@ -353,13 +427,13 @@
 }
 
 .agent-manager .cancel-btn:hover {
-  background: var(--admin-surface);
-  color: var(--admin-text-primary);
+  background: var(--agent-surface);
+  color: var(--agent-text-primary);
 }
 
 .agent-manager .save-btn {
   padding: 10px 24px;
-  background: linear-gradient(135deg, var(--admin-accent), #8866dd);
+  background: linear-gradient(135deg, var(--agent-accent), #8866dd);
   border: none;
   border-radius: 10px;
   color: white;
@@ -371,7 +445,7 @@
 
 .agent-manager .save-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px var(--admin-accent-glow);
+  box-shadow: 0 8px 20px var(--agent-accent-glow);
 }
 
 .agent-manager .save-btn:disabled {
@@ -383,7 +457,7 @@
 .known-agents-section {
   margin-top: 32px;
   padding-top: 24px;
-  border-top: 1px solid var(--admin-border);
+  border-top: 1px solid var(--agent-border);
 }
 
 .known-agents-header {
@@ -397,15 +471,15 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--admin-text-primary);
+  color: var(--agent-text-primary);
 }
 
 .cleanup-btn {
   padding: 8px 16px;
   background: transparent;
-  border: 1px solid var(--admin-border);
+  border: 1px solid var(--agent-border);
   border-radius: 8px;
-  color: var(--admin-text-secondary);
+  color: var(--agent-text-secondary);
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
@@ -413,9 +487,9 @@
 }
 
 .cleanup-btn:hover:not(:disabled) {
-  background: var(--admin-surface);
-  border-color: var(--admin-accent);
-  color: var(--admin-text-primary);
+  background: var(--agent-surface);
+  border-color: var(--agent-accent);
+  color: var(--agent-text-primary);
 }
 
 .cleanup-btn:disabled {
@@ -426,7 +500,7 @@
 .no-known-agents {
   text-align: center;
   padding: 20px;
-  color: var(--admin-text-tertiary);
+  color: var(--agent-text-tertiary);
   font-size: 0.9rem;
 }
 
@@ -441,14 +515,14 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  background: var(--admin-surface);
-  border: 1px solid var(--admin-border);
+  background: var(--agent-surface);
+  border: 1px solid var(--agent-border);
   border-radius: 12px;
   transition: all 0.2s ease;
 }
 
 .known-agent-item:hover {
-  border-color: var(--admin-border-highlight, rgba(157, 122, 255, 0.3));
+  border-color: var(--agent-accent-soft, var(--primary-soft));
 }
 
 .known-agent-item .status-dot {
@@ -459,39 +533,41 @@
 }
 
 .known-agent-item .status-dot.online {
-  background: var(--admin-success, #7dd3b0);
+  background: var(--agent-success, var(--success));
 }
 
 .known-agent-item .status-dot.offline {
-  background: var(--admin-text-tertiary, #888);
+  background: var(--agent-text-tertiary, var(--text-muted));
 }
 
 .known-agent-item .agent-name {
   font-weight: 500;
   font-size: 0.9rem;
-  color: var(--admin-text-primary);
+  color: var(--agent-text-primary);
   font-family: 'JetBrains Mono', monospace;
   flex: 1;
 }
 
 .known-agent-item .agent-meta {
   font-size: 0.75rem;
-  color: var(--admin-text-tertiary);
+  color: var(--agent-text-tertiary);
 }
 
 .remove-btn {
   padding: 4px 10px;
   font-size: 0.75rem;
-  background: rgba(255, 138, 128, 0.1);
-  border: 1px solid rgba(255, 138, 128, 0.3);
+  background: var(--agent-error-soft);
+  border: 1px solid var(--agent-error-border);
   border-radius: 6px;
-  color: var(--admin-error, #ff8a80);
+  color: var(--agent-error, var(--error));
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .remove-btn:hover {
-  background: var(--admin-error, #ff8a80);
-  border-color: var(--admin-error, #ff8a80);
+  background: var(--agent-error, var(--error));
+  border-color: var(--agent-error, var(--error));
   color: white;
 }
