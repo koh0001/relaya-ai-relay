@@ -1,7 +1,8 @@
 import WebSocket from "ws";
 import fs from "node:fs";
 import path from "node:path";
-import type { AgentHello, AgentProjectInfo, JobRequestMessage, LogMessage, WsMessage } from "@relaya/shared";
+import { minimatch } from "minimatch";
+import type { AgentHello, AgentProjectInfo, JobRequestMessage, LogMessage, FileReadRequestMessage, WsMessage } from "@relaya/shared";
 import { parseWsMessage } from "@relaya/shared";
 import { CommandRunner, ClaudeCodeRunner, type AllowlistEntry } from "../runner/index.js";
 import { SkillsLoader } from "../skills/index.js";
@@ -13,10 +14,22 @@ interface RelayClientConfig {
   capabilities: string[];
   workspaceRoot: string;
   allowlist: Record<string, AllowlistEntry>;
+  denylist?: string[];
   reconnectInterval?: number;
   maxReconnectAttempts?: number;
   heartbeatInterval?: number;
 }
+
+// Default patterns for sensitive files
+const DEFAULT_DENYLIST = [
+  '.env',
+  '.env.*',
+  '**/*.key',
+  '**/*.pem',
+  '**/secrets/**',
+  '**/.git/**',
+  '**/node_modules/**',
+];
 
 export class RelayClient {
   private ws: WebSocket | null = null;

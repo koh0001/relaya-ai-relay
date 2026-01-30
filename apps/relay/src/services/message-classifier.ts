@@ -2,11 +2,25 @@ import type { ClassifiedMessage, MessageType } from "@relaya/shared";
 
 // Simple command keywords
 const SIMPLE_COMMAND_KEYWORDS: Record<string, string[]> = {
+  // 빌드/테스트
   build: ["빌드", "build", "컴파일", "compile", "번들", "bundle"],
   test: ["테스트", "test", "테스팅", "testing", "검증"],
   lint: ["린트", "lint", "검사", "eslint", "코드검사"],
+  format: ["포맷", "format", "prettier", "정리"],
+  typecheck: ["타입체크", "typecheck", "타입검사", "tsc"],
+
+  // Git (읽기 전용)
+  status: ["스테이터스", "status", "변경사항"],
+  diff: ["디프", "diff", "차이", "변경내용"],
+
+  // 프로젝트 정보
+  files: ["파일목록", "files", "ls", "리스트"],
+  tree: ["트리", "tree", "구조", "디렉토리"],
+  info: ["정보", "info", "프로젝트정보"],
+
+  // 시스템
   agents: ["에이전트", "agent", "agents", "봇", "bot", "목록"],
-  health: ["상태", "health", "헬스", "서버", "server", "status"],
+  health: ["헬스", "health", "서버상태"],
   help: ["도움", "help", "도움말", "명령어", "commands", "메뉴", "뭐해"],
   menu: ["메뉴", "menu", "시작", "start", "홈", "home"],
 };
@@ -118,6 +132,62 @@ export function classifyMessage(input: string): ClassifiedMessage {
     return {
       type: "simple_command",
       commandId: "lint",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/format")) {
+    return {
+      type: "simple_command",
+      commandId: "format",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/typecheck")) {
+    return {
+      type: "simple_command",
+      commandId: "typecheck",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/status")) {
+    return {
+      type: "simple_command",
+      commandId: "status",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/diff")) {
+    return {
+      type: "simple_command",
+      commandId: "diff",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/files")) {
+    return {
+      type: "simple_command",
+      commandId: "files",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/tree")) {
+    return {
+      type: "simple_command",
+      commandId: "tree",
+      originalMessage: input,
+    };
+  }
+
+  if (trimmed.startsWith("/info")) {
+    return {
+      type: "simple_command",
+      commandId: "info",
       originalMessage: input,
     };
   }

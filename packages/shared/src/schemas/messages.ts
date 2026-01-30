@@ -64,6 +64,29 @@ export const ErrorMessageSchema = z.object({
 
 export type ErrorMessage = z.infer<typeof ErrorMessageSchema>;
 
+// Relay -> Agent: File read request
+export const FileReadRequestMessageSchema = z.object({
+  type: z.literal("file_read_request"),
+  requestId: z.string().min(1),
+  filePath: z.string().min(1),
+  encoding: z.enum(["utf-8", "base64"]).default("utf-8"),
+});
+
+export type FileReadRequestMessage = z.infer<typeof FileReadRequestMessageSchema>;
+
+// Agent -> Relay: File read response
+export const FileReadResponseMessageSchema = z.object({
+  type: z.literal("file_read_response"),
+  requestId: z.string().min(1),
+  success: z.boolean(),
+  content: z.string().optional(),
+  error: z.string().optional(),
+  encoding: z.enum(["utf-8", "base64"]).optional(),
+  size: z.number().optional(),
+});
+
+export type FileReadResponseMessage = z.infer<typeof FileReadResponseMessageSchema>;
+
 // Union of all message types
 export const WsMessageSchema = z.discriminatedUnion("type", [
   JobRequestMessageSchema,
@@ -72,6 +95,8 @@ export const WsMessageSchema = z.discriminatedUnion("type", [
   JobResultMessageSchema,
   HeartbeatMessageSchema,
   ErrorMessageSchema,
+  FileReadRequestMessageSchema,
+  FileReadResponseMessageSchema,
 ]);
 
 export type WsMessage = z.infer<typeof WsMessageSchema>;

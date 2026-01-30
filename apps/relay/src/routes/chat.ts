@@ -30,7 +30,16 @@ const ChatRequestSchema = z.object({
 
 const CommandRequestSchema = z.object({
   sessionId: z.string().min(1),
-  commandId: z.enum(["build", "test", "lint", "agents", "health", "help", "menu"]),
+  commandId: z.enum([
+    // 빌드/테스트
+    "build", "test", "lint", "format", "typecheck",
+    // Git (읽기 전용)
+    "status", "diff",
+    // 프로젝트 정보
+    "files", "tree", "info",
+    // 시스템
+    "agents", "health", "help", "menu"
+  ]),
   botId: z.string().optional().default("mochi"),
 });
 
@@ -172,9 +181,20 @@ export function chatRoutes(
 
       // Save user selection as message
       const commandLabels: Record<CommandId, string> = {
+        // 빌드/테스트
         build: "빌드 실행",
         test: "테스트 실행",
         lint: "린트 검사",
+        format: "코드 포맷팅",
+        typecheck: "타입 체크",
+        // Git
+        status: "Git 상태",
+        diff: "변경 내용",
+        // 프로젝트 정보
+        files: "파일 목록",
+        tree: "디렉토리 구조",
+        info: "프로젝트 정보",
+        // 시스템
         agents: "에이전트 목록",
         health: "서버 상태",
         help: "도움말",
