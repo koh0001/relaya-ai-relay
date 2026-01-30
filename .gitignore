@@ -46,6 +46,9 @@ docs/plans/
 # Claude work folder (internal working documents)
 .claude-work/
 
+# Internal planning docs (not for public)
+docs/LAUNCH-PLAN.md
+
 # Agent config (use agent.config.example.json as template)
 apps/agent/agent.config.json
 

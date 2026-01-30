@@ -1,0 +1,404 @@
+{
+  "common": {
+    "loading": "加载中...",
+    "save": "保存",
+    "saving": "保存中...",
+    "cancel": "取消",
+    "delete": "删除",
+    "deleting": "删除中...",
+    "confirm": "确认",
+    "back": "返回",
+    "refresh": "刷新",
+    "copy": "复制",
+    "copied": "已复制",
+    "close": "关闭",
+    "create": "创建",
+    "creating": "创建中...",
+    "edit": "编辑",
+    "next": "下一步",
+    "skip": "跳过",
+    "submit": "提交",
+    "search": "搜索",
+    "clear": "清除",
+    "yes": "是",
+    "no": "否",
+    "on": "开启",
+    "off": "关闭",
+    "enable": "启用",
+    "disable": "禁用",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "active": "活动",
+    "inactive": "非活动",
+    "unlimited": "无限制",
+    "none": "无",
+    "all": "全部",
+    "details": "查看详情",
+    "moreContent": "还有更多内容..."
+  },
+  "status": {
+    "online": "在线",
+    "offline": "离线",
+    "busy": "忙碌",
+    "connecting": "连接中...",
+    "disconnected": "已断开",
+    "error": "错误",
+    "success": "成功",
+    "pending": "等待中",
+    "running": "运行中",
+    "completed": "已完成",
+    "failed": "失败"
+  },
+  "roles": {
+    "master": "主账户",
+    "admin": "管理员",
+    "user": "用户",
+    "owner": "所有者",
+    "member": "成员"
+  },
+  "time": {
+    "days": "天",
+    "hours": "小时",
+    "minutes": "分钟",
+    "seconds": "秒",
+    "ago": "前",
+    "remaining": "剩余",
+    "expired": "已过期",
+    "never": "永不"
+  },
+  "chat": {
+    "placeholder": "输入消息... (/ 命令)",
+    "send": "发送消息",
+    "newChat": "新对话",
+    "newChatConfirm": "开始新对话？",
+    "settings": "机器人设置",
+    "aiEnabled": "AI响应已启用",
+    "commandMode": "命令模式（无代理）",
+    "sessionLoading": "加载会话中...",
+    "taskRunning": "任务进行中",
+    "taskCompleted": "任务完成",
+    "taskFailed": "任务失败",
+    "commandResult": "命令结果",
+    "hint": "Enter发送 • Shift+Enter换行 • / 命令"
+  },
+  "commands": {
+    "categories": {
+      "build": "构建/测试",
+      "git": "Git（只读）",
+      "project": "项目信息",
+      "agent": "代理",
+      "ai": "AI"
+    },
+    "build": {
+      "name": "构建",
+      "desc": "构建项目"
+    },
+    "test": {
+      "name": "测试",
+      "desc": "运行测试"
+    },
+    "lint": {
+      "name": "检查",
+      "desc": "代码检查"
+    },
+    "format": {
+      "name": "格式化",
+      "desc": "代码格式化"
+    },
+    "typecheck": {
+      "name": "类型检查",
+      "desc": "类型检查"
+    },
+    "status": {
+      "name": "状态",
+      "desc": "Git状态"
+    },
+    "diff": {
+      "name": "差异",
+      "desc": "查看更改"
+    },
+    "files": {
+      "name": "文件",
+      "desc": "文件列表"
+    },
+    "tree": {
+      "name": "目录树",
+      "desc": "目录结构"
+    },
+    "info": {
+      "name": "信息",
+      "desc": "项目信息"
+    },
+    "agents": {
+      "name": "代理",
+      "desc": "代理列表"
+    },
+    "skills": {
+      "name": "技能",
+      "desc": "技能列表"
+    },
+    "help": {
+      "name": "帮助",
+      "desc": "帮助"
+    },
+    "ask": {
+      "name": "提问",
+      "desc": "Claude Code任务"
+    }
+  },
+  "agent": {
+    "title": "代理",
+    "management": "代理管理",
+    "selector": "选择代理",
+    "ping": "Ping",
+    "kick": "断开",
+    "noTeam": "无团队",
+    "registered": "已注册代理",
+    "connected": "已连接代理",
+    "cleanup": "清理过期代理",
+    "autoSelect": "自动选择",
+    "auto": "自动",
+    "onlineCount": "{{count}}个在线",
+    "lastAccess": "最后访问",
+    "noAgents": "没有已连接的代理",
+    "noAgentsHint": "代理连接后将显示在这里",
+    "noRegistered": "没有已注册的代理",
+    "confirmKick": "断开此代理？",
+    "confirmDelete": "删除此代理？"
+  },
+  "admin": {
+    "dashboard": "管理员仪表板",
+    "tabs": {
+      "overview": "概览",
+      "agents": "代理",
+      "projects": "项目",
+      "users": "用户",
+      "invites": "邀请链接",
+      "ai": "AI设置",
+      "tokens": "令牌管理",
+      "server": "服务器设置"
+    },
+    "stats": {
+      "title": "系统状态",
+      "users": "用户",
+      "invites": "邀请链接",
+      "agents": "代理",
+      "aiResponse": "AI响应"
+    },
+    "quickActions": {
+      "title": "快速操作",
+      "createInvite": "+ 创建邀请",
+      "manageUsers": "管理用户",
+      "manageAgents": "管理代理",
+      "manageProjects": "管理项目"
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "bot": "机器人设置",
+    "team": "团队",
+    "preset": "选择预设",
+    "custom": "自定义",
+    "darkMode": "深色模式",
+    "lightMode": "浅色模式",
+    "language": "语言"
+  },
+  "bot": {
+    "name": "机器人名称",
+    "namePlaceholder": "请输入机器人名称",
+    "style": "说话风格",
+    "avatar": "头像",
+    "greeting": "问候语",
+    "greetingPlaceholder": "请输入问候语",
+    "color": "主题颜色",
+    "preview": "预览",
+    "noName": "未命名",
+    "styles": {
+      "cute": "可爱",
+      "friendly": "友好",
+      "tsundere": "傲娇",
+      "butler": "管家",
+      "formal": "正式"
+    },
+    "styleDescs": {
+      "cute": "可爱语气，大量使用表情",
+      "friendly": "亲切温暖的说话方式",
+      "tsundere": "装酷但其实很温柔",
+      "butler": "礼貌而正式的说话方式",
+      "formal": "商务风格，简洁"
+    },
+    "greetings": {
+      "cute": "你好呀~ 祝你今天开心！🌸✨",
+      "friendly": "嗨！今天有什么可以帮你的？随便说 😊",
+      "tsundere": "哼，什么嘛...需要帮忙吗？没办法呢...",
+      "butler": "您好，主人。随时为您效劳。",
+      "formal": "您好。有什么可以帮您的吗？"
+    },
+    "colors": {
+      "coral": "珊瑚",
+      "lavender": "薰衣草",
+      "mint": "薄荷",
+      "lemon": "柠檬",
+      "sky": "天空",
+      "rose": "玫瑰"
+    },
+    "presets": {
+      "mochi": "糯糯",
+      "luna": "露娜",
+      "mint": "薄荷",
+      "alfred": "阿尔弗雷德",
+      "sunny": "阳光"
+    }
+  },
+  "team": {
+    "title": "团队",
+    "settings": "团队设置",
+    "name": "团队名称",
+    "description": "团队描述",
+    "members": "成员",
+    "noTeams": "还没有团队",
+    "noTeamsHint": "创建团队来共享项目",
+    "createTeam": "+ 创建团队",
+    "editTeam": "编辑团队",
+    "deleteTeam": "删除团队",
+    "leaveTeam": "退出团队",
+    "namePlaceholder": "输入团队名称",
+    "descriptionPlaceholder": "团队描述（可选）",
+    "confirmDelete": "删除此团队？",
+    "confirmLeave": "退出此团队？"
+  },
+  "invite": {
+    "title": "邀请链接",
+    "create": "创建邀请",
+    "createNew": "创建新邀请链接",
+    "expires": "过期时间",
+    "maxUses": "最大使用次数",
+    "uses": "使用次数",
+    "link": "邀请链接",
+    "copyLink": "复制链接",
+    "deactivate": "停用",
+    "noInvites": "没有活动的邀请链接",
+    "expiresOptions": {
+      "1day": "1天",
+      "7days": "7天",
+      "30days": "30天",
+      "never": "永不过期"
+    },
+    "maxUsesOptions": {
+      "1": "1次",
+      "5": "5次",
+      "10": "10次",
+      "unlimited": "无限制"
+    }
+  },
+  "user": {
+    "title": "用户",
+    "nickname": "昵称",
+    "role": "角色",
+    "joinedAt": "加入时间",
+    "noUsers": "没有已注册的用户",
+    "changeRole": "更改角色",
+    "deleteUser": "删除用户",
+    "confirmDelete": "删除此用户？"
+  },
+  "project": {
+    "title": "项目",
+    "management": "项目管理",
+    "name": "项目名称",
+    "description": "项目描述",
+    "commands": "允许的命令",
+    "noProjects": "没有项目",
+    "createProject": "+ 创建项目",
+    "editProject": "编辑项目",
+    "deleteProject": "删除项目"
+  },
+  "token": {
+    "title": "令牌",
+    "management": "令牌管理",
+    "create": "创建令牌",
+    "revoke": "撤销",
+    "noTokens": "没有创建的令牌",
+    "copyToken": "复制令牌",
+    "tokenHint": "此令牌只显示一次，请复制并安全保存。",
+    "confirmRevoke": "撤销此令牌？"
+  },
+  "ai": {
+    "title": "AI设置",
+    "apiKey": "API密钥",
+    "apiKeyPlaceholder": "sk-ant-...",
+    "apiKeyHint": "从Anthropic Console获取API密钥",
+    "saveKey": "保存API密钥",
+    "removeKey": "删除API密钥",
+    "status": "AI状态",
+    "source": "来源",
+    "enabled": "AI响应已启用",
+    "disabled": "AI响应已禁用"
+  },
+  "server": {
+    "title": "服务器设置",
+    "webBaseUrl": "Web基础URL",
+    "corsOrigins": "CORS来源",
+    "saveSettings": "保存设置"
+  },
+  "auth": {
+    "login": "登录",
+    "logout": "登出",
+    "register": "创建账户",
+    "changePassword": "修改密码",
+    "username": "用户名",
+    "password": "密码",
+    "newUsername": "新用户名",
+    "newPassword": "新密码",
+    "confirmPassword": "确认密码",
+    "nickname": "昵称",
+    "usernamePlaceholder": "输入用户名",
+    "passwordPlaceholder": "输入密码",
+    "nicknamePlaceholder": "输入昵称（2-20字符）",
+    "loginButton": "登录",
+    "loggingIn": "登录中...",
+    "registerButton": "创建账户",
+    "registering": "创建中...",
+    "changeButton": "修改",
+    "changing": "修改中...",
+    "masterSetup": "主账户设置",
+    "masterSetupNotice": "为了安全，请修改主账户信息。",
+    "masterSetupRequired": "修改初始密码后可进行外部访问。",
+    "firstLogin": "首次登录",
+    "firstLoginNotice": "默认账户: master / relaya123"
+  },
+  "join": {
+    "title": "加入Relaya",
+    "subtitle": "通过邀请链接加入",
+    "nickname": "昵称",
+    "nicknamePlaceholder": "输入昵称",
+    "nicknameHint": "2-20字符，可使用表情符号",
+    "joinButton": "加入",
+    "joining": "加入中...",
+    "invalidCode": "没有邀请码",
+    "validating": "验证邀请码..."
+  },
+  "errors": {
+    "serverConnect": "无法连接到服务器...",
+    "invalidInvite": "无效或已过期的邀请链接",
+    "noAgents": "目前没有可用的代理...",
+    "agentOffline": "所选代理已离线...",
+    "unauthorized": "未授权",
+    "notFound": "未找到",
+    "serverError": "服务器错误",
+    "networkError": "网络错误",
+    "invalidInput": "输入无效",
+    "sessionExpired": "会话已过期，请重新登录。",
+    "setupIncomplete": "服务器设置未完成",
+    "contactAdmin": "请联系管理员",
+    "unknown": "未知错误",
+    "responseError": "生成响应时出错",
+    "commandExecution": "执行命令时出错..."
+  },
+  "success": {
+    "saved": "已保存",
+    "created": "已创建",
+    "deleted": "已删除",
+    "copied": "已复制",
+    "updated": "已更新"
+  }
+}

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useBot, transformMessage } from '../context/BotContext'
 import { ChatHeader } from '../components/ChatHeader'
 import { MessageBubble } from '../components/MessageBubble'
@@ -48,6 +49,7 @@ function parseCommand(input: string): { commandId: string; args: string[] } | nu
 }
 
 export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
+  const { t } = useTranslation()
   const { bot } = useBot()
   const { token } = useAuth()
 
@@ -102,13 +104,13 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     }
   }, [])
 
-  // 새 대화 시작 핸들러
+  // New chat handler
   const handleNewChat = useCallback(async () => {
-    if (confirm('새 대화를 시작하시겠습니까?')) {
+    if (confirm(t('chat.newChatConfirm'))) {
       await clearSession()
       setGreetingSent(false)
     }
-  }, [clearSession])
+  }, [clearSession, t])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -241,7 +243,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
       })
     } catch (err) {
       console.error('Command error:', err)
-      await addBotMessage('명령을 실행하는 데 문제가 발생했어...', 'error')
+      await addBotMessage(t('errors.commandExecution'), 'error')
     } finally {
       setIsTyping(false)
     }
@@ -260,7 +262,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
         timestamp: new Date().toISOString()
       })
       setIsTyping(false)
-      await addBotMessage('서버에 연결할 수 없어... 나중에 다시 시도해줘!', 'error')
+      await addBotMessage(t('errors.serverConnect'), 'error')
       return
     }
 
@@ -273,7 +275,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
         timestamp: new Date().toISOString()
       })
       setIsTyping(false)
-      await addBotMessage('세션을 불러오는 중이야... 잠시 후 다시 시도해줘!', 'error')
+      await addBotMessage(t('chat.sessionLoading'), 'error')
       return
     }
 
@@ -295,8 +297,8 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
           sender: 'user',
           timestamp: new Date().toISOString()
         })
-        const errorMessage = err instanceof Error ? err.message : '알 수 없는 오류'
-        await addBotMessage(`응답 생성 중 문제가 발생했어: ${errorMessage}`, 'error')
+        const errorMessage = err instanceof Error ? err.message : t('errors.unknown')
+        await addBotMessage(`${t('errors.responseError')}: ${errorMessage}`, 'error')
       }
       setIsTyping(false)
       return
@@ -321,7 +323,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
     // Check agents for commands
     if (currentAgents.length === 0) {
       setIsTyping(false)
-      await addBotMessage('지금 일할 수 있는 에이전트가 없어... Agent를 먼저 실행해줘!', 'error')
+      await addBotMessage(t('errors.noAgents'), 'error')
       return
     }
 
@@ -332,7 +334,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
       agent = currentAgents.find(a => a.agentId === selectedAgentId)
       if (!agent) {
         setIsTyping(false)
-        await addBotMessage('선택한 에이전트가 오프라인이야... 다른 에이전트를 선택해줘!', 'error')
+        await addBotMessage(t('errors.agentOffline'), 'error')
         return
       }
     } else {
@@ -353,7 +355,7 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
 
       setIsTyping(false)
       const msgId = await addBotMessage(
-        `${command.commandId} 실행중...`,
+        `${command.commandId} ${t('status.running')}...`,
         'running',
         job.id
       )
@@ -367,18 +369,18 @@ export function ChatScreen({ onOpenSettings }: ChatScreenProps) {
 
       if (result.status === 'succeeded') {
         updateMessage(msgId, {
-          content: transformMessage(`${command.commandId} 완료! 성공했어~`, bot.style),
+          content: transformMessage(`${command.commandId} ${t('status.completed')}!`, bot.style),
           status: 'success'
         })
       } else {
         updateMessage(msgId, {
-          content: transformMessage(`${command.commandId} 실패... ${result.error || ''}`, bot.style),
+          content: transformMessage(`${command.commandId} ${t('status.failed')}... ${result.error || ''}`, bot.style),
           status: 'error'
         })
       }
     } catch (err) {
       setIsTyping(false)
-      await addBotMessage(`에러가 발생했어: ${err instanceof Error ? err.message : '알 수 없는 오류'}`, 'error')
+      await addBotMessage(`${t('status.error')}: ${err instanceof Error ? err.message : t('errors.unknown')}`, 'error')
     }
   }
 

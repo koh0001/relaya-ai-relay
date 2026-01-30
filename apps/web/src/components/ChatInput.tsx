@@ -1,24 +1,25 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import './ChatInput.css'
 
 const MAX_MESSAGE_LENGTH = 4000
 
-// 슬래시 명령어 정의
-const SLASH_COMMANDS = [
-  { command: '/build', description: '프로젝트 빌드', category: '빌드' },
-  { command: '/test', description: '테스트 실행', category: '빌드' },
-  { command: '/lint', description: '린트 검사', category: '빌드' },
-  { command: '/format', description: '코드 포맷팅', category: '빌드' },
-  { command: '/typecheck', description: '타입 체크', category: '빌드' },
-  { command: '/status', description: 'Git 상태 확인', category: 'Git' },
-  { command: '/diff', description: '변경 내용 비교', category: 'Git' },
-  { command: '/files', description: '파일 목록', category: '정보' },
-  { command: '/tree', description: '디렉토리 구조', category: '정보' },
-  { command: '/info', description: '프로젝트 정보', category: '정보' },
-  { command: '/agents', description: '에이전트 목록', category: '시스템' },
-  { command: '/skills', description: '스킬 목록', category: '시스템' },
-  { command: '/help', description: '도움말', category: '시스템' },
-  { command: '/dev', description: 'Claude Code 작업', category: '개발' },
+// Slash command definitions (keys for i18n)
+const SLASH_COMMAND_DEFS = [
+  { command: '/build', descKey: 'commands.build.desc', categoryKey: 'commands.categories.build' },
+  { command: '/test', descKey: 'commands.test.desc', categoryKey: 'commands.categories.build' },
+  { command: '/lint', descKey: 'commands.lint.desc', categoryKey: 'commands.categories.build' },
+  { command: '/format', descKey: 'commands.format.desc', categoryKey: 'commands.categories.build' },
+  { command: '/typecheck', descKey: 'commands.typecheck.desc', categoryKey: 'commands.categories.build' },
+  { command: '/status', descKey: 'commands.status.desc', categoryKey: 'commands.categories.git' },
+  { command: '/diff', descKey: 'commands.diff.desc', categoryKey: 'commands.categories.git' },
+  { command: '/files', descKey: 'commands.files.desc', categoryKey: 'commands.categories.project' },
+  { command: '/tree', descKey: 'commands.tree.desc', categoryKey: 'commands.categories.project' },
+  { command: '/info', descKey: 'commands.info.desc', categoryKey: 'commands.categories.project' },
+  { command: '/agents', descKey: 'commands.agents.desc', categoryKey: 'commands.categories.agent' },
+  { command: '/skills', descKey: 'commands.skills.desc', categoryKey: 'commands.categories.agent' },
+  { command: '/help', descKey: 'commands.help.desc', categoryKey: 'commands.categories.agent' },
+  { command: '/dev', descKey: 'commands.ask.desc', categoryKey: 'commands.categories.ai' },
 ]
 
 interface ChatInputProps {
@@ -27,9 +28,10 @@ interface ChatInputProps {
 }
 
 export function ChatInput({ onSend, disabled }: ChatInputProps) {
+  const { t } = useTranslation()
   const [message, setMessage] = useState('')
   const [showAutocomplete, setShowAutocomplete] = useState(false)
-  const [filteredCommands, setFilteredCommands] = useState(SLASH_COMMANDS)
+  const [filteredCommands, setFilteredCommands] = useState(SLASH_COMMAND_DEFS)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const autocompleteRef = useRef<HTMLDivElement>(null)
@@ -40,12 +42,12 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
     if (value.length <= MAX_MESSAGE_LENGTH) {
       setMessage(value)
 
-      // 슬래시 명령어 자동완성 체크
+      // Slash command autocomplete check
       if (value.startsWith('/') && !value.includes(' ')) {
         const query = value.toLowerCase()
-        const filtered = SLASH_COMMANDS.filter(cmd =>
+        const filtered = SLASH_COMMAND_DEFS.filter(cmd =>
           cmd.command.toLowerCase().startsWith(query) ||
-          cmd.description.toLowerCase().includes(query.slice(1))
+          t(cmd.descKey).toLowerCase().includes(query.slice(1))
         )
         setFilteredCommands(filtered)
         setShowAutocomplete(filtered.length > 0)
@@ -136,7 +138,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
 
   return (
     <div className="chat-input-container">
-      {/* 슬래시 명령어 자동완성 */}
+      {/* Slash command autocomplete */}
       {showAutocomplete && (
         <div className="autocomplete-dropdown" ref={autocompleteRef}>
           {filteredCommands.map((cmd, index) => (
@@ -147,8 +149,8 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
               onMouseEnter={() => setSelectedIndex(index)}
             >
               <span className="autocomplete-command">{cmd.command}</span>
-              <span className="autocomplete-desc">{cmd.description}</span>
-              <span className="autocomplete-category">{cmd.category}</span>
+              <span className="autocomplete-desc">{t(cmd.descKey)}</span>
+              <span className="autocomplete-category">{t(cmd.categoryKey)}</span>
             </div>
           ))}
         </div>
@@ -158,7 +160,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         <textarea
           ref={textareaRef}
           className="chat-input"
-          placeholder="메시지를 입력하세요... (/ 로 명령어)"
+          placeholder={t('chat.placeholder')}
           value={message}
           onChange={handleChange}
           maxLength={MAX_MESSAGE_LENGTH}
@@ -171,7 +173,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           className={`send-btn ${message.trim() ? 'active' : ''}`}
           onClick={handleSubmit}
           disabled={!message.trim() || disabled}
-          aria-label="메시지 보내기"
+          aria-label={t('chat.send')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path
@@ -193,7 +195,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
       </div>
 
       <div className="input-hint">
-        <span>Enter로 전송 • Shift+Enter로 줄바꿈 • / 명령어</span>
+        <span>{t('chat.hint')}</span>
       </div>
     </div>
   )

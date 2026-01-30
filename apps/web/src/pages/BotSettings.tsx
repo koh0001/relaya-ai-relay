@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useBot, BotPersonality } from '../context/BotContext'
 import { AvatarUploader } from '../components/AvatarUploader'
 import { AvatarDisplay } from '../components/AvatarDisplay'
 import { TeamSettings } from '../components/TeamSettings'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
+import { languages } from '../i18n/config'
 import type { Avatar } from '@relaya/shared'
 import './BotSettings.css'
 
@@ -14,24 +16,25 @@ interface BotSettingsProps {
 }
 
 const COLOR_OPTIONS = [
-  { name: '코랄', value: '#ff8a80' },
-  { name: '라벤더', value: '#b39ddb' },
-  { name: '민트', value: '#80cbc4' },
-  { name: '레몬', value: '#ffb74d' },
-  { name: '스카이', value: '#64b5f6' },
-  { name: '로즈', value: '#f48fb1' },
+  { key: 'coral', value: '#ff8a80' },
+  { key: 'lavender', value: '#b39ddb' },
+  { key: 'mint', value: '#80cbc4' },
+  { key: 'lemon', value: '#ffb74d' },
+  { key: 'sky', value: '#64b5f6' },
+  { key: 'rose', value: '#f48fb1' },
 ]
 
-const STYLE_OPTIONS: { id: BotPersonality['style']; name: string; desc: string; greeting: string }[] = [
-  { id: 'cute', name: '귀여운', desc: '~말투, 이모지 많이 사용', greeting: '안녕하세용~ 오늘도 좋은 하루 보내세요! 🌸✨' },
-  { id: 'friendly', name: '친근한', desc: '편하고 따뜻한 말투', greeting: '안녕! 오늘 뭐 도와줄까? 편하게 말해줘 😊' },
-  { id: 'tsundere', name: '츤데레', desc: '쿨한 척 하지만 다정함', greeting: '흥, 뭐야... 도움이 필요한 거야? 어쩔 수 없지...' },
-  { id: 'butler', name: '집사', desc: '정중하고 격식있는 말투', greeting: '안녕하십니까, 주인님. 무엇이든 도와드리겠습니다.' },
-  { id: 'formal', name: '공식적', desc: '비즈니스 톤, 깔끔함', greeting: '안녕하세요. 무엇을 도와드릴까요?' },
+const STYLE_OPTIONS: { id: BotPersonality['style']; key: string }[] = [
+  { id: 'cute', key: 'cute' },
+  { id: 'friendly', key: 'friendly' },
+  { id: 'tsundere', key: 'tsundere' },
+  { id: 'butler', key: 'butler' },
+  { id: 'formal', key: 'formal' },
 ]
 
 export function BotSettings({ onClose }: BotSettingsProps) {
   const navigate = useNavigate()
+  const { t, i18n } = useTranslation()
   const { bot, setBot, availableBots, setCustomBot } = useBot()
   const { isAdmin } = useAuth()
   const { isDark, toggleTheme } = useTheme()
@@ -53,10 +56,11 @@ export function BotSettings({ onClose }: BotSettingsProps) {
   const handleStyleChange = (styleId: BotPersonality['style']) => {
     setCustomStyle(styleId)
     // 스타일 변경 시 해당 스타일의 기본 인사말로 변경
-    const styleOption = STYLE_OPTIONS.find(s => s.id === styleId)
-    if (styleOption) {
-      setCustomGreeting(styleOption.greeting)
-    }
+    setCustomGreeting(t(`bot.greetings.${styleId}`))
+  }
+
+  const handleLanguageChange = (langCode: string) => {
+    i18n.changeLanguage(langCode)
   }
 
   const handleCustomSave = () => {
@@ -75,18 +79,18 @@ export function BotSettings({ onClose }: BotSettingsProps) {
   return (
     <div className="settings-page">
       <header className="settings-header">
-        <button className="back-btn" onClick={onClose}>
+        <button className="back-btn" onClick={onClose} aria-label={t('common.back')}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
         </button>
-        <h1>설정</h1>
+        <h1>{t('settings.title')}</h1>
         <div className="header-actions">
           {isAdmin && (
             <button
               className="dashboard-btn"
               onClick={() => navigate('/dashboard')}
-              title="관리자 대시보드"
+              title={t('admin.dashboard')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="3" y="3" width="7" height="7" />
@@ -96,7 +100,7 @@ export function BotSettings({ onClose }: BotSettingsProps) {
               </svg>
             </button>
           )}
-          <button className="theme-toggle-btn" onClick={toggleTheme} title={isDark ? '라이트 모드' : '다크 모드'}>
+          <button className="theme-toggle-btn" onClick={toggleTheme} title={isDark ? t('settings.lightMode') : t('settings.darkMode')}>
             {isDark ? (
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="5" />
@@ -124,13 +128,13 @@ export function BotSettings({ onClose }: BotSettingsProps) {
           className={`settings-tab ${activeTab === 'bot' ? 'active' : ''}`}
           onClick={() => setActiveTab('bot')}
         >
-          봇 설정
+          {t('settings.bot')}
         </button>
         <button
           className={`settings-tab ${activeTab === 'teams' ? 'active' : ''}`}
           onClick={() => setActiveTab('teams')}
         >
-          팀
+          {t('settings.team')}
         </button>
       </div>
 
@@ -139,19 +143,36 @@ export function BotSettings({ onClose }: BotSettingsProps) {
           <TeamSettings />
         ) : (
           <>
+            {/* Language Selector */}
+            <div className="setting-group language-selector">
+              <label className="setting-label">{t('settings.language')}</label>
+              <div className="language-grid">
+                {languages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    className={`language-option ${i18n.language === lang.code ? 'selected' : ''}`}
+                    onClick={() => handleLanguageChange(lang.code)}
+                  >
+                    <span className="language-flag">{lang.flag}</span>
+                    <span className="language-name">{lang.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Mode Toggle */}
             <div className="mode-toggle">
               <button
                 className={`mode-btn ${mode === 'preset' ? 'active' : ''}`}
                 onClick={() => setMode('preset')}
               >
-                프리셋 선택
+                {t('settings.preset')}
               </button>
               <button
                 className={`mode-btn ${mode === 'custom' ? 'active' : ''}`}
                 onClick={() => setMode('custom')}
               >
-                직접 만들기
+                {t('settings.custom')}
               </button>
             </div>
 
@@ -170,7 +191,7 @@ export function BotSettings({ onClose }: BotSettingsProps) {
                     <div className="preset-info">
                       <span className="preset-name">{preset.name}</span>
                       <span className="preset-style">
-                        {STYLE_OPTIONS.find(s => s.id === preset.style)?.name}
+                        {t(`bot.styles.${preset.style}`)}
                       </span>
                     </div>
                     <div className="preset-greeting">{preset.greeting}</div>
@@ -185,20 +206,20 @@ export function BotSettings({ onClose }: BotSettingsProps) {
               <div className="custom-builder">
                 {/* Name */}
                 <div className="setting-group">
-                  <label className="setting-label">봇 이름</label>
+                  <label className="setting-label">{t('bot.name')}</label>
                   <input
                     type="text"
                     className="setting-input"
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    placeholder="봇의 이름을 입력하세요"
+                    placeholder={t('bot.namePlaceholder')}
                     maxLength={10}
                   />
                 </div>
 
                 {/* Avatar */}
                 <div className="setting-group">
-                  <label className="setting-label">아바타</label>
+                  <label className="setting-label">{t('bot.avatar')}</label>
                   <AvatarUploader
                     value={customAvatar}
                     onChange={setCustomAvatar}
@@ -208,7 +229,7 @@ export function BotSettings({ onClose }: BotSettingsProps) {
 
                 {/* Color */}
                 <div className="setting-group">
-                  <label className="setting-label">테마 색상</label>
+                  <label className="setting-label">{t('bot.color')}</label>
                   <div className="color-grid">
                     {COLOR_OPTIONS.map((color) => (
                       <button
@@ -216,7 +237,7 @@ export function BotSettings({ onClose }: BotSettingsProps) {
                         className={`color-option ${customColor === color.value ? 'selected' : ''}`}
                         style={{ background: color.value }}
                         onClick={() => setCustomColor(color.value)}
-                        title={color.name}
+                        title={t(`bot.colors.${color.key}`)}
                       >
                         {customColor === color.value && 'v'}
                       </button>
@@ -226,7 +247,7 @@ export function BotSettings({ onClose }: BotSettingsProps) {
 
                 {/* Style */}
                 <div className="setting-group">
-                  <label className="setting-label">말투 스타일</label>
+                  <label className="setting-label">{t('bot.style')}</label>
                   <div className="style-list">
                     {STYLE_OPTIONS.map((style) => (
                       <button
@@ -234,8 +255,8 @@ export function BotSettings({ onClose }: BotSettingsProps) {
                         className={`style-option ${customStyle === style.id ? 'selected' : ''}`}
                         onClick={() => handleStyleChange(style.id)}
                       >
-                        <span className="style-name">{style.name}</span>
-                        <span className="style-desc">{style.desc}</span>
+                        <span className="style-name">{t(`bot.styles.${style.key}`)}</span>
+                        <span className="style-desc">{t(`bot.styleDescs.${style.key}`)}</span>
                       </button>
                     ))}
                   </div>
@@ -243,12 +264,12 @@ export function BotSettings({ onClose }: BotSettingsProps) {
 
                 {/* Greeting */}
                 <div className="setting-group">
-                  <label className="setting-label">인사말</label>
+                  <label className="setting-label">{t('bot.greeting')}</label>
                   <textarea
                     className="setting-textarea"
                     value={customGreeting}
                     onChange={(e) => setCustomGreeting(e.target.value)}
-                    placeholder="첫 인사말을 입력하세요"
+                    placeholder={t('bot.greetingPlaceholder')}
                     rows={2}
                     maxLength={100}
                   />
@@ -256,20 +277,20 @@ export function BotSettings({ onClose }: BotSettingsProps) {
 
                 {/* Preview */}
                 <div className="preview-section">
-                  <label className="setting-label">미리보기</label>
+                  <label className="setting-label">{t('bot.preview')}</label>
                   <div className="preview-bubble">
                     <div className="preview-avatar">
                       <AvatarDisplay avatar={customAvatar} size="lg" color={customColor} />
                     </div>
                     <div className="preview-content">
                       <div className="preview-header">
-                        <span className="preview-name">{customName || '이름 없음'}</span>
+                        <span className="preview-name">{customName || t('bot.noName')}</span>
                         <span className="preview-style" style={{ color: customColor }}>
-                          {STYLE_OPTIONS.find(s => s.id === customStyle)?.name}
+                          {t(`bot.styles.${customStyle}`)}
                         </span>
                       </div>
                       <div className="preview-message" style={{ borderColor: `${customColor}30` }}>
-                        {customGreeting || '인사말을 입력하세요'}
+                        {customGreeting || t('bot.greetingPlaceholder')}
                       </div>
                     </div>
                   </div>
@@ -281,7 +302,7 @@ export function BotSettings({ onClose }: BotSettingsProps) {
                   onClick={handleCustomSave}
                   disabled={!customName.trim()}
                 >
-                  저장하기
+                  {t('common.save')}
                 </button>
               </div>
             )}

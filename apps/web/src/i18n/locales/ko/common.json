@@ -1,0 +1,404 @@
+{
+  "common": {
+    "loading": "로딩 중...",
+    "save": "저장",
+    "saving": "저장 중...",
+    "cancel": "취소",
+    "delete": "삭제",
+    "deleting": "삭제 중...",
+    "confirm": "확인",
+    "back": "뒤로",
+    "refresh": "새로고침",
+    "copy": "복사",
+    "copied": "복사됨",
+    "close": "닫기",
+    "create": "생성",
+    "creating": "생성 중...",
+    "edit": "수정",
+    "next": "다음",
+    "skip": "건너뛰기",
+    "submit": "제출",
+    "search": "검색",
+    "clear": "지우기",
+    "yes": "예",
+    "no": "아니오",
+    "on": "ON",
+    "off": "OFF",
+    "enable": "활성화",
+    "disable": "비활성화",
+    "enabled": "활성화됨",
+    "disabled": "비활성화됨",
+    "active": "활성",
+    "inactive": "비활성",
+    "unlimited": "무제한",
+    "none": "없음",
+    "all": "전체",
+    "details": "자세히 보기",
+    "moreContent": "내용이 더 있습니다..."
+  },
+  "status": {
+    "online": "온라인",
+    "offline": "오프라인",
+    "busy": "작업 중",
+    "connecting": "연결 중...",
+    "disconnected": "연결 끊김",
+    "error": "오류",
+    "success": "성공",
+    "pending": "대기중",
+    "running": "실행 중",
+    "completed": "완료",
+    "failed": "실패"
+  },
+  "roles": {
+    "master": "마스터",
+    "admin": "관리자",
+    "user": "사용자",
+    "owner": "소유자",
+    "member": "멤버"
+  },
+  "time": {
+    "days": "일",
+    "hours": "시간",
+    "minutes": "분",
+    "seconds": "초",
+    "ago": "전",
+    "remaining": "남음",
+    "expired": "만료됨",
+    "never": "없음"
+  },
+  "chat": {
+    "placeholder": "메시지를 입력하세요... (/ 로 명령어)",
+    "send": "메시지 보내기",
+    "newChat": "새 대화",
+    "newChatConfirm": "새 대화를 시작하시겠습니까?",
+    "settings": "봇 설정",
+    "aiEnabled": "AI 응답 활성화",
+    "commandMode": "명령 모드 (에이전트 없음)",
+    "sessionLoading": "세션을 불러오는 중이야...",
+    "taskRunning": "작업 진행중",
+    "taskCompleted": "작업 완료",
+    "taskFailed": "작업 실패",
+    "commandResult": "명령 결과",
+    "hint": "Enter로 전송 • Shift+Enter로 줄바꿈 • / 명령어"
+  },
+  "commands": {
+    "categories": {
+      "build": "빌드/테스트",
+      "git": "Git (읽기전용)",
+      "project": "프로젝트 정보",
+      "agent": "에이전트",
+      "ai": "AI"
+    },
+    "build": {
+      "name": "빌드",
+      "desc": "프로젝트 빌드"
+    },
+    "test": {
+      "name": "테스트",
+      "desc": "테스트 실행"
+    },
+    "lint": {
+      "name": "린트",
+      "desc": "린트 검사"
+    },
+    "format": {
+      "name": "포맷",
+      "desc": "코드 포맷팅"
+    },
+    "typecheck": {
+      "name": "타입체크",
+      "desc": "타입 체크"
+    },
+    "status": {
+      "name": "상태",
+      "desc": "Git 상태 확인"
+    },
+    "diff": {
+      "name": "변경내용",
+      "desc": "변경 내용 비교"
+    },
+    "files": {
+      "name": "파일",
+      "desc": "파일 목록"
+    },
+    "tree": {
+      "name": "트리",
+      "desc": "디렉토리 구조"
+    },
+    "info": {
+      "name": "정보",
+      "desc": "프로젝트 정보"
+    },
+    "agents": {
+      "name": "에이전트",
+      "desc": "에이전트 목록"
+    },
+    "skills": {
+      "name": "스킬",
+      "desc": "스킬 목록"
+    },
+    "help": {
+      "name": "도움말",
+      "desc": "도움말"
+    },
+    "ask": {
+      "name": "질문",
+      "desc": "Claude Code 작업"
+    }
+  },
+  "agent": {
+    "title": "에이전트",
+    "management": "에이전트 관리",
+    "selector": "에이전트 선택",
+    "ping": "핑",
+    "kick": "종료",
+    "noTeam": "팀 없음",
+    "registered": "등록된 에이전트",
+    "connected": "연결된 에이전트",
+    "cleanup": "Stale 에이전트 정리",
+    "autoSelect": "자동 선택",
+    "auto": "자동",
+    "onlineCount": "{{count}}개 온라인",
+    "lastAccess": "마지막 접속",
+    "noAgents": "연결된 에이전트가 없습니다",
+    "noAgentsHint": "에이전트가 서버에 연결되면 여기에 표시됩니다",
+    "noRegistered": "등록된 에이전트가 없습니다",
+    "confirmKick": "이 에이전트 연결을 종료하시겠습니까?",
+    "confirmDelete": "이 에이전트를 삭제하시겠습니까?"
+  },
+  "admin": {
+    "dashboard": "관리자 대시보드",
+    "tabs": {
+      "overview": "개요",
+      "agents": "에이전트",
+      "projects": "프로젝트",
+      "users": "사용자",
+      "invites": "초대 링크",
+      "ai": "AI 설정",
+      "tokens": "토큰 관리",
+      "server": "서버 설정"
+    },
+    "stats": {
+      "title": "시스템 현황",
+      "users": "사용자",
+      "invites": "초대 링크",
+      "agents": "에이전트",
+      "aiResponse": "AI 응답"
+    },
+    "quickActions": {
+      "title": "빠른 작업",
+      "createInvite": "+ 초대 링크 생성",
+      "manageUsers": "사용자 관리",
+      "manageAgents": "에이전트 관리",
+      "manageProjects": "프로젝트 관리"
+    }
+  },
+  "settings": {
+    "title": "설정",
+    "bot": "봇 설정",
+    "team": "팀",
+    "preset": "프리셋 선택",
+    "custom": "직접 만들기",
+    "darkMode": "다크 모드",
+    "lightMode": "라이트 모드",
+    "language": "언어"
+  },
+  "bot": {
+    "name": "봇 이름",
+    "namePlaceholder": "봇의 이름을 입력하세요",
+    "style": "말투 스타일",
+    "avatar": "아바타",
+    "greeting": "인사말",
+    "greetingPlaceholder": "첫 인사말을 입력하세요",
+    "color": "테마 색상",
+    "preview": "미리보기",
+    "noName": "이름 없음",
+    "styles": {
+      "cute": "귀여운",
+      "friendly": "친근한",
+      "tsundere": "츤데레",
+      "butler": "집사",
+      "formal": "공식적"
+    },
+    "styleDescs": {
+      "cute": "~말투, 이모지 많이 사용",
+      "friendly": "편하고 따뜻한 말투",
+      "tsundere": "쿨한 척 하지만 다정함",
+      "butler": "정중하고 격식있는 말투",
+      "formal": "비즈니스 톤, 깔끔함"
+    },
+    "greetings": {
+      "cute": "안녕하세용~ 오늘도 좋은 하루 보내세요! 🌸✨",
+      "friendly": "안녕! 오늘 뭐 도와줄까? 편하게 말해줘 😊",
+      "tsundere": "흥, 뭐야... 도움이 필요한 거야? 어쩔 수 없지...",
+      "butler": "안녕하십니까, 주인님. 무엇이든 도와드리겠습니다.",
+      "formal": "안녕하세요. 무엇을 도와드릴까요?"
+    },
+    "colors": {
+      "coral": "코랄",
+      "lavender": "라벤더",
+      "mint": "민트",
+      "lemon": "레몬",
+      "sky": "스카이",
+      "rose": "로즈"
+    },
+    "presets": {
+      "mochi": "모치",
+      "luna": "루나",
+      "mint": "민트",
+      "alfred": "알프레드",
+      "sunny": "써니"
+    }
+  },
+  "team": {
+    "title": "팀",
+    "settings": "팀 설정",
+    "name": "팀 이름",
+    "description": "팀 설명",
+    "members": "멤버",
+    "noTeams": "아직 팀이 없습니다",
+    "noTeamsHint": "새 팀을 만들어 프로젝트를 공유하세요",
+    "createTeam": "+ 팀 생성",
+    "editTeam": "팀 수정",
+    "deleteTeam": "팀 삭제",
+    "leaveTeam": "팀 탈퇴",
+    "namePlaceholder": "팀 이름을 입력하세요",
+    "descriptionPlaceholder": "팀 설명 (선택)",
+    "confirmDelete": "이 팀을 삭제하시겠습니까?",
+    "confirmLeave": "이 팀에서 탈퇴하시겠습니까?"
+  },
+  "invite": {
+    "title": "초대 링크",
+    "create": "초대 링크 생성",
+    "createNew": "새 초대 링크 생성",
+    "expires": "만료 기간",
+    "maxUses": "최대 사용 횟수",
+    "uses": "사용 횟수",
+    "link": "초대 링크",
+    "copyLink": "링크 복사",
+    "deactivate": "비활성화",
+    "noInvites": "활성 초대 링크가 없습니다",
+    "expiresOptions": {
+      "1day": "1일",
+      "7days": "7일",
+      "30days": "30일",
+      "never": "무제한"
+    },
+    "maxUsesOptions": {
+      "1": "1회",
+      "5": "5회",
+      "10": "10회",
+      "unlimited": "무제한"
+    }
+  },
+  "user": {
+    "title": "사용자",
+    "nickname": "닉네임",
+    "role": "역할",
+    "joinedAt": "가입일",
+    "noUsers": "등록된 사용자가 없습니다",
+    "changeRole": "역할 변경",
+    "deleteUser": "사용자 삭제",
+    "confirmDelete": "이 사용자를 삭제하시겠습니까?"
+  },
+  "project": {
+    "title": "프로젝트",
+    "management": "프로젝트 관리",
+    "name": "프로젝트 이름",
+    "description": "프로젝트 설명",
+    "commands": "허용 명령어",
+    "noProjects": "프로젝트가 없습니다",
+    "createProject": "+ 프로젝트 생성",
+    "editProject": "프로젝트 수정",
+    "deleteProject": "프로젝트 삭제"
+  },
+  "token": {
+    "title": "토큰",
+    "management": "토큰 관리",
+    "create": "토큰 생성",
+    "revoke": "폐기",
+    "noTokens": "생성된 토큰이 없습니다",
+    "copyToken": "토큰 복사",
+    "tokenHint": "이 토큰은 한 번만 표시됩니다. 복사해서 안전하게 보관하세요.",
+    "confirmRevoke": "이 토큰을 폐기하시겠습니까?"
+  },
+  "ai": {
+    "title": "AI 설정",
+    "apiKey": "API 키",
+    "apiKeyPlaceholder": "sk-ant-...",
+    "apiKeyHint": "Anthropic Console에서 API 키를 발급받으세요",
+    "saveKey": "API 키 저장",
+    "removeKey": "API 키 삭제",
+    "status": "AI 상태",
+    "source": "소스",
+    "enabled": "AI 응답 활성화됨",
+    "disabled": "AI 응답 비활성화됨"
+  },
+  "server": {
+    "title": "서버 설정",
+    "webBaseUrl": "웹 기본 URL",
+    "corsOrigins": "CORS Origins",
+    "saveSettings": "설정 저장"
+  },
+  "auth": {
+    "login": "로그인",
+    "logout": "로그아웃",
+    "register": "계정 생성",
+    "changePassword": "비밀번호 변경",
+    "username": "아이디",
+    "password": "비밀번호",
+    "newUsername": "새 아이디",
+    "newPassword": "새 비밀번호",
+    "confirmPassword": "비밀번호 확인",
+    "nickname": "닉네임",
+    "usernamePlaceholder": "아이디를 입력하세요",
+    "passwordPlaceholder": "비밀번호를 입력하세요",
+    "nicknamePlaceholder": "닉네임을 입력하세요 (2-20자)",
+    "loginButton": "로그인",
+    "loggingIn": "로그인 중...",
+    "registerButton": "계정 생성",
+    "registering": "생성 중...",
+    "changeButton": "변경하기",
+    "changing": "변경 중...",
+    "masterSetup": "마스터 계정 설정",
+    "masterSetupNotice": "보안을 위해 마스터 계정 정보를 변경해야 합니다.",
+    "masterSetupRequired": "초기 비밀번호를 변경한 후 외부 접속이 가능합니다.",
+    "firstLogin": "첫 로그인",
+    "firstLoginNotice": "기본 계정: master / relaya123"
+  },
+  "join": {
+    "title": "Relaya 참여",
+    "subtitle": "초대 링크를 통해 참여합니다",
+    "nickname": "닉네임",
+    "nicknamePlaceholder": "닉네임을 입력하세요",
+    "nicknameHint": "2-20자, 이모지 사용 가능",
+    "joinButton": "참여하기",
+    "joining": "참여 중...",
+    "invalidCode": "초대 코드가 없습니다",
+    "validating": "초대 코드 확인 중..."
+  },
+  "errors": {
+    "serverConnect": "서버에 연결할 수 없어...",
+    "invalidInvite": "유효하지 않거나 만료된 초대 링크입니다",
+    "noAgents": "지금 일할 수 있는 에이전트가 없어...",
+    "agentOffline": "선택한 에이전트가 오프라인이야...",
+    "unauthorized": "권한이 없습니다",
+    "notFound": "찾을 수 없습니다",
+    "serverError": "서버 오류가 발생했습니다",
+    "networkError": "네트워크 오류가 발생했습니다",
+    "invalidInput": "입력값이 올바르지 않습니다",
+    "sessionExpired": "세션이 만료되었습니다. 다시 로그인해주세요.",
+    "setupIncomplete": "서버 설정이 완료되지 않았습니다",
+    "contactAdmin": "관리자에게 문의해주세요",
+    "unknown": "알 수 없는 오류",
+    "responseError": "응답 생성 중 문제가 발생했어",
+    "commandExecution": "명령을 실행하는 데 문제가 발생했어..."
+  },
+  "success": {
+    "saved": "저장되었습니다",
+    "created": "생성되었습니다",
+    "deleted": "삭제되었습니다",
+    "copied": "복사되었습니다",
+    "updated": "업데이트되었습니다"
+  }
+}

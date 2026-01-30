@@ -1,0 +1,404 @@
+{
+  "common": {
+    "loading": "読み込み中...",
+    "save": "保存",
+    "saving": "保存中...",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "deleting": "削除中...",
+    "confirm": "確認",
+    "back": "戻る",
+    "refresh": "更新",
+    "copy": "コピー",
+    "copied": "コピー済み",
+    "close": "閉じる",
+    "create": "作成",
+    "creating": "作成中...",
+    "edit": "編集",
+    "next": "次へ",
+    "skip": "スキップ",
+    "submit": "送信",
+    "search": "検索",
+    "clear": "クリア",
+    "yes": "はい",
+    "no": "いいえ",
+    "on": "ON",
+    "off": "OFF",
+    "enable": "有効化",
+    "disable": "無効化",
+    "enabled": "有効",
+    "disabled": "無効",
+    "active": "アクティブ",
+    "inactive": "非アクティブ",
+    "unlimited": "無制限",
+    "none": "なし",
+    "all": "すべて",
+    "details": "詳細を見る",
+    "moreContent": "続きがあります..."
+  },
+  "status": {
+    "online": "オンライン",
+    "offline": "オフライン",
+    "busy": "作業中",
+    "connecting": "接続中...",
+    "disconnected": "切断",
+    "error": "エラー",
+    "success": "成功",
+    "pending": "待機中",
+    "running": "実行中",
+    "completed": "完了",
+    "failed": "失敗"
+  },
+  "roles": {
+    "master": "マスター",
+    "admin": "管理者",
+    "user": "ユーザー",
+    "owner": "オーナー",
+    "member": "メンバー"
+  },
+  "time": {
+    "days": "日",
+    "hours": "時間",
+    "minutes": "分",
+    "seconds": "秒",
+    "ago": "前",
+    "remaining": "残り",
+    "expired": "期限切れ",
+    "never": "なし"
+  },
+  "chat": {
+    "placeholder": "メッセージを入力... (/ でコマンド)",
+    "send": "メッセージを送信",
+    "newChat": "新しい会話",
+    "newChatConfirm": "新しい会話を始めますか？",
+    "settings": "ボット設定",
+    "aiEnabled": "AI応答有効",
+    "commandMode": "コマンドモード (エージェントなし)",
+    "sessionLoading": "セッションを読み込み中...",
+    "taskRunning": "タスク進行中",
+    "taskCompleted": "タスク完了",
+    "taskFailed": "タスク失敗",
+    "commandResult": "コマンド結果",
+    "hint": "Enterで送信 • Shift+Enterで改行 • / コマンド"
+  },
+  "commands": {
+    "categories": {
+      "build": "ビルド/テスト",
+      "git": "Git (読み取り専用)",
+      "project": "プロジェクト情報",
+      "agent": "エージェント",
+      "ai": "AI"
+    },
+    "build": {
+      "name": "ビルド",
+      "desc": "プロジェクトをビルド"
+    },
+    "test": {
+      "name": "テスト",
+      "desc": "テストを実行"
+    },
+    "lint": {
+      "name": "リント",
+      "desc": "リント検査"
+    },
+    "format": {
+      "name": "フォーマット",
+      "desc": "コードフォーマット"
+    },
+    "typecheck": {
+      "name": "型チェック",
+      "desc": "型チェック"
+    },
+    "status": {
+      "name": "状態",
+      "desc": "Git状態"
+    },
+    "diff": {
+      "name": "差分",
+      "desc": "変更内容を表示"
+    },
+    "files": {
+      "name": "ファイル",
+      "desc": "ファイル一覧"
+    },
+    "tree": {
+      "name": "ツリー",
+      "desc": "ディレクトリ構造"
+    },
+    "info": {
+      "name": "情報",
+      "desc": "プロジェクト情報"
+    },
+    "agents": {
+      "name": "エージェント",
+      "desc": "エージェント一覧"
+    },
+    "skills": {
+      "name": "スキル",
+      "desc": "スキル一覧"
+    },
+    "help": {
+      "name": "ヘルプ",
+      "desc": "ヘルプ"
+    },
+    "ask": {
+      "name": "質問",
+      "desc": "Claude Codeタスク"
+    }
+  },
+  "agent": {
+    "title": "エージェント",
+    "management": "エージェント管理",
+    "selector": "エージェント選択",
+    "ping": "Ping",
+    "kick": "切断",
+    "noTeam": "チームなし",
+    "registered": "登録済みエージェント",
+    "connected": "接続済みエージェント",
+    "cleanup": "古いエージェントを整理",
+    "autoSelect": "自動選択",
+    "auto": "自動",
+    "onlineCount": "{{count}}台オンライン",
+    "lastAccess": "最終アクセス",
+    "noAgents": "接続されたエージェントがありません",
+    "noAgentsHint": "エージェントが接続されるとここに表示されます",
+    "noRegistered": "登録されたエージェントがありません",
+    "confirmKick": "このエージェントを切断しますか？",
+    "confirmDelete": "このエージェントを削除しますか？"
+  },
+  "admin": {
+    "dashboard": "管理者ダッシュボード",
+    "tabs": {
+      "overview": "概要",
+      "agents": "エージェント",
+      "projects": "プロジェクト",
+      "users": "ユーザー",
+      "invites": "招待リンク",
+      "ai": "AI設定",
+      "tokens": "トークン管理",
+      "server": "サーバー設定"
+    },
+    "stats": {
+      "title": "システム状況",
+      "users": "ユーザー",
+      "invites": "招待リンク",
+      "agents": "エージェント",
+      "aiResponse": "AI応答"
+    },
+    "quickActions": {
+      "title": "クイックアクション",
+      "createInvite": "+ 招待リンク作成",
+      "manageUsers": "ユーザー管理",
+      "manageAgents": "エージェント管理",
+      "manageProjects": "プロジェクト管理"
+    }
+  },
+  "settings": {
+    "title": "設定",
+    "bot": "ボット設定",
+    "team": "チーム",
+    "preset": "プリセット選択",
+    "custom": "カスタマイズ",
+    "darkMode": "ダークモード",
+    "lightMode": "ライトモード",
+    "language": "言語"
+  },
+  "bot": {
+    "name": "ボット名",
+    "namePlaceholder": "ボット名を入力してください",
+    "style": "話し方スタイル",
+    "avatar": "アバター",
+    "greeting": "挨拶",
+    "greetingPlaceholder": "挨拶メッセージを入力してください",
+    "color": "テーマカラー",
+    "preview": "プレビュー",
+    "noName": "名前なし",
+    "styles": {
+      "cute": "かわいい",
+      "friendly": "フレンドリー",
+      "tsundere": "ツンデレ",
+      "butler": "執事",
+      "formal": "フォーマル"
+    },
+    "styleDescs": {
+      "cute": "〜語尾、絵文字をたくさん使用",
+      "friendly": "親しみやすく温かい話し方",
+      "tsundere": "クールなふりをするけど優しい",
+      "butler": "丁寧でフォーマルな話し方",
+      "formal": "ビジネストーン、すっきり"
+    },
+    "greetings": {
+      "cute": "こんにちは〜 今日も良い一日を！🌸✨",
+      "friendly": "やあ！今日は何を手伝おうか？気軽に言ってね 😊",
+      "tsundere": "ふん、何よ...助けが必要なの？仕方ないわね...",
+      "butler": "ごきげんよう、ご主人様。何でもお手伝いいたします。",
+      "formal": "こんにちは。何かお手伝いできますか？"
+    },
+    "colors": {
+      "coral": "コーラル",
+      "lavender": "ラベンダー",
+      "mint": "ミント",
+      "lemon": "レモン",
+      "sky": "スカイ",
+      "rose": "ローズ"
+    },
+    "presets": {
+      "mochi": "モチ",
+      "luna": "ルナ",
+      "mint": "ミント",
+      "alfred": "アルフレッド",
+      "sunny": "サニー"
+    }
+  },
+  "team": {
+    "title": "チーム",
+    "settings": "チーム設定",
+    "name": "チーム名",
+    "description": "チーム説明",
+    "members": "メンバー",
+    "noTeams": "まだチームがありません",
+    "noTeamsHint": "チームを作成してプロジェクトを共有しましょう",
+    "createTeam": "+ チーム作成",
+    "editTeam": "チーム編集",
+    "deleteTeam": "チーム削除",
+    "leaveTeam": "チーム脱退",
+    "namePlaceholder": "チーム名を入力",
+    "descriptionPlaceholder": "チーム説明（任意）",
+    "confirmDelete": "このチームを削除しますか？",
+    "confirmLeave": "このチームから脱退しますか？"
+  },
+  "invite": {
+    "title": "招待リンク",
+    "create": "招待リンク作成",
+    "createNew": "新しい招待リンク作成",
+    "expires": "有効期限",
+    "maxUses": "最大使用回数",
+    "uses": "使用回数",
+    "link": "招待リンク",
+    "copyLink": "リンクをコピー",
+    "deactivate": "無効化",
+    "noInvites": "アクティブな招待リンクがありません",
+    "expiresOptions": {
+      "1day": "1日",
+      "7days": "7日",
+      "30days": "30日",
+      "never": "無制限"
+    },
+    "maxUsesOptions": {
+      "1": "1回",
+      "5": "5回",
+      "10": "10回",
+      "unlimited": "無制限"
+    }
+  },
+  "user": {
+    "title": "ユーザー",
+    "nickname": "ニックネーム",
+    "role": "役割",
+    "joinedAt": "参加日",
+    "noUsers": "登録されたユーザーがいません",
+    "changeRole": "役割変更",
+    "deleteUser": "ユーザー削除",
+    "confirmDelete": "このユーザーを削除しますか？"
+  },
+  "project": {
+    "title": "プロジェクト",
+    "management": "プロジェクト管理",
+    "name": "プロジェクト名",
+    "description": "プロジェクト説明",
+    "commands": "許可コマンド",
+    "noProjects": "プロジェクトがありません",
+    "createProject": "+ プロジェクト作成",
+    "editProject": "プロジェクト編集",
+    "deleteProject": "プロジェクト削除"
+  },
+  "token": {
+    "title": "トークン",
+    "management": "トークン管理",
+    "create": "トークン作成",
+    "revoke": "無効化",
+    "noTokens": "作成されたトークンがありません",
+    "copyToken": "トークンをコピー",
+    "tokenHint": "このトークンは一度だけ表示されます。コピーして安全に保管してください。",
+    "confirmRevoke": "このトークンを無効化しますか？"
+  },
+  "ai": {
+    "title": "AI設定",
+    "apiKey": "APIキー",
+    "apiKeyPlaceholder": "sk-ant-...",
+    "apiKeyHint": "Anthropic ConsoleでAPIキーを取得してください",
+    "saveKey": "APIキーを保存",
+    "removeKey": "APIキーを削除",
+    "status": "AI状態",
+    "source": "ソース",
+    "enabled": "AI応答有効",
+    "disabled": "AI応答無効"
+  },
+  "server": {
+    "title": "サーバー設定",
+    "webBaseUrl": "WebベースURL",
+    "corsOrigins": "CORSオリジン",
+    "saveSettings": "設定を保存"
+  },
+  "auth": {
+    "login": "ログイン",
+    "logout": "ログアウト",
+    "register": "アカウント作成",
+    "changePassword": "パスワード変更",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "newUsername": "新しいユーザー名",
+    "newPassword": "新しいパスワード",
+    "confirmPassword": "パスワード確認",
+    "nickname": "ニックネーム",
+    "usernamePlaceholder": "ユーザー名を入力",
+    "passwordPlaceholder": "パスワードを入力",
+    "nicknamePlaceholder": "ニックネームを入力（2-20文字）",
+    "loginButton": "ログイン",
+    "loggingIn": "ログイン中...",
+    "registerButton": "アカウント作成",
+    "registering": "作成中...",
+    "changeButton": "変更",
+    "changing": "変更中...",
+    "masterSetup": "マスターアカウント設定",
+    "masterSetupNotice": "セキュリティのためマスターアカウント情報を変更してください。",
+    "masterSetupRequired": "初期パスワード変更後、外部アクセスが可能になります。",
+    "firstLogin": "初回ログイン",
+    "firstLoginNotice": "デフォルトアカウント: master / relaya123"
+  },
+  "join": {
+    "title": "Relayaに参加",
+    "subtitle": "招待リンクで参加",
+    "nickname": "ニックネーム",
+    "nicknamePlaceholder": "ニックネームを入力",
+    "nicknameHint": "2-20文字、絵文字使用可",
+    "joinButton": "参加する",
+    "joining": "参加中...",
+    "invalidCode": "招待コードがありません",
+    "validating": "招待コード確認中..."
+  },
+  "errors": {
+    "serverConnect": "サーバーに接続できません...",
+    "invalidInvite": "無効または期限切れの招待リンクです",
+    "noAgents": "利用可能なエージェントがありません...",
+    "agentOffline": "選択したエージェントがオフラインです...",
+    "unauthorized": "権限がありません",
+    "notFound": "見つかりません",
+    "serverError": "サーバーエラーが発生しました",
+    "networkError": "ネットワークエラーが発生しました",
+    "invalidInput": "入力が正しくありません",
+    "sessionExpired": "セッションが期限切れです。再度ログインしてください。",
+    "setupIncomplete": "サーバー設定が完了していません",
+    "contactAdmin": "管理者にお問い合わせください",
+    "unknown": "不明なエラー",
+    "responseError": "応答生成中にエラーが発生しました",
+    "commandExecution": "コマンド実行中にエラーが発生しました..."
+  },
+  "success": {
+    "saved": "保存しました",
+    "created": "作成しました",
+    "deleted": "削除しました",
+    "copied": "コピーしました",
+    "updated": "更新しました"
+  }
+}

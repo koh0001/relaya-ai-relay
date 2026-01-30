@@ -1,0 +1,404 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "confirm": "Confirm",
+    "back": "Back",
+    "refresh": "Refresh",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close",
+    "create": "Create",
+    "creating": "Creating...",
+    "edit": "Edit",
+    "next": "Next",
+    "skip": "Skip",
+    "submit": "Submit",
+    "search": "Search",
+    "clear": "Clear",
+    "yes": "Yes",
+    "no": "No",
+    "on": "ON",
+    "off": "OFF",
+    "enable": "Enable",
+    "disable": "Disable",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "active": "Active",
+    "inactive": "Inactive",
+    "unlimited": "Unlimited",
+    "none": "None",
+    "all": "All",
+    "details": "View Details",
+    "moreContent": "More content available..."
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "busy": "Busy",
+    "connecting": "Connecting...",
+    "disconnected": "Disconnected",
+    "error": "Error",
+    "success": "Success",
+    "pending": "Pending",
+    "running": "Running",
+    "completed": "Completed",
+    "failed": "Failed"
+  },
+  "roles": {
+    "master": "Master",
+    "admin": "Admin",
+    "user": "User",
+    "owner": "Owner",
+    "member": "Member"
+  },
+  "time": {
+    "days": "days",
+    "hours": "hours",
+    "minutes": "minutes",
+    "seconds": "seconds",
+    "ago": "ago",
+    "remaining": "remaining",
+    "expired": "Expired",
+    "never": "Never"
+  },
+  "chat": {
+    "placeholder": "Enter message... (/ for commands)",
+    "send": "Send Message",
+    "newChat": "New Chat",
+    "newChatConfirm": "Start a new conversation?",
+    "settings": "Bot Settings",
+    "aiEnabled": "AI Response Enabled",
+    "commandMode": "Command Mode (No Agent)",
+    "sessionLoading": "Loading session...",
+    "taskRunning": "Task in progress",
+    "taskCompleted": "Task completed",
+    "taskFailed": "Task failed",
+    "commandResult": "Command Result",
+    "hint": "Enter to send • Shift+Enter for newline • / commands"
+  },
+  "commands": {
+    "categories": {
+      "build": "Build/Test",
+      "git": "Git (Read-only)",
+      "project": "Project Info",
+      "agent": "Agent",
+      "ai": "AI"
+    },
+    "build": {
+      "name": "Build",
+      "desc": "Build project"
+    },
+    "test": {
+      "name": "Test",
+      "desc": "Run tests"
+    },
+    "lint": {
+      "name": "Lint",
+      "desc": "Run linter"
+    },
+    "format": {
+      "name": "Format",
+      "desc": "Format code"
+    },
+    "typecheck": {
+      "name": "Typecheck",
+      "desc": "Type check"
+    },
+    "status": {
+      "name": "Status",
+      "desc": "Git status"
+    },
+    "diff": {
+      "name": "Diff",
+      "desc": "View changes"
+    },
+    "files": {
+      "name": "Files",
+      "desc": "File list"
+    },
+    "tree": {
+      "name": "Tree",
+      "desc": "Directory tree"
+    },
+    "info": {
+      "name": "Info",
+      "desc": "Project info"
+    },
+    "agents": {
+      "name": "Agents",
+      "desc": "Agent list"
+    },
+    "skills": {
+      "name": "Skills",
+      "desc": "Skill list"
+    },
+    "help": {
+      "name": "Help",
+      "desc": "Help"
+    },
+    "ask": {
+      "name": "Ask",
+      "desc": "Claude Code task"
+    }
+  },
+  "agent": {
+    "title": "Agent",
+    "management": "Agent Management",
+    "selector": "Select Agent",
+    "ping": "Ping",
+    "kick": "Kick",
+    "noTeam": "No Team",
+    "registered": "Registered Agents",
+    "connected": "Connected Agents",
+    "cleanup": "Cleanup Stale Agents",
+    "autoSelect": "Auto Select",
+    "auto": "Auto",
+    "onlineCount": "{{count}} online",
+    "lastAccess": "Last Access",
+    "noAgents": "No connected agents",
+    "noAgentsHint": "Agents will appear here when connected",
+    "noRegistered": "No registered agents",
+    "confirmKick": "Disconnect this agent?",
+    "confirmDelete": "Delete this agent?"
+  },
+  "admin": {
+    "dashboard": "Admin Dashboard",
+    "tabs": {
+      "overview": "Overview",
+      "agents": "Agents",
+      "projects": "Projects",
+      "users": "Users",
+      "invites": "Invites",
+      "ai": "AI Settings",
+      "tokens": "Tokens",
+      "server": "Server"
+    },
+    "stats": {
+      "title": "System Status",
+      "users": "Users",
+      "invites": "Invites",
+      "agents": "Agents",
+      "aiResponse": "AI Response"
+    },
+    "quickActions": {
+      "title": "Quick Actions",
+      "createInvite": "+ Create Invite",
+      "manageUsers": "Manage Users",
+      "manageAgents": "Manage Agents",
+      "manageProjects": "Manage Projects"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "bot": "Bot Settings",
+    "team": "Team",
+    "preset": "Select Preset",
+    "custom": "Customize",
+    "darkMode": "Dark Mode",
+    "lightMode": "Light Mode",
+    "language": "Language"
+  },
+  "bot": {
+    "name": "Bot Name",
+    "namePlaceholder": "Enter bot name",
+    "style": "Speech Style",
+    "avatar": "Avatar",
+    "greeting": "Greeting",
+    "greetingPlaceholder": "Enter greeting message",
+    "color": "Theme Color",
+    "preview": "Preview",
+    "noName": "No name",
+    "styles": {
+      "cute": "Cute",
+      "friendly": "Friendly",
+      "tsundere": "Tsundere",
+      "butler": "Butler",
+      "formal": "Formal"
+    },
+    "styleDescs": {
+      "cute": "~style speech, lots of emojis",
+      "friendly": "Warm and comfortable tone",
+      "tsundere": "Acts cool but caring",
+      "butler": "Polite and formal speech",
+      "formal": "Business tone, clean"
+    },
+    "greetings": {
+      "cute": "Hi there~ Have a great day! 🌸✨",
+      "friendly": "Hey! What can I help you with today? Feel free to ask 😊",
+      "tsundere": "Hmph, what is it... Need help? I guess I have no choice...",
+      "butler": "Good day, Master. I am at your service.",
+      "formal": "Hello. How may I assist you?"
+    },
+    "colors": {
+      "coral": "Coral",
+      "lavender": "Lavender",
+      "mint": "Mint",
+      "lemon": "Lemon",
+      "sky": "Sky",
+      "rose": "Rose"
+    },
+    "presets": {
+      "mochi": "Mochi",
+      "luna": "Luna",
+      "mint": "Mint",
+      "alfred": "Alfred",
+      "sunny": "Sunny"
+    }
+  },
+  "team": {
+    "title": "Team",
+    "settings": "Team Settings",
+    "name": "Team Name",
+    "description": "Team Description",
+    "members": "Members",
+    "noTeams": "No teams yet",
+    "noTeamsHint": "Create a team to share projects",
+    "createTeam": "+ Create Team",
+    "editTeam": "Edit Team",
+    "deleteTeam": "Delete Team",
+    "leaveTeam": "Leave Team",
+    "namePlaceholder": "Enter team name",
+    "descriptionPlaceholder": "Team description (optional)",
+    "confirmDelete": "Delete this team?",
+    "confirmLeave": "Leave this team?"
+  },
+  "invite": {
+    "title": "Invites",
+    "create": "Create Invite",
+    "createNew": "Create New Invite",
+    "expires": "Expires",
+    "maxUses": "Max Uses",
+    "uses": "Uses",
+    "link": "Invite Link",
+    "copyLink": "Copy Link",
+    "deactivate": "Deactivate",
+    "noInvites": "No active invites",
+    "expiresOptions": {
+      "1day": "1 day",
+      "7days": "7 days",
+      "30days": "30 days",
+      "never": "Never"
+    },
+    "maxUsesOptions": {
+      "1": "1 use",
+      "5": "5 uses",
+      "10": "10 uses",
+      "unlimited": "Unlimited"
+    }
+  },
+  "user": {
+    "title": "Users",
+    "nickname": "Nickname",
+    "role": "Role",
+    "joinedAt": "Joined",
+    "noUsers": "No registered users",
+    "changeRole": "Change Role",
+    "deleteUser": "Delete User",
+    "confirmDelete": "Delete this user?"
+  },
+  "project": {
+    "title": "Projects",
+    "management": "Project Management",
+    "name": "Project Name",
+    "description": "Project Description",
+    "commands": "Allowed Commands",
+    "noProjects": "No projects",
+    "createProject": "+ Create Project",
+    "editProject": "Edit Project",
+    "deleteProject": "Delete Project"
+  },
+  "token": {
+    "title": "Tokens",
+    "management": "Token Management",
+    "create": "Create Token",
+    "revoke": "Revoke",
+    "noTokens": "No tokens created",
+    "copyToken": "Copy Token",
+    "tokenHint": "This token will only be shown once. Copy and save it securely.",
+    "confirmRevoke": "Revoke this token?"
+  },
+  "ai": {
+    "title": "AI Settings",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "sk-ant-...",
+    "apiKeyHint": "Get your API key from Anthropic Console",
+    "saveKey": "Save API Key",
+    "removeKey": "Remove API Key",
+    "status": "AI Status",
+    "source": "Source",
+    "enabled": "AI Response Enabled",
+    "disabled": "AI Response Disabled"
+  },
+  "server": {
+    "title": "Server Settings",
+    "webBaseUrl": "Web Base URL",
+    "corsOrigins": "CORS Origins",
+    "saveSettings": "Save Settings"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "register": "Create Account",
+    "changePassword": "Change Password",
+    "username": "Username",
+    "password": "Password",
+    "newUsername": "New Username",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "nickname": "Nickname",
+    "usernamePlaceholder": "Enter username",
+    "passwordPlaceholder": "Enter password",
+    "nicknamePlaceholder": "Enter nickname (2-20 chars)",
+    "loginButton": "Login",
+    "loggingIn": "Logging in...",
+    "registerButton": "Create Account",
+    "registering": "Creating...",
+    "changeButton": "Change",
+    "changing": "Changing...",
+    "masterSetup": "Master Account Setup",
+    "masterSetupNotice": "You must change master account info for security.",
+    "masterSetupRequired": "External access available after changing initial password.",
+    "firstLogin": "First Login",
+    "firstLoginNotice": "Default account: master / relaya123"
+  },
+  "join": {
+    "title": "Join Relaya",
+    "subtitle": "Join via invite link",
+    "nickname": "Nickname",
+    "nicknamePlaceholder": "Enter nickname",
+    "nicknameHint": "2-20 characters, emojis allowed",
+    "joinButton": "Join",
+    "joining": "Joining...",
+    "invalidCode": "No invite code",
+    "validating": "Validating invite..."
+  },
+  "errors": {
+    "serverConnect": "Cannot connect to server...",
+    "invalidInvite": "Invalid or expired invite link",
+    "noAgents": "No agents available right now...",
+    "agentOffline": "Selected agent is offline...",
+    "unauthorized": "Unauthorized",
+    "notFound": "Not found",
+    "serverError": "Server error occurred",
+    "networkError": "Network error occurred",
+    "invalidInput": "Invalid input",
+    "sessionExpired": "Session expired. Please login again.",
+    "setupIncomplete": "Server setup incomplete",
+    "contactAdmin": "Please contact administrator",
+    "unknown": "Unknown error",
+    "responseError": "Error generating response",
+    "commandExecution": "Error executing command..."
+  },
+  "success": {
+    "saved": "Saved",
+    "created": "Created",
+    "deleted": "Deleted",
+    "copied": "Copied",
+    "updated": "Updated"
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useBot } from '../context/BotContext'
 import { AvatarDisplay } from './AvatarDisplay'
 import { AgentSelector } from './AgentSelector'
@@ -25,13 +26,14 @@ export function ChatHeader({
   selectedAgentId,
   onAgentSelect
 }: ChatHeaderProps) {
+  const { t } = useTranslation()
   const { bot } = useBot()
 
   const getStatusText = () => {
-    if (!isConnected) return '오프라인'
-    if (aiEnabled) return 'AI 응답 활성화'
-    if (agentCount === 0) return '명령 모드 (에이전트 없음)'
-    return `명령 모드 (에이전트 ${agentCount}개)`
+    if (!isConnected) return t('status.offline')
+    if (aiEnabled) return t('chat.aiEnabled')
+    if (agentCount === 0) return t('chat.commandMode')
+    return `${t('chat.commandMode')} (${agentCount})`
   }
 
   const getStatusClass = () => {
@@ -70,8 +72,8 @@ export function ChatHeader({
           <button
             className="header-new-chat-btn"
             onClick={onNewChat}
-            aria-label="새 대화"
-            title="새 대화 시작"
+            aria-label={t('chat.newChat')}
+            title={t('chat.newChat')}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 5v14M5 12h14" />
@@ -82,7 +84,7 @@ export function ChatHeader({
         <button
           className="header-settings-btn"
           onClick={onOpenSettings}
-          aria-label="봇 설정"
+          aria-label={t('chat.settings')}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="3" />
