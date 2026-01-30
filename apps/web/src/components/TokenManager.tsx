@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { relayApi, AgentToken, AgentInvite } from '../api'
+import { useState, useEffect, useMemo } from 'react'
+import { relayApi, AgentToken, AgentInvite, getApiBaseUrl } from '../api'
 import { useAuth } from '../hooks/useAuth'
 import './TokenManager.css'
 
@@ -20,6 +20,15 @@ export function TokenManager() {
   // Create invite
   const [createdInvite, setCreatedInvite] = useState<{ code: string; expiresAt: string } | null>(null)
   const [isCreatingInvite, setIsCreatingInvite] = useState(false)
+  const [copiedCommand, setCopiedCommand] = useState(false)
+
+  // Generate relay WebSocket URL from API base URL
+  const relayWsUrl = useMemo(() => {
+    const apiBase = getApiBaseUrl()
+    // Convert http(s):// to ws(s)://
+    const wsBase = apiBase.replace(/^http/, 'ws')
+    return `${wsBase}/ws/agent`
+  }, [])
 
   const loadData = async () => {
     if (!token) return
@@ -124,6 +133,19 @@ export function TokenManager() {
     navigator.clipboard.writeText(text)
   }
 
+  // Generate agent register command with invite code
+  const generateRegisterCommand = (code: string) => {
+    return `relaya-agent register ${code}`
+  }
+
+  // Copy command to clipboard with feedback
+  const copyCommand = (code: string) => {
+    const command = generateRegisterCommand(code)
+    navigator.clipboard.writeText(command)
+    setCopiedCommand(true)
+    setTimeout(() => setCopiedCommand(false), 2000)
+  }
+
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleString('ko-KR')
   }
@@ -188,7 +210,7 @@ export function TokenManager() {
               <button
                 className="copy-btn"
                 onClick={() => copyToClipboard(createdInvite.code)}
-                title="복사"
+                title="코드 복사"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <rect x="9" y="9" width="13" height="13" rx="2" />
@@ -196,6 +218,40 @@ export function TokenManager() {
                 </svg>
               </button>
             </div>
+
+            <div className="invite-command-section">
+              <label>실행 명령어</label>
+              <div className="invite-command-display">
+                <code className="invite-command">{generateRegisterCommand(createdInvite.code)}</code>
+                <button
+                  className={`copy-command-btn ${copiedCommand ? 'copied' : ''}`}
+                  onClick={() => copyCommand(createdInvite.code)}
+                  title="명령어 복사"
+                >
+                  {copiedCommand ? (
+                    <>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      복사됨
+                    </>
+                  ) : (
+                    <>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                      명령어 복사
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="command-help">
+                에이전트 설치 후 위 명령어를 실행하세요.
+                릴레이 URL: <code>{relayWsUrl}</code>
+              </p>
+            </div>
+
             <div className="invite-meta">
               <span>{getTimeRemaining(createdInvite.expiresAt)}</span>
               <button className="dismiss-btn" onClick={() => setCreatedInvite(null)}>닫기</button>
@@ -214,9 +270,16 @@ export function TokenManager() {
                 <button
                   className="copy-btn small"
                   onClick={() => copyToClipboard(invite.code)}
-                  title="복사"
+                  title="코드 복사"
                 >
-                  복사
+                  코드
+                </button>
+                <button
+                  className="copy-cmd-btn small"
+                  onClick={() => copyCommand(invite.code)}
+                  title="명령어 복사"
+                >
+                  명령어
                 </button>
                 <button
                   className="delete-btn small"

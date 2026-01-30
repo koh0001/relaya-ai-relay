@@ -158,11 +158,11 @@ export function ProjectManager() {
   const getStatusColor = (status?: string) => {
     switch (status) {
       case 'online':
-        return '#4caf50'
+        return 'var(--admin-success, var(--success))'
       case 'busy':
-        return '#ff9800'
+        return 'var(--admin-warning, var(--warning))'
       default:
-        return 'var(--text-tertiary)'
+        return 'var(--admin-text-tertiary, var(--text-muted))'
     }
   }
 

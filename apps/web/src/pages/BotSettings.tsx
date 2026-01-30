@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useBot, BotPersonality } from '../context/BotContext'
 import { AvatarUploader } from '../components/AvatarUploader'
 import { AvatarDisplay } from '../components/AvatarDisplay'
-import { AdminPanel } from '../components/AdminPanel'
-import { ProjectSettings } from '../components/ProjectSettings'
 import { TeamSettings } from '../components/TeamSettings'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
@@ -38,7 +36,7 @@ export function BotSettings({ onClose }: BotSettingsProps) {
   const { isAdmin } = useAuth()
   const { isDark, toggleTheme } = useTheme()
 
-  const [activeTab, setActiveTab] = useState<'bot' | 'teams' | 'projects' | 'admin'>('bot')
+  const [activeTab, setActiveTab] = useState<'bot' | 'teams'>('bot')
   const [mode, setMode] = useState<'preset' | 'custom'>('preset')
   const [customName, setCustomName] = useState(bot.name)
   const [customAvatar, setCustomAvatar] = useState<Avatar>(bot.avatar)
@@ -83,25 +81,41 @@ export function BotSettings({ onClose }: BotSettingsProps) {
           </svg>
         </button>
         <h1>설정</h1>
-        <button className="theme-toggle-btn" onClick={toggleTheme} title={isDark ? '라이트 모드' : '다크 모드'}>
-          {isDark ? (
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="5" />
-              <line x1="12" y1="1" x2="12" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="23" />
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-              <line x1="1" y1="12" x2="3" y2="12" />
-              <line x1="21" y1="12" x2="23" y2="12" />
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-            </svg>
-          ) : (
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
+        <div className="header-actions">
+          {isAdmin && (
+            <button
+              className="dashboard-btn"
+              onClick={() => navigate('/dashboard')}
+              title="관리자 대시보드"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+            </button>
           )}
-        </button>
+          <button className="theme-toggle-btn" onClick={toggleTheme} title={isDark ? '라이트 모드' : '다크 모드'}>
+            {isDark ? (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            ) : (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
+        </div>
       </header>
 
       {/* Tab Navigation */}
@@ -118,49 +132,10 @@ export function BotSettings({ onClose }: BotSettingsProps) {
         >
           팀
         </button>
-        {isAdmin && (
-          <>
-            <button
-              className={`settings-tab ${activeTab === 'projects' ? 'active' : ''}`}
-              onClick={() => setActiveTab('projects')}
-            >
-              프로젝트
-            </button>
-            <button
-              className={`settings-tab ${activeTab === 'admin' ? 'active' : ''}`}
-              onClick={() => setActiveTab('admin')}
-            >
-              관리자
-            </button>
-          </>
-        )}
       </div>
 
       <div className="settings-content">
-        {activeTab === 'admin' ? (
-          <div className="admin-tab-content">
-            <div className="dashboard-link-section">
-              <button
-                className="dashboard-link-btn"
-                onClick={() => navigate('/dashboard')}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="3" width="7" height="7" />
-                  <rect x="14" y="3" width="7" height="7" />
-                  <rect x="14" y="14" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" />
-                </svg>
-                관리자 대시보드 열기
-              </button>
-              <p className="dashboard-link-hint">
-                통합 대시보드에서 모든 관리 기능을 한눈에 확인하세요
-              </p>
-            </div>
-            <AdminPanel />
-          </div>
-        ) : activeTab === 'projects' ? (
-          <ProjectSettings />
-        ) : activeTab === 'teams' ? (
+        {activeTab === 'teams' ? (
           <TeamSettings />
         ) : (
           <>
