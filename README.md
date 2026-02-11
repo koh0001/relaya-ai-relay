@@ -231,7 +231,7 @@ pnpm lint
 - Commercial use requires separate license
 - Contact: [GitHub Issues](https://github.com/koh001/relaya-ai-relay/issues)
 
-© 2024-2026 Kim Ock Hyun (koh001)
+© 2024-2026 Kim Ock Hyun (koh0001)
 
 ---
 
